@@ -57,7 +57,7 @@ The defaults suit a production-like install. Change only these.
 * **Use AWE for Approvals** on: new animals and vets, and changes to them, are approved in AWE ([Adding an animal and approving it](#adding-an-animal-and-approving-it)).
 * **Verify Partner Signature**, **Enforce Consent** and **Allow Unsigned Read of Data Scope Catalogue** on: partners read animals only with the farmer's consent, and see the catalogue of what can be shared.
 * **Install Beneficiary Portal API?** and the Agent Portal off: farmers do not use this registry directly, and it issues no credentials.
-* **Install Registry Connector?** off, unless a vet's or an animal identification system pushes its records that way; then set its hostname and **Partner API Service** to `<release>-partner-api`.
+* **Install Registry Connector?** on (the default): the platform's ingestion gateway (ODK Central, webhooks, event buses into the partner API). Keep the defaults of **Registry Connector Hostname** (`<release>-connector.<domain>`) and **Partner API Service** (`<release>-partner-api`). Records it pushes are refused while **Verify Partner Signature** is on: the connector does not yet sign them the way the partner API checks.
 * **Sanity - Run Full E2E** off: the platform's e2e tier seeds and searches a reference-registry record this registry does not have.
 * **Load Sample Images** and **Optional Seeds**: this registry ships none.
 

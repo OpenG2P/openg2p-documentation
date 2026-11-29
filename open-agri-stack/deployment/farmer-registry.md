@@ -18,6 +18,7 @@ Follow the Farmer Registry's own guide: [Farmer Registry → Deployment](../../p
 | Commons Services | Country Pack | The same as every other install (default `ETH`) |
 | Commons Services | Load Sample People | **On** for a demo only (the default); the sample farmers are these people |
 | Farmer Registry | Release name | e.g. `fr` (gives the hostname `fr-partner-api.<domain>`) |
+| Farmer Registry | Install Registry Connector? | **On** (the default): the ingestion gateway, at `fr-connector.<domain>`; keep its hostname and **Partner API Service** defaults. Records it pushes are refused while **Verify Partner Signature** is on: the connector does not yet sign them the way the partner API checks |
 | Farmer Registry | Load Sample Data | **On** for a demo only ([Sample Data](sample-data.md)) |
 
 ## Check
