@@ -10,11 +10,11 @@ Agri Stack is installed from the OpenG2P Helm charts, through Rancher. These pag
 
 The reference install runs three namespaces in one Kubernetes cluster. Each namespace is installed as a separate organisation, with its own commons, and calls the others only through their public hostnames.
 
-<figure><img src="../../.gitbook/assets/open-agri-stack-deployment-topology.svg" alt="Reference topology: one Kubernetes cluster with three namespaces, each installed as a separate organisation with its own commons. trial: the Farmer Registry; dept1: the Crop Sown Registry; agrix: the Exchange, with the Composite. Partners call the Composite; the Composite calls each registry by its public hostname, through the ingress."><figcaption><p>The reference topology</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/open-agri-stack-deployment-topology.svg" alt="Reference topology: one Kubernetes cluster with three namespaces, each installed as a separate organisation with its own commons. trial: the Farmer Registry and the Agents Registry; dept1: the Crop Sown Registry and the Livestock Registry; agrix: the Exchange, with the Composite. Partners call the Composite; the Composite searches the Farmer, Crop Sown and Livestock Registries by their public hostnames, through the ingress. The Agents Registry shares nothing with partners."><figcaption><p>The reference topology</p></figcaption></figure>
 
 | Namespace | Install | Charts |
 | --- | --- | --- |
-| `trial` | The **Farmer Registry** (Agriculture Department) | Commons Base, Commons Services, Farmer Registry |
+| `trial` | The **Farmer Registry** and the **Agents Registry** (Agriculture Department) | Commons Base, Commons Services, Farmer Registry, Agents Registry |
 | `dept1` | The **Crop Sown Registry** (Crops Department) and the **Livestock Registry** (Livestock Department) | Commons Base, Commons Services, Crop Sown Registry, Livestock Registry |
 | `agrix` | The **Exchange** | Commons Base, Commons Services, Composite |
 
@@ -46,7 +46,7 @@ Because each Partner Management reads the Composite's key when needed, the depar
 
 | # | Step | Page |
 | --- | --- | --- |
-| 1 | Install the registries: Farmer Registry in `trial`; Crop Sown Registry and, optionally, Livestock Registry in `dept1` | [Farmer Registry](farmer-registry.md), [Crop Sown Registry](crop-sown-registry.md), [Livestock Registry](livestock-registry.md) |
+| 1 | Install the registries: Farmer Registry and, optionally, Agents Registry in `trial`; Crop Sown Registry and, optionally, Livestock Registry in `dept1` | [Farmer Registry](farmer-registry.md), [Agents Registry](../registries/agents-registry/deployment/rancher.md), [Crop Sown Registry](crop-sown-registry.md), [Livestock Registry](livestock-registry.md) |
 | 2 | Install the Exchange in `agrix`: Commons Base, Commons Services, the Composite | [Exchange](exchange.md) |
 | 3 | In each department's Partner Management, add the Composite's scope policy for its registry. Until then the registry releases nothing to the Composite | [Releasing Registry Data to the Composite](../administration/releasing-data-to-the-composite.md) |
 | 4 | Run the test | [Testing](testing.md) |

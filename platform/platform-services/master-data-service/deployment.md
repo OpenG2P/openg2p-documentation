@@ -53,7 +53,7 @@ shows the first four in the **Country Pack** group.
 | `geoSeed.ownerOrg` | — | Publisher recorded on what the loader creates. Empty by default |
 | `global.authClientId` | — | The Keycloak client that holds the MDS permissions. Default `master-data` |
 | `global.csrfEnabled` | — | Double-submit CSRF check on writes. On by default |
-| `masterDataAPI.catalogue.approvalMode` | — | `permission` (default) or `awe`. See [Approval modes](change-control.md#approval-modes) and [Approval through AWE](#approval-through-awe) |
+| `masterDataAPI.catalogue.approvalMode` | **Catalogue Approvals** (Commons Services) | `permission` (the MDS chart's default) or `awe` (**Commons Services' default**). See [Approval modes](change-control.md#approval-modes) and [Approval through AWE](#approval-through-awe) |
 | `masterDataAPI.catalogue.defaultOwnerOrg` | — | Publisher given to datasets and the geography created without one; also the DCAT publisher when `public.publisher` is empty. Empty by default |
 | `masterDataAPI.catalogue.effectiveRefreshSeconds` | — | How often MDS checks whether a future-dated version has taken effect, so a version takes effect at most this long after its date. Default `300`; `0` checks only on start and on publish |
 | `masterDataAPI.catalogue.auditManagerUrl` | — | The Audit Manager; by default the one in `commons-services`. Empty turns audit off |
@@ -110,7 +110,7 @@ The AWE values are under `masterDataAPI.catalogue.awe`:
 
 | Value | Default | Meaning |
 |---|---|---|
-| `baseUrl` | `""` | AWE's in-cluster address. Empty: MDS falls back to `permission` mode |
+| `baseUrl` | `""` (Commons Services: `http://<release>-awe`) | AWE's in-cluster address. Empty: MDS falls back to `permission` mode |
 | `policyKeyList`, `policyKeyGeo` | `master_data.list_version.v1`, `master_data.geo_version.v1` | The AWE policies for datasets and for geography |
 | `seed.enabled` | `true` | Register the two policies and the callback secret in AWE's database |
 
@@ -123,12 +123,28 @@ With `approvalMode: awe`, the chart also:
   `MASTER_DATA_APPROVER`; self-approval is forbidden. The stages can be changed
   in AWE afterwards.
 
-### Turning it on
+### In Commons Services: on by default
 
-1. Set `approvalMode: awe` and `awe.baseUrl` to AWE's in-cluster address. In
-   Commons Services this is `http://commons-services-awe`; Commons does not set
-   it for you.
-2. Upgrade. The post-upgrade seed Job registers the policies.
+Commons Services installs MDS with `approvalMode: awe` and `awe.baseUrl:
+http://<release>-awe` (the AWE it installs, **Install AWE?** on by default). The
+form field is **Catalogue Approvals** (group Master Data). With **Install AWE?**
+off, set **Catalogue Approvals** to `permission`: Commons Services refuses to
+install `awe` without AWE.
+
+After the install:
+
+1. In Keycloak (or the IAM staff portal), give the approvers the client role
+   `MASTER_DATA_APPROVER` of the `master-data` client. Until someone has it, no
+   draft can be approved. The draft's author can never approve it.
+2. Approve drafts in the AWE portal, not in MDS.
+
+The seed Job waits (up to 15 minutes) for AWE to create its tables, so on a
+first install it does not fail while AWE is still starting.
+
+### The MDS chart on its own
+
+1. Set `approvalMode: awe` and `awe.baseUrl` to AWE's in-cluster address.
+2. Upgrade. The seed Job registers the policies.
 3. In Keycloak, give the approvers the client role `MASTER_DATA_APPROVER`.
 4. Approve drafts in the AWE portal, not in MDS.
 

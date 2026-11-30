@@ -39,12 +39,12 @@ MDS checks the whole draft again: labels, the entry hierarchy, every entry again
 
 ## Approval modes
 
-A deployment chooses one mode (see [Deployment](deployment.md#settings-at-install)):
+A deployment chooses one mode (see [Deployment](deployment.md#settings-at-install)). Commons Services installs MDS with `awe`, through the AWE it installs ([on by default](deployment.md#in-commons-services-on-by-default)); the MDS chart on its own defaults to `permission`.
 
 | Mode                   | How a draft is approved                                                                                                                                                                                        |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `permission` (default) | **Maker-checker inside MDS.** A user with the publish permission approves or rejects. A rejection needs a note                                                                                                 |
-| `awe`                  | **Through the** [**Approval Workflow Engine**](../approval-workflow-engine/)**.** MDS opens an approval request on submit; AWE's policy decides the stages and approvers, and calls MDS back with the decision |
+| `permission` (MDS chart default) | **Maker-checker inside MDS.** A user with the publish permission approves or rejects. A rejection needs a note                                                                                                 |
+| `awe` (Commons Services default) | **Through the** [**Approval Workflow Engine**](../approval-workflow-engine/)**.** MDS opens an approval request on submit; AWE's policy decides the stages and approvers, and calls MDS back with the decision |
 
 ### `permission`: maker-checker within MDS
 

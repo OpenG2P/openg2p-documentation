@@ -25,14 +25,16 @@ Chart **OpenG2P Commons Services** (`openg2p-commons-services`), release `common
 | --- | --- | --- |
 | Consent Manager | Exchange Role | **exchange** |
 | Consent Manager | Partner Portal? | **Yes** |
-| AWE | Install AWE? | **No** |
+| AWE | Install AWE? | **Yes** (the default): the catalogue's changes are approved in AWE |
 | Staff Portal | Install Staff Portal UI? | **No** |
 | ODK | Install ODK Central? | **No** |
 | Superset | Install Superset? | **No** |
 | Verifiable Credentials | Install Inji Certify?, Install Inji Verify? | **No** |
 | WebSub | Install WebSub? | **No** |
 
-Keep the rest at the defaults: Master Data (with the same country pack as the registries), Partner Management, Consent Manager, eSignet and the Mock Identity System on; Keymanager off. Other Consent Manager fields: [CM deployment](../../consent-management/deployment/README.md#exchange-optional).
+Keep the rest at the defaults: Master Data (with the same country pack as the registries), Partner Management, Consent Manager, eSignet and the Mock Identity System on; Keymanager off.
+
+**Catalogue approvals in AWE.** Commons Services approves Master Data's changes (datasets, geography) through AWE by default (**Catalogue Approvals** `awe`), so keep AWE on. After the install, give the people who approve catalogue changes the role `MASTER_DATA_APPROVER` ([Approval through AWE](../../platform/platform-services/master-data-service/deployment.md#in-commons-services-on-by-default)). To approve inside Master Data instead, without AWE, set **Catalogue Approvals** to `permission` and **Install AWE?** to **No**.
 
 **Use cases from the Composite in Partner Management.** Set Partner Management's catalogue source to the Composite's use cases (YAML below: `partner-management.staffPortalApi.catalogueSources`; not in the Rancher form). The **Use case** field of a policy is then a list of the Composite's published use cases, and Partner Management refuses a name the Composite does not publish. Left empty, the field is free text and only its form (`name@major`) is checked. The source can be set before the Composite is installed: until it answers, a use case is accepted with a warning for the approver.
 
@@ -41,8 +43,6 @@ Keep the rest at the defaults: Master Data (with the same country pack as the re
 <summary>The same choices as YAML (command-line installs)</summary>
 
 ```yaml
-openg2p-awe:
-  enabled: false
 openg2p-inji-verify:
   enabled: false
 global:
