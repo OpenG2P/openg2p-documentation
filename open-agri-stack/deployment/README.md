@@ -63,10 +63,12 @@ Every chart of Agri Stack (Commons Base, Commons Services, each registry, the Co
 
 1. **Apps → Charts**, in the install's namespace; pick the chart and its version, and name the release.
 2. Tick **Customize Helm options before install**, then **Next**.
-3. On the Helm options page keep **Wait** on and set **Timeout** to `1200` seconds (20 minutes). Rancher's default is 600 and cannot be changed in Rancher itself.
+3. On the Helm options page keep **Wait** on and set **Timeout** to `1200` seconds (20 minutes). Use the same for **Upgrade**.
 4. Set the chart's fields (each install's page lists them), then **Install**.
 
-**Why 1200 seconds.** A first install pulls every image and runs its setup Jobs (database creation, Keycloak and IAM registration, seeding), which can take more than 10 minutes. With **Wait** on, Helm marks the release `failed` when the timeout runs out, even if everything would have come up a little later; a failed first install is then best uninstalled and installed again. Use the same timeout for **Upgrade**.
+{% hint style="info" %}
+**Why 1200 seconds.** Rancher's default timeout is 600 seconds, and it cannot be changed in Rancher itself. A first install pulls every image and runs its setup Jobs (database creation, Keycloak and IAM registration, seeding), which can take more than 10 minutes. With **Wait** on, Helm marks the release `failed` when the timeout runs out, even if everything would have come up a little later; a failed first install is then best uninstalled and installed again.
+{% endhint %}
 
 ### A successful install
 
