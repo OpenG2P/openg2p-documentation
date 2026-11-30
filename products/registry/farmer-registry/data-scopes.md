@@ -17,22 +17,22 @@ A scope ID is `<data controller>.<scope>`. The data controller is the registry's
 | Scope ID | Label | Covers |
 | --- | --- | --- |
 | `farmer-registry.farmer_identifiers` | Farmer ID and national ID | Farmer ID, Fayda FAN, registration and last-approval dates |
-| `farmer-registry.personal_details` | Personal details | Section `fr_farmer_personal_info` (name, sex, birth date or estimated age, marital status, education) and language spoken |
+| `farmer-registry.personal_details` | Personal details | Name, sex, birth date or estimated age, marital status, education and language spoken |
 | `farmer-registry.contact` | Contact details | Phone numbers, has a personal phone, emails |
 | `farmer-registry.location` | Farmer's address and location | Section `fr_farmer_location` |
 | `farmer-registry.main_crops` | Main crops | Declared main crops |
-| `farmer-registry.socio_economic_and_health` | Socio-economic and health details | Section `fr_farmer_socio_and_health` |
+| `farmer-registry.socio_economic_and_health` | Socio-economic and health details | Source of income, main crops, disabled, and the disability's domain and severity (from the Farmer Disability register) |
 | `farmer-registry.land` | Land parcels | Section `fr_farmer_land` and the parcel ID, without location |
 | `farmer-registry.land_location` | Land parcel locations | Parcels' address, administrative area, GPS point and boundary |
-| `farmer-registry.livestock` | Livestock | Section `register_fr_farmer_livestocks` |
-| `farmer-registry.farm_inputs` | Farm inputs | Section `register_fr_farmer_farm_input` |
+| `farmer-registry.livestock` | Livestock | Type, breed, head count and livestock system |
+| `farmer-registry.farm_inputs` | Farm inputs | Improved seed, fertilizer, pesticide and insecticide use, water source, access to finance and machinery |
 | `farmer-registry.memberships` | Cooperative and cluster memberships | Section `fr_farmer_membership` |
-| `farmer-registry.household` | Household details | Sections `fr_household_information`, `hh_information` and the household ID |
-| `farmer-registry.household_location` | Household address and location | Section `fr_household_location` |
-| `farmer-registry.household_members` | Household members | Section `fr_household_members` |
+| `farmer-registry.household` | Household details | Household ID, head, size, and numbers of children, elderly, female and male members |
+| `farmer-registry.household_location` | Household address and location | The household's address, administrative area and GPS point |
+| `farmer-registry.household_members` | Household members | Each non-farming member's name, sex, birth date and relationship to the head (the farming members are farmers, under the Farmer scopes) |
 | `farmer-registry.poverty_score` | Household poverty score | Section `hh_score` |
 
-* **Named scopes only.** The default one-scope-per-section is off (`exclude_section_scopes: true`): scope IDs are permanent, while section mnemonics are UI names and the Household register repeats the Farmer register's sections. A scope names its section (`section:<mnemonic>`), so it follows the section's fields, and a renamed section makes the catalogue fail to load rather than silently retiring a scope.
+* **Named scopes only.** The default one-scope-per-section is off (`exclude_section_scopes: true`): scope IDs are permanent, while section mnemonics are UI names and the Household register repeats the Farmer register's sections. Location, land, memberships and the poverty score name their section (`section:<mnemonic>`), so they follow the section's fields, and a renamed section makes the catalogue fail to load rather than silently retiring a scope. The others list their fields one by one: the forms were rebuilt in the 1.2 merge, and listing the fields kept each scope releasing exactly what it did.
 * **Finer than a section:** contact details, main crops and the farmer and parcel identifiers are scopes of their own; a partner can get main crops without the disability fields of the same section.
 * **Never shared:** the record header (status, approvers, image), documents, ID authentication, the farmer–household link (internal IDs), the intake-only farm-input and livestock sections, and the Household register's copies of the Farmer sections.
 
