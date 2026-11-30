@@ -77,7 +77,7 @@ An install has succeeded only when both hold:
 1. In **Apps → Installed Apps**, the app shows **Deployed**, and
 2. In **Workloads → Jobs** (namespace of the install), every Job of the release shows **1/1** completions.
 
-{% hint style="info" %}
+{% hint style="warning" %}
 **Deployed is not done.** Rancher shows the app **Deployed** as soon as Helm has applied it and its Deployments and StatefulSets are ready. Helm does not wait for ordinary Jobs, such as the seed, registration, dashboards and sanity Jobs: they may still be running, retrying or failing after the app shows **Deployed**. Read the two together: **Deployed** and every Job **1/1**. A Job at **0/1** for long is waiting for something (often a service of another release) or failing: open its pod's log. The same checks from a shell: `helm -n <ns> list` (status `deployed`) and `kubectl -n <ns> get jobs` (every `COMPLETIONS` `1/1`).
 {% endhint %}
 
