@@ -116,6 +116,18 @@ A context has its own page: its current state, a timeline of its activities, and
 
 Partner systems append activities, and correct the ones they submitted (supersede or void, with a reason), through two signed Partner API endpoints. Activity registers do not take data through record ingestion. Envelopes and outcomes: [design, Partner API](../design/activity-register.md#partner-api).
 
+## Pulling activities from ODK Central
+
+A registry can append activities from ODK Central form submissions, for activities collected in the field (for example crop sowings). It is off by default and is switched on per install:
+
+* **The switch:** **Pull submissions from ODK Central** in the chart's Rancher form (group **Activity Registers**). The registry's Celery worker then reads new submissions every five minutes from the ODK Central installed with commons-services.
+* **The login:** a Secret `<release>-odk-credentials` with the keys `username` and `password` of an ODK Central web user with access to the project. The pods start without it; the pull then cannot log in.
+* **The mapping:** which form feeds which activity type, and how its fields map, is a row of `g2p_activity_odk_forms` in the registry database (shipped by the registry's seed, inactive; activated, with the ODK project ID, by the operator; there is no screen yet).
+
+Each submission is appended once (the ODK instance ID is the idempotency key). A submission that fails validation is kept in `g2p_activity_odk_failures` and retried, without holding back the others.
+
+This is separate from the **Registry Connector** (the ingestion gateway installed with a registry, `<release>-connector`), which also reads ODK Central but writes entity records through the partner API's `ingest_data`; it does not write activities yet.
+
 ## Sharing with partners
 
 A partner reads an activity register through partner search and can ask for **activities**, the **current state per context** (for example each crop season of one person) or **aggregates** (for example one person's season summary). Under consent enforcement the search names one subject, linked to the consented person, and every record is filtered to the consented [data scopes](../design/data-scopes.md) (`<Register>.activity|context|aggregate.<field>`). A partner the registry operator lists can also fetch one aggregate type for all subjects, such as a benefits system paying on monthly attendance, without per-person consent. Details: [design, sharing through partner search](../design/activity-register.md#sharing-through-partner-search); see also [Consent-Aware Data Sharing](consent-aware-data-sharing.md).

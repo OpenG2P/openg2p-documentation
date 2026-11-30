@@ -84,14 +84,8 @@ registry:
       REGISTRY_PARTNER_API_DCI_BULK_AGGREGATE_PARTNERS: '{"benefits-system": ["crop-sown-registry.crop_season", "crop-sown-registry.measures"]}'
   celeryWorker:
     envVars:
-      # ODK Central address (default: the commons-services ODK Central)
+      # Another ODK Central than the commons-services one (the default)
       REGISTRY_CELERY_WORKERS_ACTIVITY_ODK_BASE_URL: "http://commons-services-odk-central-backend"
-    envVarsFrom:
-      # ODK Central login, from a Secret you create (see below)
-      REGISTRY_CELERY_WORKERS_ACTIVITY_ODK_USERNAME:
-        secretKeyRef: {name: csr-odk-credentials, key: username}
-      REGISTRY_CELERY_WORKERS_ACTIVITY_ODK_PASSWORD:
-        secretKeyRef: {name: csr-odk-credentials, key: password}
 ```
 
 ### Production
@@ -130,19 +124,18 @@ The `<release>-activity-samples` Job **fails the release** if any sample cannot 
 
 ## Collecting sowings with ODK Central
 
-The registry can pull **Sown** activities from an ODK Central form. This is off by default and takes five steps.
+The registry can pull **Sown** activities from an ODK Central form. This is off by default and takes four steps. The switch is the registry platform's, for any registry with activity registers ([pulling activities from ODK Central](../../registry/features/activity-register.md#pulling-activities-from-odk-central)); this registry ships the mapping for its sowing form.
 
 1. **The form.** Build and publish an XLSForm with form ID `crop_sowing` in an ODK Central project. The registry ships the field mapping, **not the form**. The form's field paths must match the mapping in `scripts/activity_definitions.py` (`ODK_FORMS`), e.g. `farmer/farmer_id`, `plot/plot_id`, `plot/woreda`, `season/crop_year`, `season/season`, `sowing/crop`, `sowing/area_ha`, `sowing/seed_type`, `sowing/sowing_date_ec`, `sowing/photo`. Coded answers must be Master Data codes.
-2. **A login.** Create an ODK Central web user with access to the project, and a Secret holding it:
+2. **A login.** Create an ODK Central web user with access to the project, and a Secret `<release>-odk-credentials` holding it (the chart reads it by that name; without it the pods still start):
 
    ```bash
    kubectl -n <ns> create secret generic csr-odk-credentials \
      --from-literal=username='<odk user email>' --from-literal=password='<password>'
    ```
 
-3. **The YAML.** Add the `envVarsFrom` entries shown in [Settings only in YAML](#settings-only-in-yaml).
-4. **The switch.** Set **Pull submissions from ODK Central** to `true` and upgrade.
-5. **Activate the mapping.** The seeded mapping is inactive, for project `1`. There is no screen for it yet. In the registry's database:
+3. **The switch.** Set **Pull submissions from ODK Central** (group **Activity Registers**) to `true` and upgrade.
+4. **Activate the mapping.** The seeded mapping is inactive, for project `1`. There is no screen for it yet. In the registry's database:
 
    ```sql
    UPDATE g2p_activity_odk_forms
