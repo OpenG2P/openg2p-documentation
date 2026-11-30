@@ -12,7 +12,7 @@ There are two ways, both with the farmer's national-ID login and the signed pape
 
 | | When | Who makes it active |
 | --- | --- | --- |
-| **Without an approver** (scenario 0) | The partner's policy for the use case allows it (**May collect consents by assisted confirmation**, [Managing Partners](managing-partners.md#assign-or-remove-a-use-case)) and assisted confirmation is on in the Exchange's Commons Services (Consent Manager) | The farmer's "I agree" tick: active at once |
+| **Without an approver** (scenario 0) | The partner's policy for the use case allows it (**May collect consents by assisted confirmation**, [Managing Partners](managing-partners.md#assign-or-remove-a-use-case)) | The farmer's "I agree" tick: active at once |
 | **With an approver** (scenario 1) | Otherwise | A Consent Approver, after checking the form: until then the request is **pending verification** |
 
 ## Partner staff: record the consent
@@ -20,7 +20,7 @@ There are two ways, both with the farmer's national-ID login and the signed pape
 In the partner portal (`https://consent-partner-portal.<Exchange domain>`), logged in with the partner portal account:
 
 1. **Consents → New consent**, choose the **consent template** (each is a use case granted to the partner; the **Consent templates** tab lists them). Optional scopes may be left out; required ones stay.
-2. Enter the farmer's **national ID** as the subject, and the **Farmer ID** in its own field (`946053125409`, `FR-0007` in the sample data). The consent is about the person, who logs in with the national ID, so the subject is the national ID: with the Farmer ID as the subject, the national-ID login cannot match it, and an install that requires the Farmer ID answers "the subject's FARMER_ID is required".
+2. Enter the farmer's **national ID** as the subject, and the **Farmer ID** in its own field (`946053125409`, `FR-0007` in the sample data). The consent is about the person, who logs in with the national ID, so the subject is the national ID: the portal offers no other subject ID type, since the national-ID login could not match it.
 3. **Authenticate with national ID**: the farmer logs in with eSignet in the popup.
 4. **Upload the signed paper form:** the farmer signs the printed consent form by hand; scan or photograph it and upload the file.
 5. Then either:
