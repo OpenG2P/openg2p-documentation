@@ -34,8 +34,10 @@ Without the **agriculture** domain in Master Data, the install succeeds but the 
 2. Under **Apps → Charts**, refresh the repositories and select **OpenG2P Livestock Registry**.
 3. Choose the version. Tick **Show pre-release versions** to see `0.0.0-develop.N` versions.
 4. Name the release, e.g. `lsr`. The release name is part of the hostnames and the database name.
-5. Tick **Customize Helm options before install**, then **Next**.
+5. Tick **Customize Helm options before install**, then **Next**. On the Helm options page keep **Wait** on and set **Timeout** to `1200` seconds; Rancher's default, 600, is often too short for a first install ([why](../../../deployment/README.md#installing-a-chart-on-rancher)).
 6. Make the choices below, then **Install**.
+
+The install has succeeded when the app shows **Deployed** in **Apps → Installed Apps** and every Job of the release shows **1/1** in **Workloads → Jobs**. **Deployed** alone is not enough: Helm does not wait for the seed, registration and sanity Jobs ([a successful install](../../../deployment/README.md#a-successful-install)).
 
 The form is the platform chart's form plus a **Livestock Registry** group. In a values file, platform settings sit under `registry.*` and shared settings under `global.*`.
 

@@ -6,7 +6,7 @@ description: Upgrading and uninstalling.
 
 ## Upgrading
 
-Each install is upgraded on its own, in Rancher (**Apps → Installed Apps → ⋮ → Edit/Upgrade**): pick the new chart version, keep the values, **Upgrade**. The Exchange and each department can upgrade on their own schedules. There is no upgrade script and no Agri Stack-wide version yet.
+Each install is upgraded on its own, in Rancher (**Apps → Installed Apps → ⋮ → Edit/Upgrade**): pick the new chart version, keep the values, set **Timeout** to `1200` seconds in the Helm options (keep **Wait** on), **Upgrade**. The upgrade has succeeded when the app shows **Deployed** again and every Job of the release shows **1/1** in **Workloads → Jobs** ([a successful install](README.md#a-successful-install)). The Exchange and each department can upgrade on their own schedules. There is no upgrade script and no Agri Stack-wide version yet.
 
 | Install | On upgrade | Notes |
 | --- | --- | --- |

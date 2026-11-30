@@ -594,6 +594,17 @@ Prefer **`widget-cascade`** when you need clear-on-change / reload-on-change wit
 }
 ```
 
+**Calendars other than the Gregorian.** `calendar` in `widget-data-format` shows a date widget's picker, and its value in tables, in another calendar, for example the Ethiopian (`ethiopic`), while the value stored and sent to the API stays a Gregorian `YYYY-MM-DD`. The calendar ids are those of the JavaScript Temporal API (`gregory`, `ethiopic`, `islamic`, `persian`, `nepali`, `buddhist`, …); `ethiopian`, `gregorian` and `thai` are accepted as aliases, and an unknown id falls back to Gregorian. The conversions come from DHIS2's open-source `@dhis2/multi-calendar-dates` library, used for the same purpose in DHIS2.
+
+```json
+{
+  "widget-data-format": {
+    "dateFormat": "DD/MM/YYYY",
+    "calendar": "ethiopic"
+  }
+}
+```
+
 ### Number
 
 ```json

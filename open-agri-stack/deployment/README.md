@@ -52,10 +52,32 @@ Because each Partner Management reads the Composite's key when needed, the depar
 | 4 | Run the test | [Testing](testing.md) |
 
 * Steps 1 and 2 can come in either order. Registries usually exist already; upgrading their Commons Services with **Exchange Role** `department` is then step 1.
-* Start each install once the one before it in the same namespace is ready: releases `deployed`, all pods running (`helm -n <ns> list`, `kubectl -n <ns> get pods`).
+* Install each chart as in [Installing a chart on Rancher](#installing-a-chart-on-rancher), and start each install once the one before it in the same namespace has [installed successfully](#a-successful-install).
 * Every install loads the same country pack (Commons Services default `ETH`; it carries a [licence obligation](../../platform/platform-services/master-data-service/country-packs.md#sources-and-licence)).
 * For a test install, step 4 adds the step 3 policies itself, for the use case it tests. The test queries a sample farmer: load the [sample data](sample-data.md).
 * Before going live: [Production](production.md).
+
+## Installing a chart on Rancher
+
+Every chart of Agri Stack (Commons Base, Commons Services, each registry, the Composite) is installed the same way in Rancher:
+
+1. **Apps → Charts**, in the install's namespace; pick the chart and its version, and name the release.
+2. Tick **Customize Helm options before install**, then **Next**.
+3. On the Helm options page keep **Wait** on and set **Timeout** to `1200` seconds (20 minutes). Rancher's default is 600 and cannot be changed in Rancher itself.
+4. Set the chart's fields (each install's page lists them), then **Install**.
+
+**Why 1200 seconds.** A first install pulls every image and runs its setup Jobs (database creation, Keycloak and IAM registration, seeding), which can take more than 10 minutes. With **Wait** on, Helm marks the release `failed` when the timeout runs out, even if everything would have come up a little later; a failed first install is then best uninstalled and installed again. Use the same timeout for **Upgrade**.
+
+### A successful install
+
+An install has succeeded only when both hold:
+
+1. In **Apps → Installed Apps**, the app shows **Deployed**, and
+2. In **Workloads → Jobs** (namespace of the install), every Job of the release shows **1/1** completions.
+
+{% hint style="info" %}
+**Deployed is not done.** Rancher shows the app **Deployed** as soon as Helm has applied it and its Deployments and StatefulSets are ready. Helm does not wait for ordinary Jobs, such as the seed, registration, dashboards and sanity Jobs: they may still be running, retrying or failing after the app shows **Deployed**. Read the two together: **Deployed** and every Job **1/1**. A Job at **0/1** for long is waiting for something (often a service of another release) or failing: open its pod's log. The same checks from a shell: `helm -n <ns> list` (status `deployed`) and `kubectl -n <ns> get jobs` (every `COMPLETIONS` `1/1`).
+{% endhint %}
 
 ## Settings that must agree across installs
 

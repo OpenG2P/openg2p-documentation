@@ -6,7 +6,7 @@ description: Installing the Exchange.
 
 Step 2 of the [install steps](README.md#install-steps), in the namespace `agrix`, before or after the registries. What the Exchange is made of: [The Exchange](../architecture/README.md#the-exchange).
 
-In Rancher, **Apps → Charts**, namespace `agrix`, install in this order: [Commons Base](#commons-base), [Commons Services](#commons-services), [Composite](#composite). Start each once the one before is `deployed` with all its pods running.
+In Rancher, **Apps → Charts**, namespace `agrix`, install in this order: [Commons Base](#commons-base), [Commons Services](#commons-services), [Composite](#composite). For each, tick **Customize Helm options before install** and set **Timeout** to `1200` seconds, keeping **Wait** on ([Installing a chart on Rancher](README.md#installing-a-chart-on-rancher)). Start each once the one before has [installed successfully](README.md#a-successful-install): **Deployed** in **Installed Apps** and every Job **1/1** in **Workloads → Jobs**.
 
 ## Commons Base
 
@@ -94,7 +94,7 @@ curl -s https://partner-management-partner-api.agrix.openg2p.org/keys/PARTNER_AG
 
 | Expect | If not |
 | --- | --- |
-| Three releases `deployed` | `kubectl -n agrix get pods`; a hook Job waiting for a service of a release not yet installed |
+| Three releases `deployed`, and every Job `1/1` (`kubectl -n agrix get jobs`) | `kubectl -n agrix get pods`; a Job waiting for a service of a release not yet installed ([a successful install](README.md#a-successful-install)) |
 | The CM's public keys | The Consent Manager's pod and log |
 | `loan-profile` listed | The Composite API's log |
 | The Composite's public key | Secret `agri-composite-signing` and the Composite API's log |

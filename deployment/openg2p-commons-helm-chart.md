@@ -67,6 +67,21 @@ Installs application services:
 | **OpenG2P Audit Manager** | Centralized audit event collector (Kafka-backed, stores audit trail in PostgreSQL) |
 | **Partner Management**    | Central registry of partners, their public keys and their access policies — onboarding, key and policy changes approved here, key rotation, plus the unauthenticated internal key and policy fetch API other modules use (deployed as `commons-services-pm-*`) |
 
+## Installing on Rancher
+
+Install **Commons Base** (release `commons`) first and, once it has installed successfully, **Commons Services** (release `commons-services`), in the same namespace:
+
+1. **Apps → Charts**, pick the chart and its version, and name the release as above.
+2. Tick **Customize Helm options before install**, then **Next**.
+3. On the Helm options page keep **Wait** on and set **Timeout** to `1200` seconds (20 minutes). Rancher's default, 600, is often too short for a first install: every image is pulled and the setup Jobs (database creation, Keycloak realms and clients, registrations, seeding) run, and with **Wait** on Helm marks the release `failed` when the timeout runs out. Use the same timeout for **Upgrade**.
+4. Set the chart's fields, then **Install**.
+
+An install has succeeded only when **both** hold: the app shows **Deployed** in **Apps → Installed Apps**, and every Job of the release shows **1/1** in **Workloads → Jobs**.
+
+{% hint style="info" %}
+**Deployed is not done.** Rancher shows the app **Deployed** as soon as Helm has applied it and its Deployments and StatefulSets are ready. Helm does not wait for ordinary Jobs (initialisation, registration, seeding, sanity): they may still be running, retrying or failing after the app shows **Deployed**. Read the two together. A Job at **0/1** for long is waiting for something or failing: open its pod's log. From a shell: `helm -n <ns> list` (status `deployed`) and `kubectl -n <ns> get jobs` (every `COMPLETIONS` `1/1`).
+{% endhint %}
+
 ## Configuration & behaviour
 
 ### Per-environment Keycloak
@@ -244,7 +259,7 @@ The same three globals are in the Rancher form of both charts, under the **Postg
 
 ## How to deploy
 
-Refer to the instructions [here](../../operations/deployment/_archive/deployment-instructions/environment-installation.md).
+On Rancher: [Installing on Rancher](#installing-on-rancher). Older, archived instructions: [Environment installation](../operations/deployment/_archive/deployment-instructions/environment-installation.md).
 
 ## Tear down
 
