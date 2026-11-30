@@ -26,7 +26,7 @@ Chart **OpenG2P Commons Services** (`openg2p-commons-services`), release `common
 | Consent Manager | Exchange Role | **exchange** |
 | Consent Manager | Partner Portal? | **Yes** |
 | AWE | Install AWE? | **Yes** (the default): the catalogue's changes are approved in AWE |
-| Staff Portal | Install Staff Portal UI? | **No** |
+| Staff Portal | Install Staff Portal UI? | **Yes**: the staff's start page, with links to Keycloak, Partner Management, Master Data, the Consent Manager console, the AWE admin portal and the Composite console. Its Superset link leads nowhere: Superset is not installed at the Exchange |
 | ODK | Install ODK Central? | **No** |
 | Superset | Install Superset? | **No** |
 | Verifiable Credentials | Install Inji Certify?, Install Inji Verify? | **No** |

@@ -162,7 +162,9 @@ With `keycloak-init.enabled` (default `true`), the chart provisions, in the conf
 
 The admin role is for automation and audit (the Access Log, service accounts); it cannot approve. One person may hold both roles; they are kept apart so a deployment can separate who approves from who audits.
 
-The service **validates tokens via JWKS only**. The generated `client_secret` is used for client-credentials tokens: by the staff API to read [Master Data datasets](./#master-data-datasets), and by automation (e.g. the sanity suite) for the admin role. `/validate` needs no token.
+The service **validates tokens via JWKS only**. The generated `client_secret` is used for client-credentials tokens: by the staff API to read [Master Data datasets](./#master-data-datasets), by the IAM registration Job (below), and by automation (e.g. the sanity suite) for the admin role. `/validate` needs no token.
+
+**In the Staff Portal.** At install and upgrade a Job registers the console in IAM (`iamRegister`, on by default; it needs the console and `keycloak-init`), so **Consent Manager** shows in the Staff Portal, opening the console. The tile is enabled for users with a role of the `consent-manager` client (`CONSENT_MANAGER_ADMIN` or `CONSENT_MANAGER_APPROVER`). The Job is idempotent: IAM updates the tile by its name (`consent-manager`).
 
 ## Partner portal and consent evidence — optional
 
