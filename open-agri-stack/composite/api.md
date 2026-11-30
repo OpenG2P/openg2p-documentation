@@ -16,7 +16,7 @@ The endpoints of the [Composite](README.md), their request and response formats 
 | `GET` | `/composite/v1/use-cases` | List the published use cases | No |
 | `GET` | `/composite/v1/use-cases/{use_case}` | Describe one use case: subject types, parameters, sources, consent grants and data scopes, output fields | No |
 | `POST` | `/composite/v1/use-cases/{use_case}/query` | Query a use case for one subject | Request and response |
-| `GET` | `/composite/v1/admin/...` | Console API (staff, read-only) | Staff login |
+| `GET` | `/composite/v1/admin/...` | Console API (staff, read-only); not on the Composite's public host | Staff login |
 
 These three endpoints serve every use case: `{use_case}` is a path parameter, not a separate API per use case. Publishing a use case creates no endpoint and needs no code or deployment of the API: once its file is loaded, it is listed by `GET /composite/v1/use-cases` and answered at `/composite/v1/use-cases/<its name>/query`, for partners with a policy for it. `{use_case}` is `name` (for example `loan-profile`) or `name@major` (for example `loan-profile@1`). Without a major version, the highest published one is used. The `X-Use-Case-Major` header can name the major version instead.
 
@@ -35,7 +35,8 @@ An error from a query is a signed envelope too. `header.status` is `rjct`, and `
 | 403 | `consent_receipt_missing` | The Exchange Consent Manager issued no consent token for a mandatory source's registry |
 | 403 | `source_denied` | A mandatory source was denied (e.g. by the Consent Manager at the registry) |
 | 404 | `unknown_use_case` | No published use case of that name / major |
-| 429 | `rate_limited` | Rate limit reached |
+| 429 | `rate_limited` | The use case's rate limit for you is reached |
+| 429 | `sender_lookup_throttled` | Too many requests from partner IDs the Composite has not seen recently (a flood of unknown senders); try again in a few seconds. Partners whose requests verified recently are not affected |
 | 500 | `use_case_misconfigured` | The use case cannot be served at the Exchange: it names no purpose, or (a `consent_id` or no consent) a source names no data scopes. Fix the use case file |
 | 500 | `signing_unavailable` | The Composite cannot sign (its key is missing); the body is unsigned (`signature` empty). Every other answer, errors and `429` included, is signed |
 | 502 | `consent_exchange_error` | The Exchange Consent Manager rejected the call or gave an unreadable answer |
@@ -93,7 +94,7 @@ Read by the Exchange Consent Manager, in the cluster only ([consent templates](.
 
 ## Console API (staff)
 
-The console's read-only API, used by the [Composite Console](console.md). It needs a staff login (IAM) with the `composite:view` permission. It is present only when the console is on.
+The console's read-only API, used by the [Composite Console](console.md). It needs a staff login (IAM) with the `composite:view` permission. It is present only when the console is on, and is read in-cluster by the console's server: on the Composite's public host it answers `404` ([chart settings](../deployment/composite-chart-settings.md#hostnames-and-ingress)).
 
 {% openapi-operation spec="agri-composite-api" path="/composite/v1/admin/overview" method="get" %}
 [OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/agri-stack/develop/composite/docs/openapi/openapi-composite.json)

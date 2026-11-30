@@ -32,6 +32,8 @@ Both the API and the console are served through the Istio `internal` gateway, li
 
 The [install test](testing.md) checks the path is `404` on the public URL.
 
+**The console's admin API is not public either.** `/composite/v1/admin/…` is read by the console's own server, in-cluster (its `BACKEND_URL`, `http://<release>-api`); the browser reaches it only through the console's host. On the Composite's public host the VirtualService answers `404` for it (route `admin-not-public`), with the same handling of `rewriteUri`. `composite.istio.virtualservice.publicAdminApi: true` (values only) routes it there again, for a staff tool outside the cluster; it still needs a staff token.
+
 ## Consent mode and the Exchange CM
 
 | Value | Default | Form |
@@ -125,6 +127,7 @@ Browser origins allowed to call the Composite, comma-separated; empty for none. 
 | `composite.autoscaling.minReplicas`, `maxReplicas` | `1`, `5` (at 70% CPU) | Scaling: Min Replicas, Max Replicas |
 | `composite.replicaCount` | `1` | Scaling: Replica Count (when autoscaling is off) |
 | `composite.workers` | `2` | Scaling: Workers per Pod (gunicorn) |
+| `composite.podDisruptionBudget.enabled`, `minAvailable` | `false`, `1` | Scaling: Pod Disruption Budget (`minAvailable` values only). On, the chart refuses to install with fewer API pods than `minAvailable` + 1 (Replica Count, or Min Replicas with autoscaling), since no pod could then ever be evicted |
 | `composite.resources` | Requests 100m CPU, 192Mi; limits 1 CPU, 512Mi | Values only |
 
 * Pods are stateless. Autoscaling on CPU is opt-in. Memory-based autoscaling is off on purpose: Python's memory does not shrink, so it would never scale back down.
@@ -190,6 +193,8 @@ The service reads its settings from environment variables with the prefix `AGRI_
 | `PARTNER_POLICY_CACHE_TTL_SECONDS`, `PARTNER_POLICY_HARD_TTL_SECONDS`, `PARTNER_POLICY_NEGATIVE_TTL_SECONDS`, `PARTNER_POLICY_REFRESH_COOLDOWN_SECONDS`, `PARTNER_POLICY_FETCH_TIMEOUT_SECONDS` | `60`, `21600`, `30`, `10`, `3.0` (the chart sets the first three; the hard TTL is in the Rancher form, **Partner Policy Hard TTL**: during a PM outage a revoked partner can be served for up to this long) | Partner use-case policy cache: soft TTL (also capped by PM's `Cache-Control`), last answer kept during a PM outage (then 503 `partner_policy_unavailable`), cache of "no grant", at most one PM call per partner per cooldown while PM fails, fetch timeout |
 | `CRYPTO_ALLOWED_ALGORITHMS` | `EdDSA,ES256,RS256` | |
 | `REQUEST_MAX_SKEW_SECONDS` | `300` | How far `header.message_ts` may be from now (`0` disables) |
+| `UNKNOWN_SENDER_LOOKUPS_PER_SECOND`, `UNKNOWN_SENDER_LOOKUP_BURST`, `KNOWN_SENDERS_MAX` | `5`, `20`, `10000` | Partner key lookups for senders not seen recently, per worker; beyond them `429 sender_lookup_throttled` (`0` turns the limit off). Partners whose signature verified recently (up to `KNOWN_SENDERS_MAX`) are not limited ([design](../composite/request-handling.md#senders-not-seen-recently)) |
+| `CIRCUIT_BREAKER_FAILURES`, `CIRCUIT_BREAKER_OPEN_SECONDS` | `5`, `30` | After this many calls in a row to a registry fail, its sources are `unavailable` without a call for the open time; then one call is tried. Per worker; `0` turns it off ([design](../composite/request-handling.md#circuit-breaker-per-registry)) |
 | `DEFAULT_SOURCE_TIMEOUT_MS`, `DEFAULT_OVERALL_TIMEOUT_MS` | `5000`, `10000` | Used when the use case does not set them |
 | `HTTP_MAX_CONNECTIONS`, `HTTP_MAX_KEEPALIVE_CONNECTIONS`, `HTTP_KEEPALIVE_EXPIRY_SECONDS` | `200`, `50`, `30` | One pooled client per worker |
 | `CONSENT_MODE` | `exchange` | An unknown value stops startup |

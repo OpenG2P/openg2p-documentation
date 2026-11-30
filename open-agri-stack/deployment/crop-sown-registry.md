@@ -18,7 +18,7 @@ Follow the Crop Sown Registry's own guide: [Crop Sown Registry → Deployment](.
 | Commons Services | Country Pack | The same as every other install (default `ETH`) |
 | Commons Services | Load Sample People | **On** for a demo only (the default); the sample crop seasons are for these people |
 | Crop Sown Registry | Release name | e.g. `csr` (gives the hostname `csr-partner-api.<domain>`) |
-| Crop Sown Registry | Install Registry Connector? | **On** (the default): the ingestion gateway, at `csr-connector.<domain>`; keep its hostname and **Partner API Service** defaults. Records it pushes are refused while **Verify Partner Signature** is on: the connector does not yet sign them the way the partner API checks |
+| Crop Sown Registry | Install Registry Connector? | **On** (the default): the ingestion gateway, at `csr-connector.<domain>`; keep its hostname and **Partner API Service** defaults. It queues its work in the registry's own Redis (`<release>-redis-master`, database 1; the registry's own tasks use database 0), so the connectors of different registries never share a queue. Records it pushes are refused while **Verify Partner Signature** is on: the connector does not yet sign them the way the partner API checks |
 | Crop Sown Registry | Load Sample Data, Load sample crop seasons | **On** for a demo only ([Sample Data](sample-data.md)) |
 
 ## Check

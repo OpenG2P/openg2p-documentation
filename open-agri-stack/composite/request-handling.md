@@ -8,7 +8,7 @@ What the [Composite](README.md) does for each partner request, as built. The sam
 
 ## Per request
 
-1. Verifies the partner's signature against PM (key `PARTNER_<SENDER_ID>`). Checks the message is fresh (`header.message_ts` within 300 seconds) and addressed to the Composite.
+1. Verifies the partner's signature against PM (key `PARTNER_<SENDER_ID>`). Checks the message is fresh (`header.message_ts` within 300 seconds) and addressed to the Composite. Before that, it bounds what an unknown caller can cost ([senders not seen recently](#senders-not-seen-recently)).
 2. Checks that the partner has a policy for the use case (`name@major`) in the Exchange's PM: cached; no grant fails with `partner_not_allowed`, and PM unreadable with nothing cached with `partner_policy_unavailable`. This is the only grant check: the Exchange CM reads no use-case policy. The policy's limits are kept for step 5.
 3. Validates the input (subject type, parameters) and applies the per-partner rate limit.
 4. Checks the consent. For a `consent_jws`: the partner's signature, the subject, the validity window, and a grant with the use case's required [data scopes](use-case-configuration.md#data-scopes) for every mandatory source; the Exchange CM then accepts it only if the limits sent allow partner-signed consents (`partner_consent_not_accepted`). A `consent_id` is checked by the Exchange CM (active, in its validity, obtained by this partner, about this subject). With no consent, the Exchange CM looks up the partner's most recent active consent for this subject and the use case's purpose (Exchange mode only; passthrough mode refuses with `consent_required`).
@@ -66,10 +66,30 @@ The Composite renders the source's query template, adds the rest, signs the enve
 | `ok` | The search succeeded with records |
 | `no_record` | The search succeeded with none |
 | `denied` | HTTP 401/403; or a rejected search whose reason reads like an authorisation decision (consent, not permitted, subject mismatch, `controller_not_granted`…); or no grant in the consent |
-| `unavailable` | Unreachable, timed out, HTTP 408/429/5xx (after retries), or the overall timeout |
+| `unavailable` | Unreachable, timed out, HTTP 408/429/5xx (after retries), the overall timeout, or the registry's [circuit](#circuit-breaker-per-registry) is open (not called) |
 | `error` | Any other non-200, a rejected search for another reason, a non-JSON or malformed answer, a response signature that does not verify (when the registry's `partnerId` is set), a template that fails to render, a query with an empty `subject_id`, no endpoint configured |
 
 **When the request fails** because of a source, the HTTP status is: any `denied` → **403** `source_denied`; else any `unavailable` → **504** if a timeout was involved, otherwise **503** (`source_unavailable`); else **502** `source_error`. `sources` is still included.
+
+### Circuit breaker per registry
+
+When a registry stops answering, every query would otherwise wait for the full timeout and retries of each call to it, and under load the pods would fill up with waiting requests. So after **5 calls in a row** to one registry fail (network error, timeout, HTTP 5xx, 408 or 429), its circuit **opens**: for **30 seconds** its sources are `unavailable` at once, not called, with `detail: "registry unavailable (its recent calls failed); not called, next try in <n>s"`. Then one call is let through: an answer closes the circuit, another failure opens it for 30 seconds more.
+
+* Any answer from the registry counts as "it answers", even a refusal (`denied`) or an error it reports: only a registry that does not answer opens the circuit. One failing search of a registry whose other searches answer does not open it.
+* A mandatory source with an open circuit fails the request with **503** `source_unavailable` at once, instead of after the timeout; an optional one gives a partial response, as for any `unavailable` source.
+* The state is per worker process: each worker finds out on its own, within 5 failed calls. Calls skipped while the circuit is open send no `source_call` audit event (nothing was called); the response's `sources` shows them.
+* Settings: `AGRI_COMPOSITE_CIRCUIT_BREAKER_FAILURES` (default `5`; `0` turns it off) and `AGRI_COMPOSITE_CIRCUIT_BREAKER_OPEN_SECONDS` (default `30`) ([chart settings](../deployment/composite-chart-settings.md)).
+
+### Senders not seen recently
+
+The partner's key is looked up in the Exchange's PM by `header.sender_id` before its signature can be checked, so a sender ID the Composite has not seen costs one PM call and an entry in its key cache. Unchecked, a flood of made-up sender IDs would load PM and grow that cache without limit. So the Composite:
+
+* refuses a `sender_id` PM would never accept (more than 255 characters, or a space, `/`, `?`, `#` or `%`) with **400** `invalid_envelope`, before any lookup;
+* allows lookups for senders it has not seen recently at **5 per second per worker, bursts of 20**; beyond that it answers **429** `sender_lookup_throttled` without calling PM;
+* forgets what the lookup cached when such a sender's signature does not verify, so failed lookups do not accumulate;
+* remembers the last 10,000 partners whose signature verified: they are never limited, and a new partner's first calls pass while the limit has room, which it has outside a flood.
+
+Settings: `AGRI_COMPOSITE_UNKNOWN_SENDER_LOOKUPS_PER_SECOND` (`0` turns the limit off) and `AGRI_COMPOSITE_UNKNOWN_SENDER_LOOKUP_BURST`. A per-IP limit in front of the Composite stops such a flood earlier ([Production: nginx](../deployment/production.md#nginx-in-front-of-the-composite)).
 
 ## Consent mode
 

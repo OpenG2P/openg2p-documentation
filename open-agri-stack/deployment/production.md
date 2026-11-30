@@ -40,8 +40,51 @@ Step by step: [replacing the demo key](../../consent-management/deployment/READM
 | Image Tag, Console UI Image Tag | A released version | `develop` images move |
 | Composite Hostname, Console Hostname | Under the Exchange domain | Partners call the Composite there |
 | Allowed Browser Origins (CORS) | `https://<partner portal hostname>` | The partner portal reads the use-case list |
-| Enable Autoscaling, Min/Max Replicas | On, sized to the load | |
+| Enable Autoscaling, Min/Max Replicas | On, with **Min Replicas at least 2**, sized to the load (or a fixed **Replica Count** of 2 or more) | A demo install runs one pod; two or more keep partners served during an upgrade, a node drain or a pod failure |
+| Pod Disruption Budget | **On** (needs at least 2 API pods) | Keeps one API pod running while nodes are drained |
 | Edge Rate Limit, Edge Limit (Requests) | On, above the expected peak of all partners together | [Edge rate limit](#edge-rate-limit) |
+
+### nginx in front of the Composite
+
+The Composite's host (e.g. `agri-composite.<exchange domain>`) is the one public entry for partners. On the internet-facing nginx, give it its own server block that limits each client IP, caps the request size and closes slow clients, before anything reaches the cluster. It is the cheapest layer of [rate limiting](../composite/rate-limiting.md), the only one per client IP, and it stops a flood of made-up partner IDs before the Composite has to look them up ([senders not seen recently](../composite/request-handling.md#senders-not-seen-recently)).
+
+```nginx
+# http { } context, once:
+limit_req_zone  $binary_remote_addr zone=composite_ip:10m rate=20r/s;
+limit_conn_zone $binary_remote_addr zone=composite_conn:10m;
+
+server {
+    listen <public-nginx-ip>:443 ssl;
+    server_name agri-composite.<exchange domain>;
+    ssl_certificate     /etc/letsencrypt/live/agri-composite.<exchange domain>/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/agri-composite.<exchange domain>/privkey.pem;
+
+    client_max_body_size  256k;   # a query envelope is a few kB
+    client_body_timeout   10s;
+    client_header_timeout 10s;
+    limit_req        zone=composite_ip burst=40 nodelay;
+    limit_conn       composite_conn 20;
+    limit_req_status  429;
+    limit_conn_status 429;
+
+    location / {
+        proxy_pass         http://openg2pClusterUpstream;
+        proxy_http_version 1.1;
+        proxy_read_timeout 30s;   # above the Composite's overall timeout (10 s) and the CM's (5 s)
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Host  $host;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+* `rate`, `burst` and `limit_conn` are examples for one client IP: set them above what one partner sends at its peak. A partner whose calls all leave through one NAT address counts as one client. Several nginx servers behind a load balancer each count their own.
+* Over the limit nginx answers `429` (plain text, not a signed envelope); partners retry after a pause.
+* The Composite's own limits stay as they are: the gateway limit for all partners together ([below](#edge-rate-limit)) and the per-partner limit of each use case.
+* The internal API (`/composite/v1/internal`) and the console's admin API (`/composite/v1/admin`) answer `404` on this host whatever nginx forwards; the console has its own host.
+* Refuse unknown hosts on the public nginx, as for the [public catalogue](#public-catalogue-master-data).
 
 ### Edge rate limit
 
@@ -67,7 +110,7 @@ Separate who raises and who approves Partner Management requests, at the Exchang
 
 ## Services that stay internal
 
-Partner Management's partner API and the CMs' partner APIs have no login: check that no public route exposes them (the charts put them on the internal gateway). The Composite's API is the only public entry for partners.
+Partner Management's partner API and the CMs' partner APIs have no login: check that no public route exposes them (the charts put them on the internal gateway). The Composite's API is the only public entry for partners; on its host the Composite's own internal API and the console's admin API answer `404` ([chart settings](composite-chart-settings.md#hostnames-and-ingress)). Keep `composite.istio.virtualservice.publicAdminApi` off.
 
 ## Public catalogue (Master Data)
 
