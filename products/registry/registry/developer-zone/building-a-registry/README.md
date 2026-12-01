@@ -88,7 +88,7 @@ rather than do something, they link here — read these when you want the *why*:
   not. Read it before writing metadata; it is where the time goes otherwise.
 * [**Concepts**](concepts/README.md) — registry vs register, base models, register
   metadata, the extensions contract.
-* [**Deployment and Extension**](../../deployment-and-extension/README.md) — how
+* [**Extension**](../../extension/README.md) — how
   the platform is packaged and why extension works the way it does.
 * [**Registry concepts**](../../concepts.md) — the vocabulary (register, section,
   tab, change request) used throughout.

@@ -6,7 +6,7 @@ description: >-
 
 # Sanity testing
 
-This page lists the steps and choices. What the suite tests and how it is built: [Testing & the sanity suite](../../registry/deployment-and-extension/testing-and-sanity-suite.md) (all registries) and [Sanity tests](../README.md#sanity-tests) (what the Farmer Registry adds).
+This page lists the steps and choices. What the suite tests and how it is built: [Testing & the sanity suite](../../registry/deployment/testing-and-sanity-suite.md) (all registries) and [Sanity tests](../README.md#sanity-tests) (what the Farmer Registry adds).
 
 The suite runs as the Job `<release>-sanity` on every install and upgrade.
 

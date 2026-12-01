@@ -54,7 +54,7 @@ graph LR
     style E fill:#fff,stroke:#999,color:#000
 ```
 
-How that works: [Deployment and Extension](../deployment-and-extension/README.md).
+How that works: [Extension](../extension/README.md).
 To build one: [Building a Registry](building-a-registry/README.md).
 
 ## Manifestations

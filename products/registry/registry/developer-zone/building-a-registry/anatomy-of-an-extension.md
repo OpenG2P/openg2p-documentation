@@ -32,7 +32,7 @@ as they are built today.
 | `<domain>-extension/` | **All of it** | The only place your domain logic lives |
 | `docker/` | The `FROM` line and what you copy in | Each Dockerfile is ~10 lines. See [Phase 1 § images](build-your-registry.md#4-build-thin-images) |
 | `helm/openg2p-<domain>/` | A values overlay, plus any templates for things the platform has no concept of (analytics jobs, dashboards, maps) | Everything else comes from the pinned platform subchart |
-| `test/` | Your **Set 2** field tests only | The harness and generic tests are inherited. See [Testing & the sanity suite](../../deployment-and-extension/testing-and-sanity-suite.md) |
+| `test/` | Your **Set 2** field tests only | The harness and generic tests are inherited. See [Testing & the sanity suite](../../deployment/testing-and-sanity-suite.md) |
 | `scripts/bump-rp-version.sh` | Nothing — copy it | Moves the platform pin in the Dockerfiles and chart together |
 
 ## The extension package
@@ -122,7 +122,7 @@ Each metadata table is documented under
 country pack, Master Data loads them, and your dropdowns read them from Master Data
 live. Your extension only names which list each coded field uses — its
 `attribute_id` in the section metadata. See
-[Country data & seeding → Datasets](../../deployment-and-extension/country-data-and-seeding.md#datasets).
+[Country data & seeding → Datasets](../../deployment/country-data-and-seeding.md#datasets).
 {% endhint %}
 
 ### `awe_meta_data/` — approval workflow
@@ -142,7 +142,7 @@ rules are **sample data**: db-seed applies them only with **Load Sample Data**,
 and they name the platform's demo staff users. In production the country sets its
 policies up in AWE, under the policy keys your `meta_data/` binds the forms and
 change requests to
-([Approval policies and demo staff](../../deployment-and-extension/country-data-and-seeding.md#approval-policies-and-demo-staff)).
+([Approval policies and demo staff](../../deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
 
 Background: [AWE integration](../../design/awe-integration.md).
 

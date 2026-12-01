@@ -1,7 +1,6 @@
 ---
 description: >-
-  Deploying the Crop Sown Registry: install order and the Jobs that run on
-  install and upgrade.
+  Deploying the Crop Sown Registry: install order and what its Jobs load.
 ---
 
 # Deployment
@@ -18,14 +17,10 @@ The Farmer Registry is not needed ([why](../README.md#how-it-relates-to-the-farm
 
 ## What happens on install
 
-| Order | Job | Does |
-| --- | --- | --- |
-| Regular Job | the `iam-register` Job | Registers the staff portal's roles and permissions in IAM. A failure here does not fail the release |
-| Hook, weight 10 | `<release>-db-seed` | Waits for the APIs and for AWE. Loads the registers, activity types, indicators, ODK mapping, Cluster screens, reporting views and DCI templates. With **Load Sample Data**, also the two sample clusters, the sample Cluster approval policies and the demo staff users they name |
-| Hook, weight 20 | `<release>-activity-samples` | Only with **Load sample crop seasons**. Records the sample crop seasons. **Fails the release** if any cannot be loaded |
-| Hook, weight 25 | `<release>-sanity` | The platform's smoke tests: the partner API is up and serves DCI search |
+The install runs the platform's Kubernetes Jobs. Which run, in what order and why: [Kubernetes Jobs](../../registry/deployment/README.md#kubernetes-jobs) (column **CSR**). What is particular to the Crop Sown Registry:
 
-Helm stops at the first failed hook, so a missing Job means an earlier one failed.
+* **`db-seed`** loads the registers, activity types, indicators, ODK mapping, Cluster screens, reporting views and DCI templates. With **Load Sample Data**, also the two sample clusters, the sample Cluster approval policies and the demo staff users they name.
+* **`activity-samples`**, only with **Load sample crop seasons**, records the sample crop seasons.
 
 The seed is idempotent. On upgrade, activity types, indicators and the ODK mapping are updated in place. Cluster screens are inserted once; changes to them need an upgrade script (see [Customisation](../customisation.md#clusters)).
 

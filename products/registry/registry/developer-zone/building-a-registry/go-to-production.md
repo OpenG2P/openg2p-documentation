@@ -151,7 +151,7 @@ Then verify **emptiness as well as function**:
       generated secret you did not supply.
 * [ ] **Set up the approval policies in AWE** under your registry's policy keys,
       with the country's approvers: production loads none
-      ([Approval policies and demo staff](../../deployment-and-extension/country-data-and-seeding.md#approval-policies-and-demo-staff)).
+      ([Approval policies and demo staff](../../deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
 * [ ] **Back-ups configured and a restore rehearsed** —
       [Backups](https://docs.openg2p.org/operations/deployment/backups/README.md).
       An untested restore is not a back-up.

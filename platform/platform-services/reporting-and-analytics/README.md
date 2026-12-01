@@ -62,6 +62,6 @@ to do when a country pack or a registry schema later changes.
 hierarchy in Master Data and boundary shapes in the object store are on
 [Country Packs](../master-data-service/country-packs.md); how bulk sample data is
 generated is on
-[Country data & seeding](../../../products/registry/registry/deployment-and-extension/country-data-and-seeding.md#bulk-data-is-generated-by-each-registry).
+[Country data & seeding](../../../products/registry/registry/deployment/country-data-and-seeding.md#bulk-data-is-generated-by-each-registry).
 This section assumes that data exists and describes what is built on top of it.
 {% endhint %}

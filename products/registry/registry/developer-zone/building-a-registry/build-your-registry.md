@@ -95,7 +95,7 @@ In `src/openg2p_registry_<domain>_extension/`:
 5. **`meta_data/register-metadata/`** — the seed SQL, in this order: register definitions → sections → schemas → UI tabs → tab-sections → intake equivalents.
 6. **Dropdowns** — bind each coded field to its Master Data list in the section JSON (`widget-data-source` with an `attribute_id`). The extension ships **no dataset SQL**; the options come from Master Data live. See [Contracts that fail silently §9](contracts-that-fail-silently.md#id-9.-datasets-and-enums-must-agree).
 7. **`templates/`** — your DCI templates.
-8. **`awe_meta_data/`** — your sample approval policy, stages and approvers. Sample data: db-seed applies it only with **Load Sample Data**; in production the country sets its policies up in AWE ([Approval policies and demo staff](../../deployment-and-extension/country-data-and-seeding.md#approval-policies-and-demo-staff)).
+8. **`awe_meta_data/`** — your sample approval policy, stages and approvers. Sample data: db-seed applies it only with **Load Sample Data**; in production the country sets its policies up in AWE ([Approval policies and demo staff](../../deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
 
 Reference: [Extensions contract](concepts/registry-extensions/extensions-contract.md) for class names, [Base models](concepts/base-models.md) for inherited fields, [Register metadata](concepts/registry-and-register-metadata/) for each metadata table.
 
@@ -400,7 +400,7 @@ helm template test ./helm/openg2p-<domain> \
   | grep -E "SANITY_FARMER_REGISTER_ID|SANITY_DCI_REG_TYPE"   # your values, not the defaults
 ```
 
-Full model: [Testing & the sanity suite](../../deployment-and-extension/testing-and-sanity-suite.md).
+Full model: [Testing & the sanity suite](../../deployment/testing-and-sanity-suite.md).
 
 ## 7. Wire up CI
 

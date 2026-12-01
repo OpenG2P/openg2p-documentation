@@ -87,3 +87,8 @@ redirects:
   open-agri-stack/guides/registry-to-registry-sync: open-agri-stack/roadmap/registry-data-sync.md
   open-agri-stack/open-items/catalogue-content: open-agri-stack/roadmap/README.md
   products/registry/farmer-registry/deployment/helm-chart: products/registry/farmer-registry/deployment/README.md
+  products/registry/registry/deployment-and-extension: products/registry/registry/extension/README.md
+  products/registry/registry/deployment-and-extension/packaging-and-reference-registry: products/registry/registry/extension/packaging-and-reference-registry.md
+  products/registry/registry/deployment-and-extension/extending-into-a-new-registry: products/registry/registry/extension/extending-into-a-new-registry.md
+  products/registry/registry/deployment-and-extension/country-data-and-seeding: products/registry/registry/deployment/country-data-and-seeding.md
+  products/registry/registry/deployment-and-extension/testing-and-sanity-suite: products/registry/registry/deployment/testing-and-sanity-suite.md

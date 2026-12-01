@@ -47,7 +47,7 @@ The full lists are in the pack. The [Livestock Registry](../registries/livestock
 
 | Reader | What it reads | How |
 | --- | --- | --- |
-| **Farmer Registry** | Datasets for its fields; geography for addresses | Staff portal dropdowns and cascading address fields, at run time ([country data](../../products/registry/registry/deployment-and-extension/country-data-and-seeding.md#how-the-registry-reads-mds)) |
+| **Farmer Registry** | Datasets for its fields; geography for addresses | Staff portal dropdowns and cascading address fields, at run time ([country data](../../products/registry/registry/deployment/country-data-and-seeding.md#how-the-registry-reads-mds)) |
 | **Crop Sown Registry** | Crops, seasons, pests, inputs, geography | Every activity's codes are checked against the catalogue (reference rules: strict or warn), and the activity records the catalogue versions it used ([customisation](../../products/registry/crop-sown-registry/customisation.md)) |
 | **Partner Management** | `CONSENT_PURPOSE`, `SUBJECT_ID_TYPE` | The policy form's lists ([Master Data datasets](../../platform/platform-services/partner-management/functional-specifications.md#master-data-datasets)) |
 | **Reporting** | The geography levels | Read at install, to generate the registries' [reporting views](../../platform/platform-services/reporting-and-analytics/reporting-views.md) |

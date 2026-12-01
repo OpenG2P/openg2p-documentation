@@ -70,7 +70,7 @@ variable (see the chart's `values.yaml`). How loads work:
 registries read them live, in production too. The sample people are for demos and
 tests only. Which data each install loads, from commons-services to the
 registries, and which switch controls it:
-[Country data & seeding: every switch](../../../products/registry/registry/deployment-and-extension/country-data-and-seeding.md#configuration-or-sample-every-switch).
+[Country data & seeding: every switch](../../../products/registry/registry/deployment/country-data-and-seeding.md#configuration-or-sample-every-switch).
 {% endhint %}
 
 A few API settings have no chart value of their own. Set them as environment

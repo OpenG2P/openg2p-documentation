@@ -25,7 +25,7 @@ Other services (PBMS, G2P Bridge, SPAR) do not read MDS today.
 **Registries depend on MDS at runtime for data entry.** A registry's dropdowns read datasets and geography from MDS. While MDS is unavailable they are empty, so new records cannot be completed. Records already stored are unaffected: they hold the entry codes and P-codes.
 {% endhint %}
 
-How the registry platform itself reads MDS is in [Country data & seeding](../../../products/registry/registry/deployment-and-extension/country-data-and-seeding.md#how-the-registry-reads-mds).
+How the registry platform itself reads MDS is in [Country data & seeding](../../../products/registry/registry/deployment/country-data-and-seeding.md#how-the-registry-reads-mds).
 
 ## Choosing which version to read
 

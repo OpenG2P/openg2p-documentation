@@ -146,7 +146,7 @@ in the YAML editor alongside the form.
 {% endhint %}
 
 Details, with every switch from commons-services to the registry:
-[Country data & seeding](../../deployment-and-extension/country-data-and-seeding.md#configuration-or-sample-every-switch)
+[Country data & seeding](../../deployment/country-data-and-seeding.md#configuration-or-sample-every-switch)
 
 ## 5. Turn on reporting
 
@@ -191,7 +191,7 @@ through AWE approval to applied change, history row and audit trail.
 kubectl -n <namespace> logs job/<release>-sanity
 ```
 
-Details: [Testing & the sanity suite](../../deployment-and-extension/testing-and-sanity-suite.md)
+Details: [Testing & the sanity suite](../../deployment/testing-and-sanity-suite.md)
 
 ## 7. Verify
 

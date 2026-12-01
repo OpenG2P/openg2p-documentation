@@ -41,7 +41,7 @@ The NSR domain models are available in the [NSR repository](https://github.com/O
 
 ## How it is packaged
 
-The NSR is a thin **extension** of the [Registry Platform](../registry/deployment-and-extension/README.md), which publishes the runnable Docker images and the `openg2p-registry` Helm chart. This repository adds only the NSR domain — the extension package, its seed content, and a wrapper chart that pins the platform chart and overlays NSR values. Nothing from the platform is copied or vendored.
+The NSR is a thin **extension** of the [Registry Platform](../registry/extension/README.md), which publishes the runnable Docker images and the `openg2p-registry` Helm chart. This repository adds only the NSR domain — the extension package, its seed content, and a wrapper chart that pins the platform chart and overlays NSR values. Nothing from the platform is copied or vendored.
 
 * [**Deployment**](deployment/README.md) — how it is packaged, prerequisites, and installing from Rancher or the Helm CLI.
 * [**Helm chart**](deployment/helm-chart.md) — the wrapper chart, what it deploys and how it is configured.

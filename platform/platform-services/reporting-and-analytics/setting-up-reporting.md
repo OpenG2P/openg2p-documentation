@@ -88,7 +88,7 @@ pipeline once with bulk data in a test environment before turning it off.
 
 Bulk generation reads Master Data's geographic hierarchy, so it fails rather than
 producing records that point nowhere if Master Data has not been seeded. See
-[Country data & seeding](../../../products/registry/registry/deployment-and-extension/country-data-and-seeding.md#bulk-data-is-generated-by-each-registry).
+[Country data & seeding](../../../products/registry/registry/deployment/country-data-and-seeding.md#bulk-data-is-generated-by-each-registry).
 
 ## 4. When things change afterwards
 

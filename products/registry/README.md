@@ -18,4 +18,4 @@ The **platform is itself installable** and ships a runnable reference registry. 
 * [`farmer-registry`](https://github.com/OpenG2P/farmer-registry)
 {% endhint %}
 
-Both the Farmer Registry and the National Social Registry are **extensions of the platform**: each adds only its domain model, seed data, tests and a thin values overlay. See [Deployment and Extension](registry/deployment-and-extension/README.md) for how that works, and [Building a registry](registry/developer-zone/building-a-registry/README.md) to build your own.
+Both the Farmer Registry and the National Social Registry are **extensions of the platform**: each adds only its domain model, seed data, tests and a thin values overlay. See [Extension](registry/extension/README.md) for how that works, and [Building a registry](registry/developer-zone/building-a-registry/README.md) to build your own.

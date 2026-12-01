@@ -17,7 +17,7 @@ Seeding runs **after** the application pods have started and created the tables,
 | **Configuration** | `meta_data/` (registers, screens, the binding of forms and change requests to AWE policy keys), `templates/` (Jinja templates, uploaded to the object store), the AWE callback secret (`awe_meta_data/40_callback_secret.sql.tpl`) | On every install and upgrade |
 | **Sample data** | The sample approval policies (`awe_meta_data/*.sql`), the demo staff users they name, the variant's sample records (its `docker/db-seed/load_sample_data.py`) and sample photos | Only with **Load Sample Data** (`dbSeed.loadSampleData`); photos with **Load Sample Images** |
 
-Datasets and geography are not seeded: registries read them live from Master Data, which loads them from the country pack ([Country data & seeding](../deployment-and-extension/country-data-and-seeding.md#datasets)). Which switch controls what, from commons-services to the registry: [every switch](../deployment-and-extension/country-data-and-seeding.md#configuration-or-sample-every-switch).
+Datasets and geography are not seeded: registries read them live from Master Data, which loads them from the country pack ([Country data & seeding](../deployment/country-data-and-seeding.md#datasets)). Which switch controls what, from commons-services to the registry: [every switch](../deployment/country-data-and-seeding.md#configuration-or-sample-every-switch).
 
 {% hint style="warning" %}
 Configuration is **mandatory**: keep **Enable DB Seed** on in production. Sample data is off by default and stays off in production.
@@ -42,7 +42,7 @@ farmer-registry/
 
 The platform publishes `openg2p/openg2p-registry-db-seed`: the entrypoint, the ordering and the shared machinery (Master Data client, template upload, demo staff users, reporting-view generator), with no registry content. Each registry builds its own image `FROM` it, at the platform version it is built on, and copies in its `meta_data/`, `awe_meta_data/`, `templates/` and loaders (for example `openg2p/openg2p-farmer-registry-db-seed`).
 
-The entrypoint applies the SQL with `ON_ERROR_STOP=0`, so one failed statement does not abort the seed, and every statement must be idempotent ([Contracts that fail silently](../developer-zone/building-a-registry/contracts-that-fail-silently.md)). The steps and their order: [What runs, in what order](../deployment-and-extension/country-data-and-seeding.md#what-runs-in-what-order).
+The entrypoint applies the SQL with `ON_ERROR_STOP=0`, so one failed statement does not abort the seed, and every statement must be idempotent ([Contracts that fail silently](../developer-zone/building-a-registry/contracts-that-fail-silently.md)). The steps and their order: [What runs, in what order](../deployment/country-data-and-seeding.md#what-runs-in-what-order).
 
 ## Helm chart integration
 

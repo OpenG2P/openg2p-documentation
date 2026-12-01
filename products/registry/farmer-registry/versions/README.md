@@ -19,7 +19,7 @@ The Farmer Registry publishes its own Docker images and Helm chart. Every image 
 
 ## The two version lines
 
-This registry's chart and images share one version. The platform version it extends moves separately, only when it is bumped ([Domain registry charts](../../registry/deployment-and-extension/packaging-and-reference-registry.md#domain-registry-charts)). Platform changes: [Registry Platform changelog](https://openg2p.github.io/versions/registry-platform/CHANGELOG.html).
+This registry's chart and images share one version. The platform version it extends moves separately, only when it is bumped ([Domain registry charts](../../registry/deployment/README.md#domain-registry-charts)). Platform changes: [Registry Platform changelog](https://openg2p.github.io/versions/registry-platform/CHANGELOG.html).
 
 How versions are derived, frozen and promoted: [Helm & Docker Versioning Strategy and CI](../../../../releases/helm-docker-versioning-and-ci/README.md).
 

@@ -55,7 +55,7 @@ For a demo with sample records, use `ETH`.
 
 The samples are demo data, never configuration: what uses them and how to load or
 skip them is in
-[Country data & seeding: every switch](../../../products/registry/registry/deployment-and-extension/country-data-and-seeding.md#configuration-or-sample-every-switch).
+[Country data & seeding: every switch](../../../products/registry/registry/deployment/country-data-and-seeding.md#configuration-or-sample-every-switch).
 
 ### P-codes
 
@@ -88,7 +88,7 @@ flowchart LR
 
 Who reads what, and how, is on [For Consumers](consumers.md#who-reads-mds-and-how).
 The registry side is in
-[Country data & seeding](../../../products/registry/registry/deployment-and-extension/country-data-and-seeding.md);
+[Country data & seeding](../../../products/registry/registry/deployment/country-data-and-seeding.md);
 the map side in [Map drill-down](../reporting-and-analytics/map-drill-down.md).
 
 ## Setting up a new country

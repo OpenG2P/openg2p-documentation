@@ -50,7 +50,7 @@ The defaults suit a production-like install. Change only these.
 | **Base Domain** | Your environment's domain | Every hostname derives from it. Default `<namespace>.openg2p.org`; the staff portal is then at `<release>.<Base Domain>` |
 | **Load Sample Data** | On for a demo only | Loads the sample vets and animals, the sample approval policies and the demo staff users they name. See [Sample data](#sample-data) |
 | **Load sample events** | On for a demo only | Shown when Load Sample Data is on. See [Sample data](#sample-data) |
-| **AWE Approver User Password** | Your own | The initial password of the demo staff users, among them the approvers `alex.carter` and `nina.patel` (default `pass`, changed at first login). Only with Load Sample Data ([details](../../../../products/registry/registry/deployment-and-extension/country-data-and-seeding.md#approval-policies-and-demo-staff)) |
+| **AWE Approver User Password** | Your own | The initial password of the demo staff users, among them the approvers `alex.carter` and `nina.patel` (default `pass`, changed at first login). Only with Load Sample Data ([details](../../../../products/registry/registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)) |
 
 **Leave as they are:**
 
@@ -116,7 +116,7 @@ kubectl -n <ns> logs job/<release>-db-seed
 | iam-register | Complete |
 | `<release>-dashboards` | Complete. Its log says the dashboards were imported, or that Superset was not reachable and the import was skipped (upgrade the release once Superset is up) |
 
-The release serves these hostnames, named the way every registry's are ([Hostnames](../../../../products/registry/registry/deployment-and-extension/packaging-and-reference-registry.md#hostnames)). With the release `lsr` and Base Domain `trial.openg2p.org`:
+The release serves these hostnames, named the way every registry's are ([Hostnames](../../../../products/registry/registry/deployment/README.md#hostnames)). With the release `lsr` and Base Domain `trial.openg2p.org`:
 
 | Hostname | Serves | Who uses it |
 | --- | --- | --- |

@@ -23,7 +23,7 @@ dependencies:
     repository: https://openg2p.github.io/openg2p-helm
 ```
 
-Every service template, IAM/Keycloak wiring, db-seed mechanism and the sanity suite come from that subchart. See [Packaging & the reference registry](../../registry/deployment-and-extension/packaging-and-reference-registry.md) for what the platform chart contains.
+Every service template, IAM/Keycloak wiring, db-seed mechanism and the sanity suite come from that subchart. See [Packaging & the reference registry](../../registry/extension/packaging-and-reference-registry.md) for what the platform chart contains.
 
 {% hint style="info" %}
 **This replaces the previous self-sufficient chart.** NSR used to own all ~40 templates and its own `questions.yaml`. Those now live once, in the platform chart.

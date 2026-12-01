@@ -38,7 +38,7 @@ by moving one pinned version rather than by being reapplied N times.
 
 The cost is one rule: your registry pins **one** platform version, used both for
 the Docker base images (`RP_VERSION`) and the chart dependency, and the two move
-together. See [Domain registry charts](packaging-and-reference-registry.md#domain-registry-charts).
+together. See [Domain registry charts](../deployment/README.md#domain-registry-charts).
 
 ## How one image serves several registries
 

@@ -218,7 +218,7 @@ A register's geo field is a `geo-hierarchy` widget with no levels of its own: wh
 
 ## Configuring from Rancher
 
-A domain registry's Rancher form is generated from the platform chart's questions, with platform paths prefixed `registry.`. How that works: [Domain registry charts](packaging-and-reference-registry.md#domain-registry-charts).
+A domain registry's Rancher form is generated from the platform chart's questions, with platform paths prefixed `registry.`. How that works: [Domain registry charts](README.md#domain-registry-charts).
 
 {% hint style="info" %}
 **Object store.** Registries store documents, images and templates in the commons **Garage** (S3-compatible; it replaced MinIO), reached in-cluster. The chart values keep their `minio*` names: `global.minioHost` defaults to `commons-garage:3900` and `global.minioSecure` to `false`; credentials come from the `commons-minio` Secret written by the Garage init job. The buckets `default`, `templates`, `documents`, `import-files` and `export-files` must exist (the commons Garage init job creates them). Pre-signed document URLs are signed for this in-cluster host.

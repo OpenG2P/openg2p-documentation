@@ -1,17 +1,17 @@
 ---
 description: >-
-  How the OpenG2P Registry is packaged, deployed and extended. The platform is
-  now a complete, installable registry in its own right — with a reference
-  registry, Helm chart, Docker images, seeding and t
+  How the OpenG2P Registry is packaged and extended into a domain registry. The
+  platform is a complete, installable registry in its own right — with a
+  reference registry, Helm chart, Docker images, seeding and t
 ---
 
-# Deployment and Extension
+# Extension
 
 {% hint style="info" %}
 **Source:** [github.com/OpenG2P/registry-platform](https://github.com/OpenG2P/registry-platform)
 {% endhint %}
 
-This section explains **how the OpenG2P Registry is packaged, published, deployed and extended** under the current model. It is self-contained: read it to understand how the images and Helm chart are produced, how the platform runs out of the box, and how you turn it into a domain-specific registry.
+This section explains **how the OpenG2P Registry is packaged and extended** under the current model: how the images and Helm chart are produced, how the platform runs out of the box, and how you turn it into a domain-specific registry. How a registry is installed and what runs when it is (its chart, hostnames and Kubernetes Jobs) is in [Deployment](../deployment/README.md).
 
 ## The model, and how it changed
 

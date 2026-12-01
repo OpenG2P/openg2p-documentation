@@ -10,10 +10,10 @@ description: >-
 **New home: GitLab.** **`national-social-registry`** is now developed at [github.com/OpenG2P/national-social-registry](https://github.com/OpenG2P/national-social-registry).
 {% endhint %}
 
-The National Social Registry is **not** a registry built from scratch. It is a thin **extension** of the [OpenG2P Registry Platform](../../registry/deployment-and-extension/README.md), which publishes the runnable Docker images and the `openg2p-registry` Helm chart. This repository adds only the NSR domain on top.
+The National Social Registry is **not** a registry built from scratch. It is a thin **extension** of the [OpenG2P Registry Platform](../../registry/extension/README.md), which publishes the runnable Docker images and the `openg2p-registry` Helm chart. This repository adds only the NSR domain on top.
 
 {% hint style="info" %}
-The packaging model — why the platform publishes the artifacts and a domain registry extends them — is described once, in the platform docs: [**Deployment and Extension**](../../registry/deployment-and-extension/README.md). This section covers only what is NSR-specific.
+The packaging model — why the platform publishes the artifacts and a domain registry extends them — is described once, in the platform docs: [**Extension**](../../registry/extension/README.md). This section covers only what is NSR-specific.
 {% endhint %}
 
 ## How the NSR is packaged
@@ -79,10 +79,7 @@ Use `--devel` to resolve a moving `0.0.0-develop.N` version.
 
 ## Post-install check
 
-1. The install runs ordered hook Jobs — `db-seed` → the sanity seeds → `iam-register` → `sanity` → and, when analytics is on,
-   `bulk-sample` → `reporting-views` → `dashboards`. Check they all completed: `kubectl -n <namespace> get jobs`.
-   Helm stops at the first failure, so a job that never appears means an **earlier** one failed — see the
-   [install sequence](data-seeding.md#install-sequence) for the full order and what each step does.
+1. Check the install's Jobs completed: `kubectl -n <namespace> get jobs`. They run in a fixed order and Helm stops at the first failure, so a Job that never appears means an **earlier** one failed. Order, names and purpose: [Kubernetes Jobs](../../registry/deployment/README.md#kubernetes-jobs) (column **NSR**).
 2. Open `<release>.<your-domain>` in a browser; you should get the Keycloak login page.
 3. Log in with the credentials provisioned by `keycloak-init` and change the password when prompted.
 4. Review the sanity Job logs: `kubectl -n <namespace> logs job/<release>-sanity`.

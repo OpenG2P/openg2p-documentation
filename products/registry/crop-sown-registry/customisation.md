@@ -108,7 +108,7 @@ The file is read from the extension package, so a change needs new images. The f
 
 ## Clusters
 
-* **Approvers.** `awe_meta_data/` holds two two-stage policies, one for new clusters and one for changes, naming the demo users `alex.carter` then `nina.patel`. They are sample data, loaded only with **Load Sample Data**. In production, set the policies up in AWE's admin portal with your officials or role-based rules ([Approval policies and demo staff](../registry/deployment-and-extension/country-data-and-seeding.md#approval-policies-and-demo-staff)).
+* **Approvers.** `awe_meta_data/` holds two two-stage policies, one for new clusters and one for changes, naming the demo users `alex.carter` then `nina.patel`. They are sample data, loaded only with **Load Sample Data**. In production, set the policies up in AWE's admin portal with your officials or role-based rules ([Approval policies and demo staff](../registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
 * **Cluster ID.** Ten digits after `CL-`, from the ID generator pool `cluster` (`registry.idgenerator.idGenerator.appConfig.idTypes.cluster.idLength`). Generated when a new cluster is approved, and read-only in the form: the Cluster section has no `section-editable: true`, which would override the field's `widget-readonly`.
 * **Screens.** The Cluster register's screens are seed SQL that db-seed inserts only once. A change to an installed registry needs an upgrade script, like the one in `meta_data/zz-upgrades/`.
 

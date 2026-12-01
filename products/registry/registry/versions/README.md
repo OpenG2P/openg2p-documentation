@@ -17,7 +17,7 @@ The Registry Platform publishes its own Docker images and Helm chart. Every imag
 | Helm chart `openg2p-registry` | [`openg2p-helm`](https://openg2p.github.io/openg2p-helm) |
 | Docker images | Docker Hub `openg2p/openg2p-registry-<name>` |
 
-For what these artifacts are and how a domain registry extends them, see [Deployment and Extension](../deployment-and-extension/README.md).
+For what these artifacts are and how a domain registry extends them, see [Extension](../extension/README.md).
 
 How versions are derived, frozen and promoted: [Helm & Docker Versioning Strategy and CI](../../../../releases/helm-docker-versioning-and-ci/README.md).
 

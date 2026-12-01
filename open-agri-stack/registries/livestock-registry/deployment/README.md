@@ -1,7 +1,6 @@
 ---
 description: >-
-  Deploying the Livestock Registry: install order and the Jobs that run on
-  install and upgrade.
+  Deploying the Livestock Registry: install order and what its Jobs load.
 ---
 
 # Deployment
@@ -18,15 +17,11 @@ No other registry is needed: the owner's Farmer ID is checked by format only. To
 
 ## What happens on install
 
-| Order | Job | Does |
-| --- | --- | --- |
-| Regular Job | the `iam-register` Job | Registers the staff portal's roles and permissions in IAM. A failure here does not fail the release |
-| Hook, weight 10 | `<release>-db-seed` | Waits for the APIs and for AWE. Loads the registers, the Animal and Veterinarian screens, search and intake forms, the event types and indicators, the DCI output and its templates, the theme, and the reporting views. With **Load Sample Data**, also the sample vets and animals, the sample approval policies and the demo staff users they name |
-| Hook, weight 20 | `<release>-activity-samples` | Only with **Load sample events**. Records the sample births, vaccinations, treatments, sale and death. **Fails the release** if they cannot be loaded |
-| Hook, weight 25 | `<release>-sanity` | The platform's smoke tests: the partner API is up |
-| Hook, weight 50 | `<release>-dashboards` | Imports the [dashboards](../README.md#dashboards) into the namespace's Superset, named after the release. Waits for Superset, then skips the import if it does not answer; the install goes on. Off with `registry.dashboards.enabled: false` |
+The install runs the platform's Kubernetes Jobs. Which run, in what order and why: [Kubernetes Jobs](../../../../products/registry/registry/deployment/README.md#kubernetes-jobs) (column **LSR**). What is particular to the Livestock Registry:
 
-Helm stops at the first failed hook, so a missing Job means an earlier one failed.
+* **`db-seed`** loads the registers, the Animal and Veterinarian screens, search and intake forms, the event types and indicators, the DCI output and its templates, the theme, and the reporting views. With **Load Sample Data**, also the sample vets and animals, the sample approval policies and the demo staff users they name.
+* **`activity-samples`**, only with **Load sample events**, records the sample births, vaccinations, treatments, sale and death.
+* **`dashboards`** imports the [dashboards](../README.md#dashboards) into the namespace's Superset, named after the release. Off with `registry.dashboards.enabled: false`.
 
 The seed is idempotent: on upgrade, the registers, screens, search, event types and indicators are updated in place, and the reporting views recreated. The dashboards Job updates the release's dashboards in Superset. On start, the APIs add any column a newer version declares to the existing tables, and publish the data scope catalogue.
 

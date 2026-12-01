@@ -35,7 +35,7 @@ The Farmer Registry is a thin **extension** of the Registry Platform. The platfo
 * six images, each a `FROM` of the matching platform image plus the extension: `staff-api`, `partner-api`, `celery`, `db-seed`, `sanity-tests`, `agent-portal-api`, and two UI images, `staff-ui` and `agent-ui`: the platform's staff portal and Agent Portal UIs built with this registry's overrides ([UI Extendability](../registry/design/ui-engineering-design/ui-extendability.md));
 * the `openg2p-farmer-registry` chart, a wrapper over the platform chart. Beyond the platform it adds the [reporting and dashboards](#reporting-and-dashboards) templates, the map content and the [credential](#farmer-credentials) card designs.
 
-How domain registries are packaged in general: [Packaging & the reference registry](../registry/deployment-and-extension/packaging-and-reference-registry.md#domain-registry-charts).
+How domain registries are packaged in general: [Packaging & the reference registry](../registry/deployment/README.md#domain-registry-charts).
 
 ## Domain models
 
@@ -84,7 +84,7 @@ A consent and a partner's access policy name the registry's data scopes, `farmer
 
 ## Data the registry can create
 
-The platform defines three kinds of data an install can create: sample, bulk and sanity data ([Country data & seeding](../registry/deployment-and-extension/country-data-and-seeding.md#three-different-kinds-of-data)). All three are for demos and tests, and all are off by default. In the Farmer Registry:
+The platform defines three kinds of data an install can create: sample, bulk and sanity data ([Country data & seeding](../registry/deployment/country-data-and-seeding.md#three-different-kinds-of-data)). All three are for demos and tests, and all are off by default. In the Farmer Registry:
 
 | | What it is |
 | --- | --- |
@@ -112,7 +112,7 @@ The Farmer Registry turns on the platform's [Agent Portal](../registry/features/
 
 ## Sanity tests
 
-The Farmer Registry's sanity image runs the platform's suite unchanged and adds the farmer **field-specific** tests ([Testing & the sanity suite](../registry/deployment-and-extension/testing-and-sanity-suite.md)). Four files in [`test/sanity`](https://github.com/OpenG2P/farmer-registry/tree/develop/test/sanity) replace the reference registry's:
+The Farmer Registry's sanity image runs the platform's suite unchanged and adds the farmer **field-specific** tests ([Testing & the sanity suite](../registry/deployment/testing-and-sanity-suite.md)). Four files in [`test/sanity`](https://github.com/OpenG2P/farmer-registry/tree/develop/test/sanity) replace the reference registry's:
 
 | File | What is farmer-specific |
 | --- | --- |

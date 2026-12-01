@@ -13,7 +13,7 @@ description: >-
 The National Social Registry is verified end-to-end in-cluster by a pytest suite run as a post-install/upgrade Helm Job. As with the chart and the images, the suite is **inherited from the platform and narrowed here**.
 
 {% hint style="info" %}
-The two-part test model — what is extension-independent, what is field-specific, and how a registry extends it — is documented once in the platform docs: [**Testing & the sanity suite**](../../registry/deployment-and-extension/testing-and-sanity-suite.md). This page covers only the NSR side.
+The two-part test model — what is extension-independent, what is field-specific, and how a registry extends it — is documented once in the platform docs: [**Testing & the sanity suite**](../../registry/deployment/testing-and-sanity-suite.md). This page covers only the NSR side.
 {% endhint %}
 
 ## What is inherited, what is NSR's

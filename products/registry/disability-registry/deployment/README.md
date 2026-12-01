@@ -7,14 +7,14 @@ description: >-
 # Deployment
 
 The Disability Registry is **not** a registry built from scratch. It is a thin
-**extension** of the [OpenG2P Registry Platform](../../registry/deployment-and-extension/README.md),
+**extension** of the [OpenG2P Registry Platform](../../registry/extension/README.md),
 which publishes the runnable Docker images and the `openg2p-registry` Helm chart.
 This repository adds only the disability domain on top.
 
 {% hint style="info" %}
 The packaging model — why the platform publishes the artifacts and a domain
 registry extends them — is described once, in the platform docs:
-[**Deployment and Extension**](../../registry/deployment-and-extension/README.md).
+[**Extension**](../../registry/extension/README.md).
 This section covers only what is disability-specific.
 {% endhint %}
 
@@ -92,15 +92,7 @@ on a harness it does not match.
 
 ## Install order
 
-Helm hook weights sequence the whole install:
-
-| Weight | Job | Does |
-|---|---|---|
-| 10 | `db-seed` | Registers, screens, code lists, templates, approval policies, sample data |
-| 19–20 | `iam-register` | Registers the roles→permissions catalogue into IAM |
-| 25 | `sanity` | The e2e suite |
-| 45 | `reporting-views` | Hand-written views, then the generated ones |
-| 49–50 | `dashboards` | Imports the Superset bundle and enables embedding |
+Which Jobs an install runs, in what order and why: [Kubernetes Jobs](../../registry/deployment/README.md#kubernetes-jobs) (column **DR**). What is particular to the Disability Registry: `db-seed` (weight 10) loads the registers, screens, code lists, templates, approval policies and sample data; `reporting-views` (45) builds the hand-written views, then the generated ones; `dashboards` (50) imports the Superset bundle and enables embedding.
 
 The analytics chain sits **above** the sanity suite deliberately: the suite
 asserts against its own injected fixture, and rebuilding the views underneath it

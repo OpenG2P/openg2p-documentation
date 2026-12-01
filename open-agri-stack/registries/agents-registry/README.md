@@ -167,7 +167,7 @@ Nothing with partners. No bank, insurer or OAN service reads agents through the 
 
 ## How it is packaged
 
-A thin **extension** of the Registry Platform, like the other registries ([Packaging](../../../products/registry/registry/deployment-and-extension/packaging-and-reference-registry.md#domain-registry-charts)). The `agents-registry` repository adds:
+A thin **extension** of the Registry Platform, like the other registries ([Packaging](../../../products/registry/registry/deployment/README.md#domain-registry-charts)). The `agents-registry` repository adds:
 
 * the `agents-extension` package: models, domain services (checks, record names, the training context and summary, sample trainings), seed metadata and the training register's configuration;
 * `scripts/agents_definitions.py`: the registers, sections, tabs, intake form, search, duplicate check, approval bindings, activity types and indicators in one file, from which `scripts/build_seed_sql.py` generates the seed SQL (CI checks the two match);

@@ -227,7 +227,7 @@ They are titled `<release> · <title>` (e.g. `lsr · Livestock Overview`), on a 
 
 ## How it is packaged
 
-A thin **extension** of the Registry Platform, like the other registries ([Packaging](../../../products/registry/registry/deployment-and-extension/packaging-and-reference-registry.md#domain-registry-charts)). The `live-stock-registry` repository adds:
+A thin **extension** of the Registry Platform, like the other registries ([Packaging](../../../products/registry/registry/deployment/README.md#domain-registry-charts)). The `live-stock-registry` repository adds:
 
 * the `livestock-extension` package: models, domain services (checks, record names, the event context, checks and current state, sample events), seed metadata, the events register's configuration, the data scope catalogue and the DCI templates;
 * `scripts/livestock_definitions.py`: the registers, sections, tabs, intake forms, search, duplicate checks, approval bindings, event types and indicators in one file, from which `scripts/build_seed_sql.py` generates the seed SQL (CI checks the two match);

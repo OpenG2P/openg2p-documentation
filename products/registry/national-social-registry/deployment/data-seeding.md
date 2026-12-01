@@ -15,7 +15,7 @@ Seeding follows the same split as everything else: the **machinery** is inherite
 {% hint style="info" %}
 The switches, the code-list mechanism, the Rancher form and the production
 ("empty") install are all platform-level and documented once in
-[**Country data & seeding**](../../registry/deployment-and-extension/country-data-and-seeding.md).
+[**Country data & seeding**](../../registry/deployment/country-data-and-seeding.md).
 For what a country pack is, see
 [**Country Packs**](../../../../platform/platform-services/master-data-service/country-packs.md).
 This page covers only what is specific to NSR.
@@ -204,54 +204,11 @@ report. Choose the interval accordingly.
 
 ## Install sequence
 
-Everything below runs as Helm **post-install / post-upgrade hooks**, in hook-weight
-order. Helm waits for each weight to succeed before creating the next, so this is a
-strict sequence — and **a failure at any step blocks everything after it**.
+Which Jobs an install runs, in what order and why: [Kubernetes Jobs](../../registry/deployment/README.md#kubernetes-jobs) (column **NSR**). Each hook Job starts only once the one before it has succeeded, so **a failure at any step blocks everything after it**. What is particular to the National Social Registry:
 
-```mermaid
-flowchart TD
-    A["Application pods<br/><i>Deployments pass their probes</i>"] --> B
-
-    B["<b>10 · db-seed</b><br/>meta-data<br/><b>sample data</b> · images · templates"] --> C
-
-    subgraph S ["Sanity fixtures &amp; test — only when sanity.runE2e = true"]
-        direction TB
-        C["<b>11 · sanity-pm-seed</b><br/>partner in Partner Management<br/>key + access policy"] --> E
-        E["<b>13 · sanity-data-seed</b><br/><b>test record · Keycloak user · approver rule</b><br/><i>never deleted afterwards</i>"]
-    end
-
-    E --> F["<b>20 · iam-register</b><br/>roles + permissions into IAM"]
-    F --> G["<b>25 · sanity</b><br/>smoke, plus the e2e when runE2e = true"]
-
-    subgraph AN ["Analytics — only when analytics.* enabled"]
-        direction TB
-        H["<b>40 · bulk-sample</b><br/><b>250,000 individuals</b>"] --> I
-        I["<b>45 · reporting-views</b><br/>views the dashboards read"] --> J
-        J["<b>50 · dashboards</b><br/><b>import into Superset</b>"]
-    end
-
-    G --> H
-
-    MD(["Master Data<br/><i>separate release</i>"]) -.->|"must be seeded first"| B
-    MD -.->|"geo hierarchy"| H
-    SS(["Superset<br/><i>separate release</i>"]) -.->|"must be reachable"| J
-```
-
-Read the diagram top to bottom: each box only starts once the one above it has
-succeeded. The two dotted arrows are the dependencies Helm cannot order, because
-they belong to other releases — see [Cross-release dependencies](#cross-release-dependencies).
-
-| Weight | Job | What it does | Runs when |
-|---|---|---|---|
-| — | *(application pods)* | The registry's own Deployments start and pass their probes | always |
-| 10 | `nsr-db-seed` | Meta-data SQL, **sample data**, images, templates | `dbSeed.enabled` |
-| 11 | `nsr-sanity-pm-seed` | Registers the sanity partner in Partner Management, with its key and its scope policy for this registry | `sanity.runE2e` |
-| 13 | `nsr-sanity-data-seed` | **Sanity fixtures** — the test record, Keycloak user, approver rule | `sanity.runE2e` |
-| 20 | `nsr-iam-register` | Registers the registry's roles and permissions in IAM | always |
-| 25 | `nsr-sanity` | Runs the sanity suite | `sanity.enabled` |
-| 40 | `nsr-nsr-bulk-sample` | Generates **250,000 individuals** | `analytics.bulkSample.enabled` |
-| 45 | `nsr-nsr-reporting-views` | Creates the reporting views the dashboards read | `analytics.reportingViews.enabled` |
-| 50 | `nsr-nsr-dashboards` | **Imports the dashboards into Superset** | `analytics.dashboards.enabled` |
+* **`nsr-db-seed`** (weight 10) loads the meta-data SQL, the **sample data**, images and templates.
+* **`nsr-nsr-bulk-sample`** (weight 40, `analytics.bulkSample.enabled`, on) generates **250,000 individuals**.
+* **`nsr-nsr-reporting-views`** (45) and **`nsr-nsr-dashboards`** (50) build the reporting views and import the dashboards; both come from this registry's chart.
 
 {% hint style="info" %}
 **The dashboards are loaded by this registry, not by the analytics platform.** The
@@ -339,7 +296,7 @@ client-credentials token from the `<release>-staff-portal` Keycloak client), so
 that client needs read access to MDS `/catalogue` and `/samples`.
 
 For a production install, see
-[An empty install](../../registry/deployment-and-extension/country-data-and-seeding.md#an-empty-install-for-production).
+[An empty install](../../registry/deployment/country-data-and-seeding.md#an-empty-install-for-production).
 
 ---
 

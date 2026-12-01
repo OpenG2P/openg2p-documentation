@@ -6,7 +6,7 @@ description: >-
 
 # Deployment
 
-This page lists the steps and choices. What the Farmer Registry is and what its chart adds: [Farmer Registry](../README.md). How domain registries are packaged: [Packaging & the reference registry](../../registry/deployment-and-extension/packaging-and-reference-registry.md#domain-registry-charts).
+This page lists the steps and choices. What the Farmer Registry is and what its chart adds: [Farmer Registry](../README.md). How domain registries are packaged: [Packaging & the reference registry](../../registry/deployment/README.md#domain-registry-charts).
 
 ## Order
 
@@ -45,7 +45,7 @@ The db-seed Job waits for AWE. If AWE is down, db-seed blocks, the install times
 5. Tick **Customize Helm options before install**, then **Next**. On the Helm options page keep **Wait** on and set **Timeout** to `1200` seconds; Rancher's default, 600, is often too short for a first install ([why](../../../../open-agri-stack/deployment/README.md#installing-a-chart-on-rancher)).
 6. Make the choices below, then **Install**.
 
-The install has succeeded when the app shows **Deployed** in **Apps → Installed Apps** and every Job of the release shows **1/1** in **Workloads → Jobs**. **Deployed** alone is not enough: Helm does not wait for the seed, registration and sanity Jobs ([a successful install](../../../../open-agri-stack/deployment/README.md#a-successful-install)).
+The install has succeeded when the app shows **Deployed** in **Apps → Installed Apps** and every Job of the release shows **1/1** in **Workloads → Jobs**. **Deployed** alone is not enough: a regular Job, such as the IAM registration, may still be running or failing ([a successful install](../../registry/deployment/README.md#a-successful-install); every Job: [Kubernetes Jobs](../../registry/deployment/README.md#kubernetes-jobs)).
 
 The form is the platform chart's form plus an **Analytics** group. Each field is described in the form.
 
@@ -89,7 +89,7 @@ Add `--devel` to install a `0.0.0-develop.N` version.
 
 ## Post-install check
 
-1. Check the Jobs completed: `kubectl -n <namespace> get jobs`. The install runs them in a fixed order; Helm stops at the first failure, so a missing Job means an **earlier** one failed. Order and names: [Install sequence](data-seeding.md#install-sequence).
+1. Check the Jobs completed: `kubectl -n <namespace> get jobs`. The install runs them in a fixed order; Helm stops at the first failure, so a missing Job means an **earlier** one failed. Order, names and purpose: [Kubernetes Jobs](../../registry/deployment/README.md#kubernetes-jobs).
 2. Read the sanity Job's log: `kubectl -n <namespace> logs job/<release>-sanity` ([sanity testing](sanity-testing.md)).
 3. Open `https://<release>.<Base Domain>`. You should get the Keycloak login page.
 4. Log in as `admin` (password `admin`, created by commons-base; the registry gives it its administrator roles), and change the password when asked. With **Load Sample Data**, the demo staff users can log in too, with **AWE Approver User Password**.
@@ -98,8 +98,8 @@ Add `--devel` to install a `0.0.0-develop.N` version.
 ## Before going to production
 
 * Keep **Verify Partner Signature** and **Enforce Consent** on.
-* Keep sample data, sample images, bulk data and the full e2e off ([An empty install](../../registry/deployment-and-extension/country-data-and-seeding.md#an-empty-install-for-production)). On commons-services, turn **Load Sample People** off.
-* Set up the approval policies in AWE's admin portal with your officials: the shipped ones (`awe_meta_data/`, naming `alex.carter` and `nina.patel`) are sample data, loaded only with **Load Sample Data** ([Approval policies and demo staff](../../registry/deployment-and-extension/country-data-and-seeding.md#approval-policies-and-demo-staff)).
+* Keep sample data, sample images, bulk data and the full e2e off ([An empty install](../../registry/deployment/country-data-and-seeding.md#an-empty-install-for-production)). On commons-services, turn **Load Sample People** off.
+* Set up the approval policies in AWE's admin portal with your officials: the shipped ones (`awe_meta_data/`, naming `alex.carter` and `nina.patel`) are sample data, loaded only with **Load Sample Data** ([Approval policies and demo staff](../../registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
 * Never promote a demo namespace to production. Install fresh.
 
 ## Uninstall

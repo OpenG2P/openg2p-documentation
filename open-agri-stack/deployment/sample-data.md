@@ -9,7 +9,7 @@ description: >-
 
 A demo install can load sample data in each install, so the registries show farmers, crop seasons and agents, and the [test](testing.md) has a farmer to query. A production install loads none. Sample data is never configuration: the geography and the datasets (crops, seasons, the `AGENT_*` lists…) are, and stay on in production.
 
-Which data is configuration and which is sample, for every registry: [Country data & seeding: every switch](../../products/registry/registry/deployment-and-extension/country-data-and-seeding.md#configuration-or-sample-every-switch).
+Which data is configuration and which is sample, for every registry: [Country data & seeding: every switch](../../products/registry/registry/deployment/country-data-and-seeding.md#configuration-or-sample-every-switch).
 
 ## Where it comes from
 

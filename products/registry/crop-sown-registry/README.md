@@ -198,7 +198,7 @@ Used alone, farmer and plot IDs are whatever the operator uses, as long as they 
 
 ## How it is packaged
 
-The Crop Sown Registry is a thin extension of the Registry Platform. How domain registries are packaged in general: [Packaging & the reference registry](../registry/deployment-and-extension/packaging-and-reference-registry.md#domain-registry-charts). What is specific to this one:
+The Crop Sown Registry is a thin extension of the Registry Platform. How domain registries are packaged in general: [Packaging & the reference registry](../registry/deployment/README.md#domain-registry-charts). What is specific to this one:
 
 * **Four images**, each a `FROM` of the matching platform image plus the `crop-sown-extension` package:
 
