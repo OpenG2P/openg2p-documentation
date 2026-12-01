@@ -117,7 +117,7 @@ With the console on, the chart runs Jobs that create the database and its user i
 | --- | --- | --- |
 | `composite.corsAllowOrigins` | empty | Agri Stack exchange: Allowed Browser Origins (CORS) |
 
-Browser origins allowed to call the Composite, comma-separated; empty for none. No browser calls the Composite by default: the Exchange CM's partner portal gets its consent templates from the CM, which reads them in the cluster. The chart renders it into `AGRI_COMPOSITE_CORS_ALLOW_ORIGINS` as a JSON list.
+Browser origins allowed to call the Composite, comma-separated; empty for none. No browser calls the Composite by default: the Exchange CM's Partner Consent Portal gets its consent templates from the CM, which reads them in the cluster. The chart renders it into `AGRI_COMPOSITE_CORS_ALLOW_ORIGINS` as a JSON list.
 
 ## Scaling and rate limits
 

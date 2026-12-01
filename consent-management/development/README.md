@@ -32,7 +32,7 @@ The Consent Manager is a FastAPI service built on
 ## Repository layout
 
 The [`consent-manager`](https://github.com/OpenG2P/consent-manager) repository holds the service
-(`backend/`), the staff console (`ui/`), the partner portal (`partner-portal/`), the Helm chart and
+(`backend/`), the staff console (`ui/`), the Partner Consent Portal (`partner-portal/`), the Helm chart and
 scripts (`deployment/`), Dockerfiles (`docker/`) and the in-cluster sanity suite (`test/sanity/`).
 
 ```
@@ -46,7 +46,7 @@ backend/src/openg2p_consent_manager/
                        crypto · receipt · consent · lifecycle · exchange · assisted · evidence ·
                        subject_auth · consent_record · master_data_client · composite_client
   controllers/         verification · well-known · decisions · consent verification ·
-                       partner portal · lifecycle · subject
+                       Partner Consent Portal · lifecycle · subject
   utils/               canonical JSON, JWKS, caches
   app.py               Initializer (wires services and controllers per API audience, runs migrations)
   main.py              ASGI entrypoint (gunicorn/uvicorn)

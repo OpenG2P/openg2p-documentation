@@ -61,7 +61,7 @@ Two switches decide what is served:
 
 1. **The deployment** switches the public catalogue on. While it is off, nothing is
    served. It is off by default in the MDS chart and on in Commons Services, on
-   its own host `catalogue.<base domain>`, reachable on the internal network only
+   its own host `master-data-public-api.<base domain>`, reachable on the internal network only
    until an operator publishes that host on the internet; see
    [Deployment: public catalogue host](deployment.md#public-catalogue-host).
 2. **An administrator** marks each dataset, and the geography, **public**.

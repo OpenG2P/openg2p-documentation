@@ -20,7 +20,7 @@ The Composite takes part in OAN as a **provider (BPP)**. A partner, as a consume
 
 **It is not a marketplace.** A partner uses a use case only after it has been onboarded in Agri Stack's Partner Management and granted that use case, so it already knows Agri Stack's provider address and what it may order. It sends its order straight to Agri Stack's provider platform, starting at `select` or `init`; Beckn allows this without a network `search` when the consumer knows the provider. A participant without a grant gets a Beckn error, as the Composite's API answers 403 `partner_not_allowed` today. Onboarding and grants stay in Partner Management, outside Beckn.
 
-<figure><img src="../../.gitbook/assets/open-agri-stack-oan-beckn.svg" alt="Agri Stack as a provider on the OAN Beckn network: the bank, a network participant, orders a use case for a farmer (it was onboarded and granted it beforehand; listing the use cases on the network is optional and for information only) (select, init, confirm) through Agri Stack's entry point, its provider platform; the Composite answers with on_confirm and on_status. Agri Stack's entry point is registered in the network registry, from which Partner Management can take participants' keys. Inside Agri Stack: the Exchange (Composite, Consent Manager, Partner Management, partner portal, national-ID login, Audit Manager), the departments' registries, each issuing verifiable credentials, and the catalogues. Path A is a plain API call to one registry; path C, one registry as a partner of another."><figcaption><p>Architecture: Agri Stack under OAN, in Beckn terms (proposal; the registries built today)</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/open-agri-stack-oan-beckn.svg" alt="Agri Stack as a provider on the OAN Beckn network: the bank, a network participant, orders a use case for a farmer (it was onboarded and granted it beforehand; listing the use cases on the network is optional and for information only) (select, init, confirm) through Agri Stack's entry point, its provider platform; the Composite answers with on_confirm and on_status. Agri Stack's entry point is registered in the network registry, from which Partner Management can take participants' keys. Inside Agri Stack: the Exchange (Composite, Consent Manager, Partner Management, Partner Consent Portal, national-ID login, Audit Manager), the departments' registries, each issuing verifiable credentials, and the catalogues. Path A is a plain API call to one registry; path C, one registry as a partner of another."><figcaption><p>Architecture: Agri Stack under OAN, in Beckn terms (proposal; the registries built today)</p></figcaption></figure>
 
 This fits because the Composite already works at the level of **use cases** (e.g. `loan-profile@1`), not individual data scopes: a use case is a natural item to order.
 
@@ -31,7 +31,7 @@ This fits because the Composite already works at the level of **use cases** (e.g
 | `confirm` | The order: the query runs. The Exchange Consent Manager finds the consent and issues a [consent token](../../consent-management/design/exchange-consent-tokens.md) per registry; the registries answer |
 | `on_confirm` / `on_status` | The fulfilment: the signed result, with a status per source |
 
-**Consent is not part of the Beckn flow.** The farmer's consent is already held by the Exchange Consent Manager, collected through the partner portal or another Consent Manager channel ([consent](../architecture/consent.md)); the order carries no consent, and the Consent Manager looks it up. Beckn defines no consent mechanism of its own.
+**Consent is not part of the Beckn flow.** The farmer's consent is already held by the Exchange Consent Manager, collected through the Partner Consent Portal or another Consent Manager channel ([consent](../architecture/consent.md)); the order carries no consent, and the Consent Manager looks it up. Beckn defines no consent mechanism of its own.
 
 **Optional, later: Beckn XInput.** XInput is Beckn's generic way for a provider to ask for more input through a form URL. If no consent exists yet, Agri Stack's provider could answer with an XInput pointing to the Consent Manager's own consent screen, where the farmer logs in with the national ID and approves. Beckn would only route the farmer there; the consent is still recorded and checked by the Consent Manager.
 
@@ -54,7 +54,7 @@ This fits because the Composite already works at the level of **use cases** (e.g
 
 ## What a partner needs beyond OAN
 
-**Verdict.** With the OAN adapter in place and consent collected through the partner portal, a partner (e.g. a bank) needs **no software beyond its Beckn node**. What it needs on top of OAN is organisational and operational: an agreement, onboarding, use-case grants and portal accounts. Code is needed only for options it chooses, or if the OAN adapter is not built.
+**Verdict.** With the OAN adapter in place and consent collected through the Partner Consent Portal, a partner (e.g. a bank) needs **no software beyond its Beckn node**. What it needs on top of OAN is organisational and operational: an agreement, onboarding, use-case grants and portal accounts. Code is needed only for options it chooses, or if the OAN adapter is not built.
 
 ### One-time onboarding (no code)
 
@@ -63,13 +63,13 @@ This fits because the Composite already works at the level of **use cases** (e.g
 | An agreement with the Agri Stack operator | Legal and data-sharing terms: purposes, data retention. Outside any system |
 | Its partner record in the Exchange's Partner Management | Its key taken from its Beckn registry entry (if built; see [changes needed](#changes-needed-in-agri-stack)), otherwise its public key supplied once |
 | A grant for each use case it may order | Approved in Partner Management ([creating and changing policies](../../platform/platform-services/partner-management/creating-and-changing-policies.md)). Without it, orders are refused |
-| Partner-portal accounts for its staff | Created by the Exchange's administrator ([Partner Portal Users](../administration/managing-partners.md#partner-portal-accounts)) |
+| Partner-portal accounts for its staff | Created by the Exchange's administrator ([Partner Consent Portal Users](../administration/managing-partners.md#partner-consent-portal-accounts)) |
 
 ### Consent, by scenario
 
 | [Scenario](../architecture/consent.md) | What the partner does | Code beyond OAN? |
 | --- | --- | --- |
-| **1 · In person, with a form** (built) | Its staff use the **partner portal** (a web app): raise the request for a use case, the farmer logs in with the national ID on the partner's device, staff upload the signed form; a Consent Approver approves | **No**: a browser |
+| **1 · In person, with a form** (built) | Its staff use the **Partner Consent Portal** (a web app): raise the request for a use case, the farmer logs in with the national ID on the partner's device, staff upload the signed form; a Consent Approver approves | **No**: a browser |
 | **2 · In person, digital** (planned) | The same portal; the farmer approves on the Consent Manager's own screen | **No** |
 | **3 · Self-service** (planned) | The farmer approves in their own app or portal. The partner still raises the request: in the portal (no code), from its own system through the Consent Manager's API (code), or through Beckn XInput in the order flow (no extra code, if built) | Only if raised from its own system |
 | **Partner-signed consent** (only if its policy allows) | The partner collects consent in its own system and signs a consent object (JWS) for each order | **Yes**: the consent format and signing, outside OAN |
@@ -83,7 +83,7 @@ This fits because the Composite already works at the level of **use cases** (e.g
 
 ### Afterwards (no code)
 
-* The consent record (receipt, signed form, the Consent Manager's statement) is downloaded from the partner portal.
+* The consent record (receipt, signed form, the Consent Manager's statement) is downloaded from the Partner Consent Portal.
 * Revocation: the farmer asks the Consent Manager's operator; self-service revocation comes later.
 
 ### Summary
@@ -114,7 +114,7 @@ This fits because the Composite already works at the level of **use cases** (e.g
    * **An OAN app showing the farmer their own data:** a farmer-facing (self-service) path, not the partner API.
    * **Agri Stack itself offering services on the network:** the Composite as a provider (this proposal).
 2. **Which OAN domain and specification version** partners will use, and which schema describes a use case as an item to order. This should come from OAN, not be invented by Agri Stack.
-3. **Consent inside the Beckn flow:** whether to offer the optional XInput route to the Consent Manager's consent screen, or keep consent entirely in the partner portal and other Consent Manager channels.
+3. **Consent inside the Beckn flow:** whether to offer the optional XInput route to the Consent Manager's consent screen, or keep consent entirely in the Partner Consent Portal and other Consent Manager channels.
 4. **How the result is delivered and protected:** inline in `on_confirm`/`on_status`, or a short-lived signed link; whether it is encrypted to the partner's key.
 5. **Onboarding:** whether a network participant's registry entry is enough for Partner Management, or a separate Partner Management approval is still required for each use case (today it is).
 6. **Catalogues on the network:** whether OAN wants the catalogues discoverable through network `search`, and whether its domain messages will carry the catalogue codes.

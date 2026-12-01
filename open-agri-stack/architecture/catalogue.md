@@ -39,6 +39,8 @@ A country pack has core datasets and **themes**; the agriculture theme holds the
 | **Geography** | Regions, zones and woredas with their P-codes and boundaries |
 | **Data sharing** | `CONSENT_PURPOSE`, `SUBJECT_ID_TYPE` (core datasets): the purposes and subject ID types a policy may name |
 
+A registry stores a dataset's **codes** (e.g. `SF_HIGH` in `SOIL_FERTILITY`), never its labels, and a registry that also checks a field's values accepts exactly the codes of the dataset its form offers. The Farmer and Crop Sown Registries store the same `SOIL_FERTILITY` codes.
+
 The full lists are in the pack. The [Livestock Registry](../registries/livestock-registry/README.md) adds the livestock datasets: sex, acquisition, vaccines, diseases, treatments, buyers, causes of death, and vet cadres and employers. A new dataset is a pack change, not a code change.
 
 ## Who reads it
@@ -71,7 +73,7 @@ Today anyone with the catalogue permissions in an install can edit any dataset; 
 
 ## Public catalogue
 
-Datasets marked public can be read anonymously, with downloads, DCAT and SKOS, so agritechs, OAN providers and open-data portals use the same codes ([Public Catalogue](../../platform/platform-services/master-data-service/public-catalogue.md)). Commons Services serves it on its own host, `catalogue.<base domain>`, on the internal gateway; publishing it on the internet, and which datasets go public, is each department's decision ([Production](../deployment/production.md#public-catalogue-master-data)).
+Datasets marked public can be read anonymously, with downloads, DCAT and SKOS, so agritechs, OAN providers and open-data portals use the same codes ([Public Catalogue](../../platform/platform-services/master-data-service/public-catalogue.md)). Commons Services serves it on its own host, `master-data-public-api.<base domain>`, on the internal gateway; publishing it on the internet, and which datasets go public, is each department's decision ([Production](../deployment/production.md#public-catalogue-master-data)).
 
 ## Standards
 

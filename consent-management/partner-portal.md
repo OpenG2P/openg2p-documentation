@@ -2,14 +2,14 @@
 description: Where partner staff collect consent.
 ---
 
-# Partner Portal
+# Partner Consent Portal
 
-The **partner portal** is a web app where a partner's staff (e.g. at a bank branch) collect a subject's consent, follow their requests and download proof of each consent. Most partners will not build their own consent screens, so it is the main way in. It is a front end over the Consent Manager's partner portal API ([API Reference](api/README.md#partner-portal-endpoints)), at `https://consent-partner-portal.<baseDomain>`.
+The **Partner Consent Portal** is a web app where a partner's staff (e.g. at a bank branch) collect a subject's consent, follow their requests and download proof of each consent. Most partners will not build their own consent screens, so it is the main way in. It is a front end over the Consent Manager's Partner Consent Portal API ([API Reference](api/README.md#partner-consent-portal-endpoints)), at `https://consent-partner-portal.<baseDomain>`.
 
 ## How a consent is collected
 
 1. Partner staff raise a request (**New consent**): the subject, the purpose (at an Exchange, the consent template) and the period.
-2. The subject logs in with their national ID on the spot ([national ID authentication](design/consent-collection.md#national-id-authentication-in-the-partner-portal)) and signs the paper consent form by hand; staff scan it, upload the scan and submit.
+2. The subject logs in with their national ID on the spot ([national ID authentication](design/consent-collection.md#national-id-authentication-in-the-partner-consent-portal)) and signs the paper consent form by hand; staff scan it, upload the scan and submit.
 3. The **Consent Approver** checks the request, the form and the national-ID login in the CM console (**Consent Approvals**), and approves or rejects it.
 4. Once approved, the consent is active; the partner downloads its receipt and its consent record.
 
@@ -48,4 +48,4 @@ The partner's policy still limits both (an empty allowed list in the policy mean
 
 ## Users and sign-in
 
-Partner staff sign in through the Keycloak realm `partner`. The install creates the realm, the client `consent-partner-portal`, its roles `PARTNER_OPERATOR` and `PARTNER_ADMIN` (the CM treats them alike) and the `partner_id` attribute; each user is created by hand, with the partner's ID in `partner_id`. Setup: [Deployment](deployment/README.md#partner-portal-and-consent-evidence-optional); step by step in Agri Stack: [Managing Partners: partner portal accounts](../open-agri-stack/administration/managing-partners.md#partner-portal-accounts).
+Partner staff sign in through the Keycloak realm `partner`. The install creates the realm, the client `consent-partner-portal`, its roles `PARTNER_OPERATOR` and `PARTNER_ADMIN` (the CM treats them alike) and the `partner_id` attribute; each user is created by hand, with the partner's ID in `partner_id`. Setup: [Deployment](deployment/README.md#partner-consent-portal-and-consent-evidence-optional); step by step in Agri Stack: [Managing Partners: Partner Consent Portal accounts](../open-agri-stack/administration/managing-partners.md#partner-consent-portal-accounts).

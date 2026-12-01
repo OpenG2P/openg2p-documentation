@@ -100,7 +100,7 @@ When themes are modified, a new image version must be built and published.
 image:
   registry: docker.io
   repository: openg2p/keycloak
-  tag: "24.0.5-debian-12-r1-g2p3"   # <-- update this
+  tag: "24.0.5-debian-12-r1-g2p4"   # <-- update this
 ```
 
 5. Redeploy Keycloak using the updated Helm values.
@@ -118,7 +118,7 @@ Once the custom image is deployed, themes must be activated per realm:
 3. Navigate to **Realm Settings** in the left sidebar.
 4. Go to the **Themes** tab.
 5. Select the desired theme from the dropdowns:
-   * **Login theme** -- choose `g2p-advisor`, `staff-portal`, or `openg2p-admin`
+   * **Login theme** -- choose `g2p-advisor`, `staff-portal`, `agent-portal`, `partner-portal`, or `openg2p-admin`
    * **Admin console theme** -- choose `staff-portal` or `openg2p-admin`
 6. Click **Save**.
 
@@ -129,3 +129,6 @@ Changes take effect immediately for new sessions.
 | Tag | Date | Notes |
 | --- | ---- | ----- |
 | `24.0.5-debian-12-r1-g2p1` | 2026-04-03 | Initial build with g2p-advisor, staff-portal, and openg2p-admin themes. |
+| `24.0.5-debian-12-r1-g2p4` | 2026-12-01 | Login and forgot-password pages of staff-portal, agent-portal and partner-portal: the field is labelled "Username or email" (was "Email"); both log in. "Username" only where the realm turns email login off. |
+
+Every published tag: [keycloak-themes versions](https://openg2p.github.io/versions/keycloak-themes/CHANGELOG.html).

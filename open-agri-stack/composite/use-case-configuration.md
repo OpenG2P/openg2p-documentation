@@ -38,8 +38,8 @@ Who may call a use case is **not** in the file: a partner needs a policy for it 
 | `use_case` | The name: a lower-case slug of letters, digits and `-`, starting with a letter and not ending with `-` |
 | `version` | Semver `MAJOR.MINOR.PATCH` |
 | `status` | `draft`, `validated`, `published`, `deprecated` or `retired`. Only `published` is served |
-| `title` | Not empty. Shown by the describe endpoints and the console |
-| `description` | Shown by the describe endpoints and the console |
+| `title` | Not empty. Shown by the describe endpoints, the console and, as the consent template's title, in the Partner Consent Portal |
+| `description` | Shown by the describe endpoints and the console, and as the consent template's description in the Partner Consent Portal, where partner staff and the farmer read it. Write it in plain language: what data, from which registries, for what. API details (parameters and how they filter) go in the parameters' `description` |
 
 Partners call a use case as **`name@major`** (e.g. `loan-profile@1`); without a major they get the highest published one. A breaking change to the response (a field renamed or removed) needs a new major; an added optional source or output field is a minor. Two files may publish different majors of one name side by side; if two publish the same name and major, the higher version is served and the other is reported as an error.
 
@@ -109,7 +109,7 @@ Each source names the data scopes it uses, from its registry's catalogue (signed
 * **`scopes` (required):** the partner's consent must grant every one. Missing for a **mandatory** source: the request fails (`403 consent_scope_missing`). Missing for an **optional** source: it is not called and reported `denied`.
 * **`optional_scopes`:** may be left out of the consent; the fields they cover then come back `null`.
 * **Nothing else is asked for.** The Composite asks the Exchange CM for consent tokens limited to these scopes, so each registry returns no other field.
-* **The consent template.** The required and optional scopes per registry are what the use case's [consent template](../architecture/consent.md#consent-templates) offers in the partner portal.
+* **The consent template.** The required and optional scopes per registry are what the use case's [consent template](../architecture/consent.md#consent-templates) offers in the Partner Consent Portal.
 * A scope ID is `<controller>.<name>` and must belong to the source's registry. It may not be listed twice, nor in both lists.
 * A source with neither list has no scope check: its registry's consent token carries every scope the consent grants for that registry. Such a use case cannot use a consent the Exchange CM holds (a `consent_id`, or none sent): `500 use_case_misconfigured`.
 * A grant with no `data_scopes` (including a legacy consent with `data_controller` only) grants no scopes, so it fails a source with required scopes.
@@ -177,11 +177,9 @@ version: 1.1.0
 status: published
 title: Farmer loan profile
 description: >-
-  Identity, location, land and declared crops from the Farmer Registry, and crop
-  seasons and season summaries from the Crop Sown Registry, and the farmer's
-  animals from the Livestock Registry, for a loan decision.
-  Pass crop_year and season to get one season (the total area sown is then that
-  season's); without them, all of the farmer's seasons come back, newest first.
+  The farmer's details for a loan decision: who they are and where they live,
+  their land and main crops (Farmer Registry), the crops they sowed each season
+  (Crop Sown Registry) and their animals (Livestock Registry).
 
 policy: credit-assessment
 purpose: credit-assessment
@@ -194,12 +192,15 @@ input:
   parameters:
     crop_year:
       type: integer
-      description: Crop year, e.g. 2019 (Ethiopian calendar year the season belongs to)
+      description: >-
+        Crop year, e.g. 2019 (Ethiopian calendar year the season belongs to). With
+        season: that season only (the total area sown is then that season's).
+        Without them: all the farmer's seasons, newest first.
       min: 1990
       max: 2100
     season:
       type: string
-      description: Season code
+      description: Season code, given with crop_year
       enum: [SEASON_MEHER, SEASON_BELG, SEASON_IRRIGATION]
   batch: { max_subjects: 1 }
 

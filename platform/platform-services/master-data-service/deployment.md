@@ -152,7 +152,7 @@ first install it does not fail while AWE is still starting.
 
 The [public catalogue](public-catalogue.md) is off by default in the MDS chart
 and **on in Commons Services** (**Public Catalogue?**, with its own host
-`catalogue.<base domain>` on the internal gateway). Through the internal gateway
+`master-data-public-api.<base domain>` on the internal gateway). Through the internal gateway
 it is reachable only on the internal network (WireGuard), on its own host and as
 `/public/` on the MDS host. To publish it on the internet, point a public DNS name
 and an internet-facing proxy at its host only; the internal routes keep working.
@@ -167,7 +167,7 @@ Its values are under `masterDataAPI.catalogue.public` (in Commons Services,
 | `trustedProxyHops` | `1` | Proxies that append to `X-Forwarded-For` |
 | `cacheSeconds` | `300` | `Cache-Control` max-age |
 | `title`, `publisher` | `Master data catalogue`, `""` | DCAT catalogue title and publisher (empty: `catalogue.defaultOwnerOrg`) |
-| `istio.enabled`, `istio.host`, `istio.gateway` | `false`, `catalogue.<namespace>.openg2p.org`, `internal` | A separate host that routes **only** `/public/` to the API |
+| `istio.enabled`, `istio.host`, `istio.gateway` | `false`, `master-data-public-api.<namespace>.openg2p.org`, `internal` | A separate host that routes **only** `/public/` to the API |
 
 The language of the plain labels in SKOS and DCAT is the environment variable
 `MASTER_DATA_API_PUBLIC_CATALOGUE_DEFAULT_LANGUAGE` (default `en`), set under

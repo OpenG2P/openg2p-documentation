@@ -6,7 +6,7 @@ description: Recording a farmer's consent.
 
 Records a farmer's consent in the Exchange's Consent Manager, made from a consent template (one of the partner's use cases), collected in person by a partner's staff. Once approved, the partner queries the Composite for that farmer without sending a consent. Why consents work this way: [Consent](../architecture/consent.md) and [consent collection](../../consent-management/design/consent-collection.md).
 
-**Needs:** the partner onboarded with a policy for the use case ([Managing Partners](managing-partners.md)), and a partner portal account for the staff member ([partner portal accounts](managing-partners.md#partner-portal-accounts)).
+**Needs:** the partner onboarded with a policy for the use case ([Managing Partners](managing-partners.md)), and a Partner Consent Portal account for the staff member ([Partner Consent Portal accounts](managing-partners.md#partner-consent-portal-accounts)).
 
 There are two ways, both with the farmer's national-ID login and the signed paper form:
 
@@ -17,7 +17,7 @@ There are two ways, both with the farmer's national-ID login and the signed pape
 
 ## Partner staff: record the consent
 
-In the partner portal (`https://consent-partner-portal.<Exchange domain>`), logged in with the partner portal account:
+In the Partner Consent Portal (`https://consent-partner-portal.<Exchange domain>`), logged in with the Partner Consent Portal account:
 
 1. **Consents → New consent**, choose the **consent template** (each is a use case granted to the partner; the **Consent templates** tab lists them). Optional scopes may be left out; required ones stay.
 2. Enter the farmer's **national ID** as the subject, and the **Farmer ID** in its own field (`946053125409`, `FR-0007` in the sample data). The consent is about the person, who logs in with the national ID, so the subject is the national ID: the portal offers no other subject ID type, since the national-ID login could not match it.
@@ -37,4 +37,4 @@ In the Exchange's CM console (`https://consent-manager.<Exchange domain>`), **Co
 
 ## Check
 
-The consent shows as active in the CM console, and under **Consents** in the partner portal. The partner's queries for that farmer, for any use case with the template's purpose, now use it without sending a consent (the most recent active consent for the farmer and purpose is used). Trying it with the test script: [Testing](../deployment/testing.md).
+The consent shows as active in the CM console, and under **Consents** in the Partner Consent Portal. The partner's queries for that farmer, for any use case with the template's purpose, now use it without sending a consent (the most recent active consent for the farmer and purpose is used). Trying it with the test script: [Testing](../deployment/testing.md).

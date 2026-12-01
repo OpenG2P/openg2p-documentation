@@ -12,7 +12,7 @@ The Consent Manager exposes a versioned REST API. This page holds the convention
 | Group                                                        | Page                                              | API audience                                                                                 |
 | ------------------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Verification                                                 | [Verification API](verification-api.md)           | **partner**: registries and the Composite, in cluster                                        |
-| Decision log, consent verification, consents, partner portal | [Staff endpoints](./#staff-endpoints)             | **staff**: Consent Approvers and administrators (console) and partner users (partner portal) |
+| Decision log, consent verification, consents, Partner Consent Portal | [Staff endpoints](./#staff-endpoints)             | **staff**: Consent Approvers and administrators (console) and partner users (Partner Consent Portal) |
 | Origination                                                  | [Consent Lifecycle API](consent-lifecycle-api.md) | **beneficiary** (off by default)                                                             |
 | Subject rights (GDPR)                                        | [Subject API](subject-api.md)                     | **beneficiary** (off by default)                                                             |
 
@@ -28,7 +28,7 @@ Each audience is a separate Deployment of the same image ([Architecture](../desi
 
 | Audience        | Endpoints                                                                                                                       | Auth                                                                                                                                                                                                                                                                                       |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **staff**       | `/decisions`, `/verifications/*`, `/consents/{id}`, `/consents/{id}/receipt`, `/consents/{id}/revocations`, `/partner-portal/*` | Keycloak bearer token. Staff realm: `CONSENT_MANAGER_ADMIN` (decisions; also reads verifications), `CONSENT_MANAGER_APPROVER` (verifications); either for consents. Partner portal: a **partner-realm** token with a `partner_id` claim and the role `PARTNER_OPERATOR` or `PARTNER_ADMIN` |
+| **staff**       | `/decisions`, `/verifications/*`, `/consents/{id}`, `/consents/{id}/receipt`, `/consents/{id}/revocations`, `/partner-portal/*` | Keycloak bearer token. Staff realm: `CONSENT_MANAGER_ADMIN` (decisions; also reads verifications), `CONSENT_MANAGER_APPROVER` (verifications); either for consents. Partner Consent Portal: a **partner-realm** token with a `partner_id` claim and the role `PARTNER_OPERATOR` or `PARTNER_ADMIN` |
 | **partner**     | `/validate`, `/consents/{id}/status`, `/receipts/{jti}/status`, `/receipts/{id}`, JWKS                                          | **None.** In cluster only (Istio mTLS); the proof is the consent itself. Only the JWKS (and, if enabled, the token status) is routed from outside ([Deployment](../deployment/#what-is-reachable-from-outside))                                                                            |
 | **beneficiary** | `/my/*`, `/consent-requests/*`, `/consents/{id}/revoke`                                                                         | Keycloak bearer token (beneficiary realm); `/my/*` is scoped to the token's subject                                                                                                                                                                                                        |
 
@@ -96,7 +96,7 @@ The decision log (console **Access Log**). Role `CONSENT_MANAGER_ADMIN`. Filters
 
 ### Consent verification (console **Consent Approvals**)
 
-Assisted consents submitted from the partner portal ([Consent collection](../design/consent-collection.md)). Reading needs `CONSENT_MANAGER_APPROVER` or `CONSENT_MANAGER_ADMIN`; approving and rejecting need `CONSENT_MANAGER_APPROVER`.
+Assisted consents submitted from the Partner Consent Portal ([Consent collection](../design/consent-collection.md)). Reading needs `CONSENT_MANAGER_APPROVER` or `CONSENT_MANAGER_ADMIN`; approving and rejecting need `CONSENT_MANAGER_APPROVER`.
 
 | Endpoint                                                            | Does                                                                                                            |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -116,7 +116,7 @@ A consent by ID, and its revocation when the subject asks the operating organisa
 | `GET /consent/v1/consents/{id}/receipt`      | The signed receipt                                                                                                                                                                                                                                                            |
 | `POST /consent/v1/consents/{id}/revocations` | `{reason}` (required): revokes it on the subject's request, as the subject's own revocation; records the staff user. `409` if not active                                                                                                                                      |
 
-### Partner portal endpoints
+### Partner Consent Portal endpoints
 
 For partner users; every call is scoped to the user's `partner_id`. Base `/consent/v1/partner-portal`.
 

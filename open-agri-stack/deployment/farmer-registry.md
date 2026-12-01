@@ -14,7 +14,7 @@ Follow the Farmer Registry's own guide: [Farmer Registry → Deployment](../../p
 | --- | --- | --- |
 | Commons Services | Exchange Role (Consent Manager) | **department** |
 | Commons Services | Exchange Domain (Consent Manager) | Empty when the Exchange is at `agrix.<parent domain>`; otherwise its domain |
-| Commons Services | Partner Portal? (Consent Manager) | **No** (the default) |
+| Commons Services | Partner Consent Portal? (Consent Manager) | **No** (the default) |
 | Commons Services | Country Pack | The same as every other install (default `ETH`) |
 | Commons Services | Load Sample People | **On** for a demo only (the default); the sample farmers are these people |
 | Farmer Registry | Release name | e.g. `fr` (gives the hostname `fr-partner-api.<domain>`) |

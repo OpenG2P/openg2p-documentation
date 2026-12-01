@@ -38,7 +38,7 @@ Details: [Data model](data-model.md), [Exchange consent tokens](exchange-consent
 
 ## Consent templates
 
-A **consent template** is what a consent can be made from: a code, a title, a purpose, the scopes per registry (required and optional) and limits (subject ID types, longest validity, partner-signed consents allowed). The CM reads templates per partner from a **template source** set at install (`consent_template_source_url`). The partner portal, assisted entry and the lifecycle API offer them in the Exchange role.
+A **consent template** is what a consent can be made from: a code, a title, a purpose, the scopes per registry (required and optional) and limits (subject ID types, longest validity, partner-signed consents allowed). The CM reads templates per partner from a **template source** set at install (`consent_template_source_url`). The Partner Consent Portal, assisted entry and the lifecycle API offer them in the Exchange role.
 
 | Question | Answer |
 | --- | --- |
@@ -59,7 +59,7 @@ A **consent template** is what a consent can be made from: a code, a title, a pu
 | [Registry integration](registry-integration.md) | The PEP side: where the consent sits in a DCI search, subject and field enforcement, registry settings. |
 | [Exchange consent tokens](exchange-consent-tokens.md) | Agri Stack Exchange (opt-in): the Exchange CM issues tokens; a department CM accepts them. |
 | [Consent lifecycle](consent-lifecycle.md) | Origination (request, authenticate, approve), revocation and expiry. |
-| [Consent collection](consent-collection.md) | How a subject gives consent: the scenarios, national-ID login, identifiers, the partner's copy, the partner portal. |
+| [Consent collection](consent-collection.md) | How a subject gives consent: the scenarios, national-ID login, identifiers, the partner's copy, the Partner Consent Portal. |
 | [Security &amp; trust](security-and-trust.md) | Keys and signing, replay protection, caller authentication, threat model. |
 | [Standards &amp; best practices](standards-and-best-practices.md) | Alignment with Kantara / ISO 27560, GDPR, DEPA and DCI / OIDC. |
 

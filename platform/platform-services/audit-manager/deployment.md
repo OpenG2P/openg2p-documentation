@@ -90,7 +90,7 @@ by Helm*) — it lists every OpenG2P chart, not just this one. See
 ```yaml
 # values-prod.yaml
 global:
-  auditManagerHostname: auditmanager.prod.openg2p.org
+  auditManagerHostname: audit-manager-api.prod.openg2p.org
   postgresqlHost: commons-postgresql
   kafkaBootstrapServers: "commons-kafka:9092"
 

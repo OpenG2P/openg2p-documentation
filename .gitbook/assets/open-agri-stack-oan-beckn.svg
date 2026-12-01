@@ -75,7 +75,7 @@ text{font-family:'Public Sans','Helvetica Neue',Arial,sans-serif;fill:#1B231F}
 <rect class="dpi" x="806" y="380" width="335" height="66" rx="8"/>
 <text class="t" x="973" y="407" text-anchor="middle">Partner Management</text><text class="s" x="973" y="427" text-anchor="middle">partners · keys · policy per use case</text>
 <rect class="dpi" x="112" y="460" width="335" height="66" rx="8"/>
-<text class="t" x="279" y="487" text-anchor="middle">Partner portal</text><text class="s" x="279" y="507" text-anchor="middle">consent requests · evidence</text>
+<text class="t" x="279" y="487" text-anchor="middle">Partner Consent Portal</text><text class="s" x="279" y="507" text-anchor="middle">consent requests · evidence</text>
 <rect class="dpi" x="459" y="460" width="335" height="66" rx="8"/>
 <text class="t" x="626" y="487" text-anchor="middle">National-ID login</text><text class="s" x="626" y="507" text-anchor="middle">eSignet · the farmer proves who they are</text>
 <rect class="dpi" x="806" y="460" width="335" height="66" rx="8"/>

@@ -53,7 +53,7 @@ When an ID token arrives (origination API), the CM:
 3. stores **only `sha256(id_token)`**, never the token,
 4. records the claims (including `amr`, the method) in the `AuthContext`.
 
-Without a JWKS URL configured, the token is read unverified and recorded as `token_validated: false` (development only). The partner portal's national-ID login is checked separately ([Consent collection](consent-collection.md#national-id-authentication-in-the-partner-portal)).
+Without a JWKS URL configured, the token is read unverified and recorded as `token_validated: false` (development only). The Partner Consent Portal's national-ID login is checked separately ([Consent collection](consent-collection.md#national-id-authentication-in-the-partner-consent-portal)).
 
 ## Replay protection
 
@@ -67,7 +67,7 @@ Without a JWKS URL configured, the token is read unverified and recorded as `tok
 The partner-facing PDP API does **not** use Keycloak. Different endpoint classes are protected differently:
 
 * **`/validate` and status (the PDP API)** — **no Keycloak.** A **partner-signed consent object** is verified locally against the partner key fetched from PM and replay-guarded by `jti` plus the freshness window; a consent the CM holds (by `consent_id` or lookup) was collected and verified by the CM itself. There is no bearer token on this path, and a lookup names only a partner and a subject, so the caller ↔ CM channel must be secured at the **transport level** — **Istio mTLS** and/or Kubernetes network policy — so only the registries (and, at an Exchange, the Composite) can reach `/validate`. **`/validate` is in-cluster only:** the PDP API is never routed through the ingress; callers use the in-cluster service.
-* **Staff APIs** — the decision log (the console's Access Log) requires `CONSENT_MANAGER_ADMIN`; verifying assisted consents requires `CONSENT_MANAGER_APPROVER` (both configurable), checked against the staff realm's JWKS. The **partner portal API** requires a partner-realm token with a `partner_id` claim and a partner role, and shows only that partner's requests and consents. Partners, keys and policies are administered in PM (role `partner_manager`).
+* **Staff APIs** — the decision log (the console's Access Log) requires `CONSENT_MANAGER_ADMIN`; verifying assisted consents requires `CONSENT_MANAGER_APPROVER` (both configurable), checked against the staff realm's JWKS. The **Partner Consent Portal API** requires a partner-realm token with a `partner_id` claim and a partner role, and shows only that partner's requests and consents. Partners, keys and policies are administered in PM (role `partner_manager`).
 * **Subject APIs (`/my/*`)** — require a subject bearer token; every query is scoped to the token's identity, so a subject can only ever see their own consents.
 * **Public** — only the CM's **public keys** (`/.well-known/jwks.json`) are published outside the cluster, so departments on other clusters, partners and auditors can verify its signatures. At an Exchange, the consent-token status endpoint is published too, but only where a department checks token status. Receipt fetch is unauthenticated (signatures make it self-verifying) but in-cluster.
 

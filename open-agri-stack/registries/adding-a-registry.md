@@ -125,7 +125,7 @@ A partner's consent must carry a **grant for the new controller**, naming scope 
 | `optional` | It is reported `denied` (`detail: "the consent has no grant for livestock-registry"`) and **not called**; the rest of the response is unchanged |
 | `mandatory` | The request **fails** before any registry is called: `403 consent_grant_missing` |
 
-**Consents collected in the partner portal** come from the use case's [consent template](../architecture/consent.md#consent-templates), whose scopes are those the use case's sources name. Once the use case reloads with the new source, new consents carry the new grant on their own; consents already given do not, and the farmer gives a new one.
+**Consents collected in the Partner Consent Portal** come from the use case's [consent template](../architecture/consent.md#consent-templates), whose scopes are those the use case's sources name. Once the use case reloads with the new source, new consents carry the new grant on their own; consents already given do not, and the farmer gives a new one.
 
 So add a new source as `optional` unless every partner can be asked to update its consent first. The describe endpoint's `consent_grants_needed` lists the new controller once the use case reloads.
 

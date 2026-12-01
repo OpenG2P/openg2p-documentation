@@ -766,7 +766,7 @@
     * [Supporting VC 2.0 (TODO)](platform/platform-services/vc-issuance/supporting-vc-2-0.md)
   * [Consent Management](consent-management/README.md)
     * [Partner Integration Guide](consent-management/partner-integration-guide.md)
-    * [Partner Portal](consent-management/partner-portal.md)
+    * [Partner Consent Portal](consent-management/partner-portal.md)
     * [Design](consent-management/design/README.md)
       * [Architecture](consent-management/design/architecture.md)
       * [Data model](consent-management/design/data-model.md)

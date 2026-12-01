@@ -6,7 +6,7 @@ description: How Agri Stack is put together.
 
 **Registries are distributed.** Agri Stack does not assume that all registries sit in one department or one system. Each department runs its own registry, in its own install and often its own cluster, for its own work, and stays in control of its data. The **Exchange** is one more install above them: it lets a partner onboard once and use one farmer consent across several registries, without centralising any data. A registry works the same with or without the Exchange.
 
-<figure><img src="../../.gitbook/assets/open-agri-stack-components.svg" alt="Agri Stack in layers: the partner on top; the Exchange, its own install behind its own ingress (partner portal, Composite, eSignet, Consent Manager, Partner Management, catalogue, Audit Manager); below it the departments, each running its registry install behind its own ingress with its own Consent Manager, Partner Management, catalogue and Audit Manager (Department A: Farmer Registry; Department B: Crop Sown Registry). Paths: A, a partner uses one registry directly; B1 to B6, distributed registries through the Composite; C, one registry as a partner of another"><figcaption><p>Components of Agri Stack, across departments</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/open-agri-stack-components.svg" alt="Agri Stack in layers: the partner on top; the Exchange, its own install behind its own ingress (Partner Consent Portal, Composite, eSignet, Consent Manager, Partner Management, catalogue, Audit Manager); below it the departments, each running its registry install behind its own ingress with its own Consent Manager, Partner Management, catalogue and Audit Manager (Department A: Farmer Registry; Department B: Crop Sown Registry). Paths: A, a partner uses one registry directly; B1 to B6, distributed registries through the Composite; C, one registry as a partner of another"><figcaption><p>Components of Agri Stack, across departments</p></figcaption></figure>
 
 ## The Exchange
 
@@ -15,7 +15,7 @@ Its own install ([Exchange](exchange.md)). **Everything goes through a use case:
 | Component | Role |
 | --- | --- |
 | [Composite](../composite/README.md) | The partners' entry point: runs approved use cases across registries and returns one signed answer; keeps no farmer data |
-| Partner portal (part of the [Consent Manager](../../consent-management/README.md)) | Partner staff raise consent requests and record the farmer's consent and evidence |
+| Partner Consent Portal (part of the [Consent Manager](../../consent-management/README.md)) | Partner staff raise consent requests and record the farmer's consent and evidence |
 | [Consent Manager](../../consent-management/README.md) | Holds the farmers' consents; issues a consent token per registry for each query |
 | [Partner Management](../../platform/platform-services/partner-management/README.md) | Partners, their keys, and the use cases each may call |
 | eSignet | The farmer's login with the national ID |
@@ -42,7 +42,7 @@ Each install is a namespace on Kubernetes, installed with the OpenG2P Helm chart
 
 | Who | How they take part |
 | --- | --- |
-| Partner (bank, MFI, agritech) | Its system calls the Composite, or a registry directly; its staff use the partner portal ([Partner Guide: Fetching Farmer Data](../partner-integration-guide.md)) |
+| Partner (bank, MFI, agritech) | Its system calls the Composite, or a registry directly; its staff use the Partner Consent Portal ([Partner Guide: Fetching Farmer Data](../partner-integration-guide.md)) |
 | Farmer | Gives consent, logging in with the national ID through eSignet ([Consent](consent.md)) |
 
 ## Data-sharing paths
@@ -53,7 +53,7 @@ The letters in the diagram:
 
 **B — distributed registries, through the Composite** (the OAN layer). The partner onboards once, in the Exchange, and uses one consent for several registries. The Composite runs only approved use cases (each a configuration file, such as `loan-profile`); there is no general query engine across registries.
 
-1. **Consent request.** The partner asks for the farmer's consent at the Exchange's Consent Manager, for example from the partner portal, from a consent template (a use case granted to the partner, published by the Composite).
+1. **Consent request.** The partner asks for the farmer's consent at the Exchange's Consent Manager, for example from the Partner Consent Portal, from a consent template (a use case granted to the partner, published by the Composite).
 2. **Consent.** The farmer gives it through one of several mechanisms ([consent](consent.md#how-a-farmer-gives-consent)), always proving who they are with the national ID (eSignet). Once it is active, the partner can use it.
 3. **Query.** The partner's system sends a signed query to the Composite with the consent's ID, or with none (the Exchange's Consent Manager finds it), or, if its policy allows, a consent the partner signed.
 4. **Consent tokens.** The Composite checks the partner's use-case policy, then asks the Exchange's Consent Manager for one signed consent token per registry, sending the use case's purpose, the scopes it needs and the policy's limits.

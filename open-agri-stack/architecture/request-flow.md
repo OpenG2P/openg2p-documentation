@@ -15,7 +15,7 @@ Solid arrows are requests; dashed arrows are replies.
 ## Steps
 
 1. **Bank → Composite.** The bank's system sends a signed query for `loan-profile@1` with the farmer's identifier (Farmer ID, or national ID FAN) and one of:
-   * **no consent**: the Exchange CM looks up the consent it holds (the usual case for consents collected in the partner portal, [scenario 1](consent.md));
+   * **no consent**: the Exchange CM looks up the consent it holds (the usual case for consents collected in the Partner Consent Portal, [scenario 1](consent.md));
    * `message.consent_id`: the ID of a consent held by the Exchange CM;
    * `message.consent_jws`: a consent the bank signed itself, with one grant per registry, accepted only if its use-case policy allows partner-signed consents.
 

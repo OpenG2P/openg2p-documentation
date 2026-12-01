@@ -84,7 +84,7 @@ Partner Management (PM) holds your public key and your policies. The Composite r
 You get **one use-case policy per use case**, with its subject ID types, algorithms and validity. It carries no purposes and no data scopes: the use case brings its own (granting a use case grants its purpose), and each department's ceiling for the Composite still applies ([data-sharing policies](architecture/data-sharing-policies.md)).
 
 {% hint style="info" %}
-**Consents collected in the partner portal** ([step 4](#step-4-collect-the-farmers-consent)) need nothing more: your staff pick a **consent template** (one per use case granted to you), and the consent takes its purpose and its scopes per registry (optional scopes may be left out). Any of your use cases with that purpose can use it, within its scopes.
+**Consents collected in the Partner Consent Portal** ([step 4](#step-4-collect-the-farmers-consent)) need nothing more: your staff pick a **consent template** (one per use case granted to you), and the consent takes its purpose and its scopes per registry (optional scopes may be left out). Any of your use cases with that purpose can use it, within its scopes.
 {% endhint %}
 
 **The PM ID.** PM stores you as `PARTNER_<SENDER_ID>`, upper-cased with `-` replaced by `_`: partner `bank-a` is `PARTNER_BANK_A`. Every module looks your key and policies up under that ID. The Composite is itself a PM partner: `agri-composite` is `PARTNER_AGRI_COMPOSITE`.
@@ -111,7 +111,7 @@ Example: `loan-profile`.
   "version": "1.1.0",
   "status": "published",
   "title": "Farmer loan profile",
-  "description": "Identity, location, land and declared crops from the Farmer Registry, and crop seasons …",
+  "description": "The farmer's details for a loan decision: who they are and where they live, …",
   "policy": "credit-assessment",
   "purpose": "credit-assessment",
   "consent": {"required": true},
@@ -171,13 +171,13 @@ It is either held by the Consent Manager or signed by you, and a query presents 
 
 | You send | When |
 | --- | --- |
-| **Nothing** | The consent is held by the Exchange CM (e.g. collected in the partner portal). The CM looks up your active consent for this farmer and the use case's purpose (the latest-expiring one if several). **Recommended** for these consents: no ID to store or pass around. |
+| **Nothing** | The consent is held by the Exchange CM (e.g. collected in the Partner Consent Portal). The CM looks up your active consent for this farmer and the use case's purpose (the latest-expiring one if several). **Recommended** for these consents: no ID to store or pass around. |
 | `message.consent_id` | The consent is held by the Exchange CM and you want a specific one. |
 | `message.consent_jws` | A consent you obtained and signed yourself ([step 5](#step-5-build-and-sign-the-consent)), only if your policy for the use case allows partner-signed consents. |
 
 The first two need the Composite's Exchange consent mode. The response names the consent used (`message.consent_id`) when it is a consent held by the Consent Manager, or a signed consent with a single grant; for a signed consent with several grants it is left out.
 
-**A consent held in the Consent Manager.** Your staff record the farmer's consent in the Exchange's partner portal, and a Consent Approver approves it ([Collecting a Consent](administration/collecting-a-consent.md)). You then query without a consent, or with its ID ([step 6](#step-6-sign-the-request-envelope)); you can download its [consent record](../consent-management/design/consent-collection.md#the-partners-copy-of-a-consent), signed by the CM: in the portal, or through the CM's [partner portal API](../consent-management/api/README.md#partner-portal-endpoints) (`GET /consent/v1/partner-portal/consents/{id}/record`). See [consent](architecture/consent.md).
+**A consent held in the Consent Manager.** Your staff record the farmer's consent in the Exchange's Partner Consent Portal, and a Consent Approver approves it ([Collecting a Consent](administration/collecting-a-consent.md)). You then query without a consent, or with its ID ([step 6](#step-6-sign-the-request-envelope)); you can download its [consent record](../consent-management/design/consent-collection.md#the-partners-copy-of-a-consent), signed by the CM: in the portal, or through the CM's [Partner Consent Portal API](../consent-management/api/README.md#partner-consent-portal-endpoints) (`GET /consent/v1/partner-portal/consents/{id}/record`). See [consent](architecture/consent.md).
 
 **A consent you sign (`consent_jws`).** You obtain the consent from the farmer through your own channel and assert it in a consent object signed with your key (the "partner-embedded" flow, [step 5](#step-5-build-and-sign-the-consent)). The Exchange Consent Manager accepts it only if your policy for the use case allows partner-signed consents (the Composite passes that limit; off by default; otherwise `consent_denied`, reason `partner_consent_not_accepted`): the Consent Manager can verify your signature, not that the farmer agreed. What that means for you:
 
@@ -423,7 +423,7 @@ The operator's install test, [`scripts/test_install.py`](https://github.com/open
 
 * [ ] Your key is registered and **active** in the Exchange's PM under `PARTNER_<YOUR_ID>`; the JWS `kid` and `alg` match it.
 * [ ] An **active** use-case policy there for each use case you call (`name@major`), allowing its subject ID types (and, if you sign consents, your signing algorithm). It lists no purposes.
-* [ ] For consents collected in the partner portal: the consent is for the purpose of the use case you call (made from its consent template, or another with the same purpose) and for the farmer you name in `message.subject`.
+* [ ] For consents collected in the Partner Consent Portal: the consent is for the purpose of the use case you call (made from its consent template, or another with the same purpose) and for the farmer you name in `message.subject`.
 * [ ] For a consent you sign: your policy for the use case allows it; its `subject_id` equals `message.subject` (type and value); `aud` is your partner ID; the purpose is the use case's; one grant per registry, with the use case's `consent_scopes`; a new `jti` and a fresh `issued_at` each time.
 * [ ] `message_ts` fresh; clocks in sync.
 * [ ] You verify the Composite's signature and check `sources` before using `data`.

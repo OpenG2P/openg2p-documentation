@@ -16,7 +16,7 @@ The Consent Manager (CM) keeps no partner records. **Partner Management (PM)** o
 | Partner identity, organisation, status                     | PM    | PM staff UI and API                                                                   |
 | Partner signing keys                                       | PM    | PM (onboarding and key-update requests)                                               |
 | Access policies (scopes, use cases, purposes, validity, …) | PM    | PM (onboarding and policy requests, approved in PM). The CM reads only scope policies |
-| Consents, consent requests, assisted-consent verification  | CM    | CM console and partner portal                                                         |
+| Consents, consent requests, assisted-consent verification  | CM    | CM console and Partner Consent Portal                                                         |
 | The decision at `/validate`, receipts, consent tokens      | CM    | — (computed per request)                                                              |
 
 Why policies live in PM:
@@ -48,7 +48,7 @@ All reads go to PM's internal partner API (`CONSENT_MANAGER_PARTNER_MGMT_API_URL
 | ---------------- | -------------------------------------------------------------- | -------------------------------------------------------------- |
 | **Key**          | `GET {pm}/keys/PARTNER_<AUD>/…` (by the JWS `kid`)             | Verifying the signature of a partner's consent object          |
 | **One policy**   | `GET {pm}/policies/PARTNER_<AUD>?data_controller=<controller>` | The partner's **scope policy** for one registry                |
-| **All policies** | `GET {pm}/policies/PARTNER_<AUD>`                              | The partner portal's **Data access** page (its scope policies) |
+| **All policies** | `GET {pm}/policies/PARTNER_<AUD>`                              | The Partner Consent Portal's **Data access** page (its scope policies) |
 
 The CM reads no use-case policies. At an Exchange the Composite reads them; the CM gets what it needs from the Composite's terms at `/validate` and from the consent templates ([caller-terms mode](verification-and-enforcement.md#caller-terms-mode)).
 
@@ -61,7 +61,7 @@ PM returns only **active** policies of an **active** partner. A pending change n
 | A registry validates a consent (`/validate`)                                                                                                    | The consenting partner's scope policy for the calling registry (`data_controller`)                                                                                                                                 |
 | The Composite validates at the Exchange with `request_context.purpose` ([caller-terms mode](verification-and-enforcement.md#caller-terms-mode)) | None: the terms the Composite sends apply (the partner's key is still read)                                                                                                                                        |
 | A department CM accepts a consent token ([Exchange consent tokens](exchange-consent-tokens.md#department-role-accepting))                       | The **presenter's** (the Composite's) scope policy for the calling registry                                                                                                                                        |
-| A consent request is created or approved (origination, partner portal)                                                                          | The partner's scope policy for each requested registry; at an Exchange, for a request made from a consent template, none: the template's limits apply ([consent collection](consent-collection.md#partner-portal)) |
+| A consent request is created or approved (origination, Partner Consent Portal)                                                                          | The partner's scope policy for each requested registry; at an Exchange, for a request made from a consent template, none: the template's limits apply ([consent collection](consent-collection.md#partner-consent-portal)) |
 
 How the CM applies a policy at `/validate` is described in [Verification & enforcement](verification-and-enforcement.md#how-the-policy-is-applied).
 

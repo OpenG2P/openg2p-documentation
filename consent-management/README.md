@@ -41,7 +41,7 @@ The CM answers these once, for every registry.
 ## Two operating modes
 
 1. **Verify & enforce (primary).** A partner calls a registry about a person. The registry asks the CM, which finds or verifies the consent, applies the partner's policy for that registry, and returns the **effective data scopes**. See [Verification & enforcement](design/verification-and-enforcement.md).
-2. **Originate (secondary).** Consent is collected through the CM itself: in person through the partner portal (a signed form checked by a Consent Approver, optionally the subject's national-ID login), or through the origination API. See [Consent collection](design/consent-collection.md) and [Consent lifecycle](design/consent-lifecycle.md).
+2. **Originate (secondary).** Consent is collected through the CM itself: in person through the Partner Consent Portal (a signed form checked by a Consent Approver, optionally the subject's national-ID login), or through the origination API. See [Consent collection](design/consent-collection.md) and [Consent lifecycle](design/consent-lifecycle.md).
 
 ## Design principles
 
@@ -58,7 +58,7 @@ The CM answers these once, for every registry.
 * **Consent scenarios 2 and 3:** the subject approving digitally after the national-ID login, and self-service with a redirect back to the partner ([Consent collection](design/consent-collection.md#scenarios)).
 * **Notifications** to subjects and partners (grant, revoke, expiry; an SMS through Novu with a revoke link after scenarios 0 and 2), the subject's consent page (revoke, or "I did not give this"), disputed consents, and revocation webhooks ([the subject's recourse](design/consent-collection.md#the-subjects-recourse)).
 * **A minimum assurance per policy.**
-* **Partner portal:** partner-user management from the portal (staff create users today); a partner-signed API for partners with their own systems.
+* **Partner Consent Portal:** partner-user management from the portal (staff create users today); a partner-signed API for partners with their own systems.
 * **Evidence:** encryption at rest beyond the object store's, retention and deletion rules.
 * **Receipts:** the controller's name, contact and DPO, retention and jurisdiction are not filled in yet.
 * **Forwarding decisions to the Audit Manager.**

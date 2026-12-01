@@ -29,11 +29,11 @@ It needs Python 3, the hostnames of the installs, and the admin credentials: rea
 | Section | What it names |
 | --- | --- |
 | `kube_context` | The `kubectl` context to read Secrets with; empty = the current one |
-| `exchange` | The Exchange's `namespace` and `domain`; the Composite's URL and partner ID; its Partner Management's URLs and admin client; the partner portal's Keycloak (for the portal user) |
+| `exchange` | The Exchange's `namespace` and `domain`; the Composite's URL and partner ID; its Partner Management's URLs and admin client; the Partner Consent Portal's Keycloak (for the portal user) |
 | `registries` | Each registry the use case reads: its data controller ID, and its department's `namespace` and `domain` (and Partner Management, as for the Exchange) |
 | `test` | The test partner, the use case, the farmer (`subject`), the parameters, how the consent is given, and whether the script approves its own requests |
 
-**Hostnames** default from each install's `domain`, as the charts name them: `agri-composite.<domain>`, `pm-staff-portal.<domain>` (Partner Management's admin API), `partner-management-partner-api.<domain>`, `keycloak.<domain>`. Set a URL only where yours differ.
+**Hostnames** default from each install's `domain`, as the charts name them: `agri-composite.<domain>`, `partner-management-staff-api.<domain>` (Partner Management's admin API), `partner-management-partner-api.<domain>`, `keycloak.<domain>`. Set a URL only where yours differ.
 
 **Credentials** are each a Secret (`secret`, `key`, and `namespace`, by default the section's) or an environment variable (`env`, used when set). Across clusters, where one `kubectl` context does not reach every install, use `env`. They are never printed.
 
@@ -63,7 +63,7 @@ The test queries a sample farmer, `FR-0007` (sample person `ETH-IND-0007`), so t
 
 ## A consent collected by hand
 
-By default the script signs the consent as the test partner (`test.consent: sign`): the partner-signed path, the less common one, used because it needs no person ([two ways a consent reaches the Exchange](../architecture/consent.md#two-ways-a-consent-reaches-the-exchange)). `test.consent: lookup` tests the main path. That consent is sent with the query and stored by the Exchange CM, but it was not collected in the partner portal, so the portal's **Consents** list does not show it: its use is in the Exchange CM console under **Access Log** (role `CONSENT_MANAGER_ADMIN`; partner `bank-a`, one entry per registry, with the consent ID; open it from there). To test with a consent collected in the partner portal instead, first collect it ([Collecting a Consent](../administration/collecting-a-consent.md)), then run the script with `test.consent: lookup` (or `id:<consent ID>`) and `test.subject` that farmer.
+By default the script signs the consent as the test partner (`test.consent: sign`): the partner-signed path, the less common one, used because it needs no person ([two ways a consent reaches the Exchange](../architecture/consent.md#two-ways-a-consent-reaches-the-exchange)). `test.consent: lookup` tests the main path. That consent is sent with the query and stored by the Exchange CM, but it was not collected in the Partner Consent Portal, so the portal's **Consents** list does not show it: its use is in the Exchange CM console under **Access Log** (role `CONSENT_MANAGER_ADMIN`; partner `bank-a`, one entry per registry, with the consent ID; open it from there). To test with a consent collected in the Partner Consent Portal instead, first collect it ([Collecting a Consent](../administration/collecting-a-consent.md)), then run the script with `test.consent: lookup` (or `id:<consent ID>`) and `test.subject` that farmer.
 
 ## Where to look
 
@@ -75,7 +75,7 @@ By default the script signs the consent as the test partner (`test.consent: sign
 On an install that will go live, remove what the test created:
 
 * The test partner in the Exchange's Partner Management (`test.partner`, e.g. `PARTNER_BANK_A`): **Disable** it ([Managing Partners](../administration/managing-partners.md#disable-a-partner)).
-* Its partner portal user `<partner>-operator` in the realm `partner`, and the Secret `partner-user-<partner>-operator`.
+* Its Partner Consent Portal user `<partner>-operator` in the realm `partner`, and the Secret `partner-user-<partner>-operator`.
 * The test's widening of the departments' scope policies for the Composite, if wider than the departments agree to ([Releasing Registry Data to the Composite](../administration/releasing-data-to-the-composite.md#when-use-cases-change)).
 * The test partner's local key (`test.state_dir`, default `~/.agri-stack-test/`) and the answers in `scripts/out/`.
 

@@ -142,7 +142,7 @@ How the Composite and the departments fit together: [Exchange consent tokens](ex
 
 A registry called directly (not in caller-terms mode) may send no consent: `partner_id`, `data_controller` and `request_context.subject_id`. The CM picks the partner's consent for that subject with a grant for that registry: active, valid now, the latest `valid_until` (then the newest). None → `consent_not_found`. It then validates it as [a consent the CM holds](verification-and-enforcement.md#a-consent-the-cm-holds). It finds consents collected through the CM and partner-signed consents it has already validated, but not consents made from a consent template. Such a consent was given for a use case's data, to be used through the token presenter (the Composite): there the use case's scopes and the partner's use-case policy apply. Found by a direct call by registry, it would be used without them. An index on (partner, subject, controller) over active consents serves the search.
 
-**Subject matching (both lookups).** `request_context.subject_id` matches the consent's subject or one of its other identifiers (`subject_identifiers`, e.g. a `FARMER_ID` recorded in the partner portal), so a registry may search by either. Types are matched as spelled, with no aliasing: the registry maps its own type names (e.g. DCI `UIN`) to the consent's ([Registry integration](registry-integration.md#no-consent-in-the-search)).
+**Subject matching (both lookups).** `request_context.subject_id` matches the consent's subject or one of its other identifiers (`subject_identifiers`, e.g. a `FARMER_ID` recorded in the Partner Consent Portal), so a registry may search by either. Types are matched as spelled, with no aliasing: the registry maps its own type names (e.g. DCI `UIN`) to the consent's ([Registry integration](registry-integration.md#no-consent-in-the-search)).
 
 ## What the CM persists
 
@@ -154,6 +154,6 @@ Every evaluation, permit or deny, writes an immutable **decision log** entry wit
 
 A consent the CM holds already has its artefact and receipt; a permit on it is logged and returns them.
 
-Once stored, a partner-signed consent is used like a consent the CM holds: by its `consent_id`, or found by [lookup](verification-and-enforcement.md#caller-terms-mode) when the partner sends no consent, until it expires or is revoked. It differs in what is behind it: no request, no signed form, no national-ID login, no Consent Approver (its assurance is the partner's signature only), and the partner portal does not list it (the console's **Access Log** shows its use).
+Once stored, a partner-signed consent is used like a consent the CM holds: by its `consent_id`, or found by [lookup](verification-and-enforcement.md#caller-terms-mode) when the partner sends no consent, until it expires or is revoked. It differs in what is behind it: no request, no signed form, no national-ID login, no Consent Approver (its assurance is the partner's signature only), and the Partner Consent Portal does not list it (the console's **Access Log** shows its use).
 
 Two registries validating one multi-grant consent each get their own decision, artefact and receipt; revoking one leaves the other in force. Revocation applies at once on the next `/validate`; an enforcement point that caches decisions checks [consent status](../api/verification-api.md).

@@ -39,7 +39,7 @@ Step by step: [replacing the demo key](../../consent-management/deployment/READM
 | Base Domain | The same as the Exchange's commons | Every hostname sits under it |
 | Image Tag, Console UI Image Tag | A released version | `develop` images move |
 | Composite Hostname, Console Hostname | Under the Exchange domain | Partners call the Composite there |
-| Allowed Browser Origins (CORS) | `https://<partner portal hostname>` | The partner portal reads the use-case list |
+| Allowed Browser Origins (CORS) | `https://<Partner Consent Portal hostname>` | The Partner Consent Portal reads the use-case list |
 | Enable Autoscaling, Min/Max Replicas | On, with **Min Replicas at least 2**, sized to the load (or a fixed **Replica Count** of 2 or more) | A demo install runs one pod; two or more keep partners served during an upgrade, a node drain or a pod failure |
 | Pod Disruption Budget | **On** (needs at least 2 API pods) | Keeps one API pod running while nodes are drained |
 | Edge Rate Limit, Edge Limit (Requests) | On, above the expected peak of all partners together | [Edge rate limit](#edge-rate-limit) |
@@ -114,11 +114,11 @@ Partner Management's partner API and the CMs' partner APIs have no login: check 
 
 ## Public catalogue (Master Data)
 
-Commons Services serves Master Data's [public catalogue](../../platform/platform-services/master-data-service/public-catalogue.md) (the anonymous, read-only `/public/` API, with the datasets marked public) on its own host, `catalogue.<base domain>`, which serves only `/public/`. Like every host, it is on the internal gateway: reachable over WireGuard only. Publishing it on the internet is a separate decision: which datasets may be public is each department's.
+Commons Services serves Master Data's [public catalogue](../../platform/platform-services/master-data-service/public-catalogue.md) (the anonymous, read-only `/public/` API, with the datasets marked public) on its own host, `master-data-public-api.<base domain>`, which serves only `/public/`. Like every host, it is on the internal gateway: reachable over WireGuard only. Publishing it on the internet is a separate decision: which datasets may be public is each department's.
 
 The API does not limit callers itself (behind proxies it cannot tell them apart), so **limit the public host as a whole at the public nginx**, the only entry from the internet.
 
-1. **DNS:** in Route 53, an A record `catalogue.<base domain>` → the public nginx. It takes precedence over the wildcard `*.<base domain>`, which keeps pointing at the private nginx; every other host stays private.
+1. **DNS:** in Route 53, an A record `master-data-public-api.<base domain>` → the public nginx. It takes precedence over the wildcard `*.<base domain>`, which keeps pointing at the private nginx; every other host stays private.
 2. **TLS:** a certificate for the host on the public nginx (e.g. certbot).
 3. **nginx:** a server block for the host that forwards only `/public/`, with a rate limit for the whole host:
 
@@ -128,9 +128,9 @@ limit_req_zone $server_name zone=mds_catalogue:1m rate=50r/s;
 
 server {
     listen <public-nginx-ip>:443 ssl;
-    server_name catalogue.<base domain>;
-    ssl_certificate     /etc/letsencrypt/live/catalogue.<base domain>/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/catalogue.<base domain>/privkey.pem;
+    server_name master-data-public-api.<base domain>;
+    ssl_certificate     /etc/letsencrypt/live/master-data-public-api.<base domain>/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/master-data-public-api.<base domain>/privkey.pem;
 
     location /public/ {
         limit_except GET HEAD OPTIONS { deny all; }
@@ -150,16 +150,16 @@ server {
 
    * `rate` and `burst` are examples: set them to what the Master Data API handles (here about 50 requests a second for all callers together, with bursts of 100). Beyond them nginx answers `429`.
    * The key `$server_name` makes one limit for the host. Several nginx servers behind a load balancer each count their own: divide the rate by their number.
-4. **Refuse unknown hosts** on the public nginx, if not already done. Otherwise a request with another `Host` (e.g. `master-data.<base domain>`) falls into the first server block and reaches a private service:
+4. **Refuse unknown hosts** on the public nginx, if not already done. Otherwise a request with another `Host` (e.g. `master-data-staff-api.<base domain>`) falls into the first server block and reaches a private service:
 
 ```nginx
 server { listen <public-nginx-ip>:443 ssl default_server; ssl_reject_handshake on; }
 server { listen <public-nginx-ip>:80  default_server; return 444; }
 ```
 
-5. **Check:** `https://catalogue.<base domain>/public/datasets` answers from the internet; any other path there answers `404`; the Master Data host still answers over WireGuard only.
+5. **Check:** `https://master-data-public-api.<base domain>/public/datasets` answers from the internet; any other path there answers `404`; the Master Data staff API host still answers over WireGuard only.
 
-Internal users keep reaching `/public/` on the Master Data host (`master-data.<base domain>/public/…`), which the nginx limit does not touch. For heavy public use, put a CDN with caching (e.g. CloudFront, with AWS WAF rate rules) in front: the API marks its answers cacheable for 5 minutes.
+Internal users keep reaching `/public/` on the Master Data staff API host (`master-data-staff-api.<base domain>/public/…`), which the nginx limit does not touch. For heavy public use, put a CDN with caching (e.g. CloudFront, with AWS WAF rate rules) in front: the API marks its answers cacheable for 5 minutes.
 
 ## Remove test leftovers
 

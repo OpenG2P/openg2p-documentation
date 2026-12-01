@@ -58,7 +58,7 @@ text{font-family:'Public Sans','Helvetica Neue',Arial,sans-serif;fill:#1B231F}
 <rect class="dpi" x="684" y="410" width="264" height="96" rx="8"/>
 <text class="t" x="816" y="434" text-anchor="middle">Commons</text>
 <text class="s" x="816" y="454" text-anchor="middle">Partner Management, Consent Manager</text>
-<text class="s" x="816" y="470" text-anchor="middle">with partner portal, eSignet,</text>
+<text class="s" x="816" y="470" text-anchor="middle">with Partner Consent Portal, eSignet,</text>
 <text class="s" x="816" y="486" text-anchor="middle">Master Data, Audit Manager, …</text>
 
 <!-- composite -> ingress -> registries it searches -->

@@ -43,7 +43,7 @@ the approved grants. A department CM stores one per accepted **consent token**.
 | --- | --- | --- |
 | consent_id | UUID | Primary key |
 | subject_id_type / subject_id_value | str | The data subject |
-| subject_identifiers | json | The subject's other identifiers recorded with the consent, `[{type, value}]` (e.g. the `FARMER_ID` the partner portal records); a lookup or subject check may match any of them |
+| subject_identifiers | json | The subject's other identifiers recorded with the consent, `[{type, value}]` (e.g. the `FARMER_ID` the Partner Consent Portal records); a lookup or subject check may match any of them |
 | controller_id | str | Data controller (registry). Null for an originated consent with several approved grants |
 | partner_id | str | The partner the consent was given to: its audience (e.g. `bank-a`) |
 | purpose | json | `{code, text}` |
@@ -80,7 +80,7 @@ range per request, whatever the number of consents:
 
 ### AuthContext
 
-Created after the CM validates an ID token (origination API) or a national-ID login (partner portal). The raw token is **never** stored, only its hash.
+Created after the CM validates an ID token (origination API) or a national-ID login (Partner Consent Portal). The raw token is **never** stored, only its hash.
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -114,9 +114,9 @@ the CM's `GET /.well-known/jwks.json`, without Partner Management. Document: [be
 
 | Entity | Key fields |
 | --- | --- |
-| **ConsentRequest** (origination, partner portal) | id, subject, subject_identifiers, controller_id (null when several grants), partner_id (the partner's audience), requested_scopes (union), grants (`[{data_controller, data_scopes, policy_version, policy_id, policy_ref}]` or null), template (a label), purpose, validity, method (`assisted`), status (`pending`, `pending_verification`, `approved`, `denied`, `rejected`, `cancelled`, `expired`), verification (who, when, note), timestamps |
-| **ConsentEvidence** (partner portal) | id, consent_request_id, kind (signed form), filename, content type, size, sha256, storage key (object store), uploaded by/at |
-| **SubjectAuthSession** (partner portal) | A national-ID login in progress: state, nonce, PKCE verifier, status, expiry (5 minutes), the resulting auth context |
+| **ConsentRequest** (origination, Partner Consent Portal) | id, subject, subject_identifiers, controller_id (null when several grants), partner_id (the partner's audience), requested_scopes (union), grants (`[{data_controller, data_scopes, policy_version, policy_id, policy_ref}]` or null), template (a label), purpose, validity, method (`assisted`), status (`pending`, `pending_verification`, `approved`, `denied`, `rejected`, `cancelled`, `expired`), verification (who, when, note), timestamps |
+| **ConsentEvidence** (Partner Consent Portal) | id, consent_request_id, kind (signed form), filename, content type, size, sha256, storage key (object store), uploaded by/at |
+| **SubjectAuthSession** (Partner Consent Portal) | A national-ID login in progress: state, nonce, PKCE verifier, status, expiry (5 minutes), the resulting auth context |
 | **RevocationRecord** | revocation_id, consent_id, originated_by (`subject`/`controller`/`partner`), reason, revoked_by (the staff user, when staff revoked it on the subject's request), created_at |
 | **DecisionLog** (immutable) | id, consent_id (null on most denials), partner_id (the partner's audience, when known), object_jti, data_controller (when known), request_ctx_hash, decision, reason_code, detail, policy_version / policy_id / policy_ref (null when no policy was read), receipt_jti / receipt_issuer (decisions on a consent token), created_at |
 | **IssuedReceipt** (exchange role) | A consent token issued: jti, consent_id (the artefact it was issued from), data_controller, presenter, partner, expires_at — see [Exchange consent tokens](exchange-consent-tokens.md) |

@@ -28,7 +28,7 @@ Four things together decide what a partner gets:
 | **Composite's scope policy** | The most each registry releases to the Composite | Each department's partner manager | The department's Partner Management |
 | **Consent** | The farmer's agreement to share data with this partner, for a purpose, with scopes per registry | The farmer | The Exchange's Consent Manager ([consent](consent.md)) |
 
-The Consent Manager knows no use cases. The Composite publishes each use case granted to a partner as a [consent template](consent.md#consent-templates): the use case's purpose and scopes per registry, with the use-case policy's limits (farmer ID types, longest validity, partner-signed consents allowed). In the partner portal, staff choose one of the partner's templates; the consent records its purpose and scopes, and the template code as a label. Any use case with that purpose can use the consent. A consent the partner signs itself is accepted only if the use-case policy allows it: the Composite sends that limit to the Exchange CM at validate.
+The Consent Manager knows no use cases. The Composite publishes each use case granted to a partner as a [consent template](consent.md#consent-templates): the use case's purpose and scopes per registry, with the use-case policy's limits (farmer ID types, longest validity, partner-signed consents allowed). In the Partner Consent Portal, staff choose one of the partner's templates; the consent records its purpose and scopes, and the template code as a label. Any use case with that purpose can use the consent. A consent the partner signs itself is accepted only if the use-case policy allows it: the Composite sends that limit to the Exchange CM at validate.
 
 ## What actually gets released
 
@@ -76,7 +76,7 @@ Every hop refuses when it cannot find a policy that allows the request:
 | Hop | No policy | PM cannot be read |
 | --- | --- | --- |
 | Composite | `403 partner_not_allowed`: no policy for the use case | The last answer is used for a while (up to six hours by default), then `503 partner_policy_unavailable` |
-| Exchange CM | Reads no use-case policy: the Composite has refused the partner already. A consent outside the terms the Composite sends is denied (`consent_denied`) | Does not read policies. Consent templates: the Composite answers `503` when PM cannot be read, and the partner portal cannot make a consent (`503`) |
+| Exchange CM | Reads no use-case policy: the Composite has refused the partner already. A consent outside the terms the Composite sends is denied (`consent_denied`) | Does not read policies. Consent templates: the Composite answers `503` when PM cannot be read, and the Partner Consent Portal cannot make a consent (`503`) |
 | Department CM | No scope policy for the Composite: the source is `denied` | As the Composite, then the source is `denied` |
 
 Partners are matched to PM by convention: `bank-a` → `PARTNER_BANK_A` ([partner ID convention](../../platform/platform-services/partner-management/functional-specifications.md#partner-id-convention)). How the CM evaluates a policy at validate time: [verification & enforcement](../../consent-management/design/verification-and-enforcement.md). How modules read policies from PM and cache them: [PM integration](../../platform/platform-services/partner-management/integration.md).

@@ -21,7 +21,7 @@ Consents, partners' keys and policies, and audit records; never registry data: t
 
 | Component | Stores | Never stores |
 | --- | --- | --- |
-| Consent Manager and partner portal | The farmers' consents, and the form each farmer signed (evidence) | Any farmer data from the registries |
+| Consent Manager and Partner Consent Portal | The farmers' consents, and the form each farmer signed (evidence) | Any farmer data from the registries |
 | Partner Management | Each partner's identity, keys and use-case policies (read by the Composite) | What each department releases: that is in the department's own Partner Management |
 | Composite | The published use cases and its signing key | Any answer, once sent |
 | Audit Manager | Who asked for what, and when | The data that was returned |

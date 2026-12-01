@@ -9,8 +9,8 @@ description: >-
 
 Endpoints for the **origination** flow, where the CM collects consent itself. Flow and rules:
 [Consent lifecycle](../design/consent-lifecycle.md). They run on the **beneficiary API**, off by
-default. (Assisted consent through the partner portal uses the
-[partner portal endpoints](README.md#partner-portal-endpoints) instead.)
+default. (Assisted consent through the Partner Consent Portal uses the
+[Partner Consent Portal endpoints](README.md#partner-consent-portal-endpoints) instead.)
 
 **Auth:** Keycloak bearer token. **Base path:** `/consent/v1`. Errors: `{"error": "<message>"}`.
 

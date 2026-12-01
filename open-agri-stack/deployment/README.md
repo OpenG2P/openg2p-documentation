@@ -36,7 +36,7 @@ Each namespace has its own domain on the `internal` gateway (`*.trial.openg2p.or
 | The Composite's signing key (Secret `agri-composite-signing`) and its public keys at `https://agri-composite.<Exchange domain>/.well-known/jwks.json` | The Composite chart |
 | The Composite onboarded in each department's Partner Management, its keys read from that URL, with no policy | Commons Services (Partner Management), from **Exchange Role** |
 | Trust between the Consent Managers: the Exchange CM issues consent tokens, each department CM accepts them | Commons Services (Consent Manager), from **Exchange Role** |
-| The partner portal's Keycloak realm, client, roles and `partner_id` attribute | Commons Services (Consent Manager), with **Partner Portal?** |
+| The Partner Consent Portal's Keycloak realm, client, roles and `partner_id` attribute | Commons Services (Consent Manager), with **Partner Consent Portal?** |
 
 Because each Partner Management reads the Composite's key when needed, the departments and the Exchange can be installed in either order. Left to people, by design: what each department releases to the Composite, and which partners may use which use cases ([Administration](../administration/README.md)).
 
@@ -81,6 +81,19 @@ An install has succeeded only when both hold:
 **Deployed is not done.** Rancher shows the app **Deployed** as soon as Helm has applied it and its Deployments and StatefulSets are ready. Helm does not wait for ordinary Jobs, such as the seed, registration, dashboards and sanity Jobs: they may still be running, retrying or failing after the app shows **Deployed**. Read the two together: **Deployed** and every Job **1/1**. A Job at **0/1** for long is waiting for something (often a service of another release) or failing: open its pod's log. The same checks from a shell: `helm -n <ns> list` (status `deployed`) and `kubectl -n <ns> get jobs` (every `COMPLETIONS` `1/1`).
 {% endhint %}
 
+## Hostnames
+
+Every hostname is `<name>.<domain>` for the screen people open and `<name>-<api>-api.<domain>` for each API, as the registries do: `fr` (Farmer Registry), `fr-staff-api`, `fr-partner-api`. Commons Services follows the same rule:
+
+| Service | Screen | APIs |
+| --- | --- | --- |
+| Master Data | `master-data` | `master-data-staff-api`, `master-data-public-api` (the public catalogue) |
+| Partner Management | `partner-management` | `partner-management-staff-api`, `partner-management-partner-api` |
+| Consent Manager | `consent-manager` (the console; its staff API under `/consent/` on the same host) | `consent-manager-partner-api` |
+| Audit Manager | — | `audit-manager-api` |
+
+Third-party services keep their own names (`keycloak`, `esignet`, `kafka`, `garage`). A few hosts still have earlier names, to be renamed: `consent-partner-portal`, `iam-staff-ui`, `staff-iam`, `agent-iam`, and the Composite's `agri-composite` (API) and `agri-composite-console`.
+
 ## Settings that must agree across installs
 
 Each install is configured on its own, yet some values are used by more than one install: the Exchange and the departments recognise each other by them. The defaults already agree, so a default install sets none of them. If you change one, change it in every install listed.
@@ -94,3 +107,4 @@ Each install is configured on its own, yet some values are used by more than one
 | Subject ID types | `FAYDA_FAN`, `FARMER_ID` | Use cases, Partner Management policies (Master Data list `SUBJECT_ID_TYPE`), consents. The registries map the DCI type `UIN` to `FAYDA_FAN` |
 | Purposes | `credit-assessment` | Use cases, Partner Management policies (Master Data list `CONSENT_PURPOSE`), consents |
 | Exchange domain | `agrix.<parent domain>` | The department CMs read the Exchange CM's public keys there, and their Partner Management the Composite's |
+| Exchange CM partner API hostname | `consent-manager-partner-api.<Exchange domain>` | The department CMs read the Exchange CM's public keys there (**Exchange CM JWKS URL** otherwise). It was `consent-manager-partner.<Exchange domain>`: upgrade Commons Services at the Exchange and in every department together, or the departments refuse the Exchange's consent tokens until they are upgraded |

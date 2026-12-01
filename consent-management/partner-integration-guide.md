@@ -15,7 +15,7 @@ There are two ways to hold the consent:
 
 |                                               | How consent is collected                                                                                                      | What you send the registry                                                                          | Steps     |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------- |
-| **Held by the Consent Manager** (the default) | Through the Consent Manager, e.g. your staff in its partner portal with the beneficiary's national-ID login and a signed form | Nothing: you search the person by identifier and the Consent Manager finds the consent              | 1–4, 7–10 |
+| **Held by the Consent Manager** (the default) | Through the Consent Manager, e.g. your staff in its Partner Consent Portal with the beneficiary's national-ID login and a signed form | Nothing: you search the person by identifier and the Consent Manager finds the consent              | 1–4, 7–10 |
 | **Signed by you**                             | In your own trusted system                                                                                                    | A consent object you sign, embedded in each request. Only if your policy allows it (off by default) | 1–10      |
 
 ## Who you talk to
@@ -41,7 +41,7 @@ sequenceDiagram
 | --------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------- |
 | **Partner Management (PM)** | onboarding, registering + rotating your keys, your access policy      | through the PM operator (PM staff UI / API)                    |
 | **The Registry**            | the actual data fetch                                                 | the registry's data API                                        |
-| **Consent Manager (CM)**    | collecting consent; your consents, their receipts and consent records | its partner portal; its public keys (`/.well-known/jwks.json`) |
+| **Consent Manager (CM)**    | collecting consent; your consents, their receipts and consent records | its Partner Consent Portal; its public keys (`/.well-known/jwks.json`) |
 
 ***
 
@@ -90,7 +90,7 @@ For each registry whose data you want, you need an **access policy** in Partner 
 
 Sharing requires the **beneficiary's consent** for the specific purpose and scopes. Consent is captured one of two ways:
 
-1. **Through the Consent Manager** (preferred) — your staff raise a consent request in the CM's **partner portal**; the beneficiary logs in with their national ID and signs a form, which a Consent Approver checks ([consent collection](design/consent-collection.md)). The Consent Manager then holds the consent. You need not keep its ID: when you search the person by identifier without a consent, the CM finds it. **Skip to Step 7.**
+1. **Through the Consent Manager** (preferred) — your staff raise a consent request in the CM's **Partner Consent Portal**; the beneficiary logs in with their national ID and signs a form, which a Consent Approver checks ([consent collection](design/consent-collection.md)). The Consent Manager then holds the consent. You need not keep its ID: when you search the person by identifier without a consent, the CM finds it. **Skip to Step 7.**
 2. **In your own system** — only if your policy allows it (Step 3): you obtain the beneficiary's consent through your channel and **assert** it in a consent object you sign (Steps 5–6). The Consent Manager can verify only your signature, not that the beneficiary agreed.
 
 Either way, the consent must stay within what the beneficiary agreed to **and** within the policy (Step 3). Misrepresenting consent is a compliance breach — the signed object + the issued receipt (Step 9) are the audit evidence.
@@ -173,7 +173,7 @@ You do **not** call the Consent Manager's `/validate` — the registry does that
 
 **Several registries, one consent.** A consent may hold a grant per registry. Send your own consent JWS unchanged to each registry you need (a consent the CM holds is found by each registry's CM the same way). Each validates its own grant and returns its own `consent_id` and `receipt_id`; the same `jti` gets one decision per registry (presenting it again to that registry returns the same decision). The `subject_id` in the consent must be the person you search for at each registry (a registry may accept a different identifier for the same person when its own data links them, e.g. a farmer ID recorded with the farmer's national ID).
 
-**Composite services and aggregators.** If a composite service fans your request out to several registries, it presents your consent (or asks the Exchange CM to find it, when you send none) to an Exchange CM, which issues one signed consent token per registry ([Exchange consent tokens](design/exchange-consent-tokens.md)). The composite sends each registry only its own consent token, signs each registry call with its own key, and names you in `header.meta.on_behalf_of`. At such an Exchange you are granted **use cases** rather than registry scopes: you need a policy for the use case you call in the Exchange's Partner Management (one policy per use case). The composite checks it and tells the Exchange CM the use case's purpose and scopes ([caller-terms mode](design/verification-and-enforcement.md#caller-terms-mode)). A consent your staff collect in the Exchange's partner portal is made from a **consent template** (one per use case granted to you): it is for the template's purpose and scopes per registry, and any use case with that purpose can use it ([consent collection](design/consent-collection.md#partner-portal)). For reference, the call the registry makes is [`POST /consent/v1/validate`](api/verification-api.md). It is reachable only inside the cluster, by registries and the Composite: the decision and the data both come to you via the registry.
+**Composite services and aggregators.** If a composite service fans your request out to several registries, it presents your consent (or asks the Exchange CM to find it, when you send none) to an Exchange CM, which issues one signed consent token per registry ([Exchange consent tokens](design/exchange-consent-tokens.md)). The composite sends each registry only its own consent token, signs each registry call with its own key, and names you in `header.meta.on_behalf_of`. At such an Exchange you are granted **use cases** rather than registry scopes: you need a policy for the use case you call in the Exchange's Partner Management (one policy per use case). The composite checks it and tells the Exchange CM the use case's purpose and scopes ([caller-terms mode](design/verification-and-enforcement.md#caller-terms-mode)). A consent your staff collect in the Exchange's Partner Consent Portal is made from a **consent template** (one per use case granted to you): it is for the template's purpose and scopes per registry, and any use case with that purpose can use it ([consent collection](design/consent-collection.md#partner-consent-portal)). For reference, the call the registry makes is [`POST /consent/v1/validate`](api/verification-api.md). It is reachable only inside the cluster, by registries and the Composite: the decision and the data both come to you via the registry.
 
 ***
 
@@ -203,8 +203,8 @@ You receive back **only** the effective fields (`consent scope ∩ policy`), or 
 
 ## Step 9 — Receipts, status & revocation
 
-* **Receipt (proof):** every consent has a signed **consent receipt** (a consent you sign yourself gets one per registry that validated it). For a consent collected in the partner portal, download the receipt or the full [consent record](design/consent-collection.md#the-partners-copy-of-a-consent) there. A receipt verifies against the Consent Manager's public `/.well-known/jwks.json`, so you can prove the consent without the CM. Keep them for audit.
-* **Status and revocation:** the beneficiary can revoke at any time. Every fetch is checked again, so a revoked or expired consent is refused on the next call (`revoked` / `expired`); the partner portal shows each consent's status. Revocation is per `consent_id`: for a consent you signed, per registry.
+* **Receipt (proof):** every consent has a signed **consent receipt** (a consent you sign yourself gets one per registry that validated it). For a consent collected in the Partner Consent Portal, download the receipt or the full [consent record](design/consent-collection.md#the-partners-copy-of-a-consent) there. A receipt verifies against the Consent Manager's public `/.well-known/jwks.json`, so you can prove the consent without the CM. Keep them for audit.
+* **Status and revocation:** the beneficiary can revoke at any time. Every fetch is checked again, so a revoked or expired consent is refused on the next call (`revoked` / `expired`); the Partner Consent Portal shows each consent's status. Revocation is per `consent_id`: for a consent you signed, per registry.
 
 ***
 

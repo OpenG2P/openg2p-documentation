@@ -158,7 +158,7 @@ Commons Services fills this from its Exchange Role ([Agri Stack](../../../open-a
 Each component exposes an Istio `VirtualService` on the **internal** gateway:
 
 * UI — `partner-management.<ns>.openg2p.org`
-* staff-portal-api — `partner-management-staff-portal-api.<ns>.openg2p.org`
+* staff-portal-api — `partner-management-staff-api.<ns>.openg2p.org`
 * partner-api — `partner-management-partner-api.<ns>.openg2p.org`
 
 In-cluster consumers reach the **partner-api** directly via its Service DNS

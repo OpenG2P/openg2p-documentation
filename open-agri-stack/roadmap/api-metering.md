@@ -135,7 +135,7 @@ Assigning a plan is part of onboarding, next to the use-case policies.
 
 ### What partners and departments see
 
-* **Partners:** a usage API and a usage page in the partner portal (calls per use
+* **Partners:** a usage API and a usage page in the Partner Consent Portal (calls per use
   case, per day, against their allowance); a monthly statement, signed by the
   Exchange, that ties to the audit records.
 * **Departments:** how often their registry answered, per partner and use case,
