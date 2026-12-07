@@ -46,7 +46,7 @@ Step by step: [replacing the demo key](../../consent-management/deployment/READM
 
 ### nginx in front of the Composite
 
-The Composite's host (e.g. `agri-composite.<exchange domain>`) is the one public entry for partners. On the internet-facing nginx, give it its own server block that limits each client IP, caps the request size and closes slow clients, before anything reaches the cluster. It is the cheapest layer of [rate limiting](../composite/rate-limiting.md), the only one per client IP, and it stops a flood of made-up partner IDs before the Composite has to look them up ([senders not seen recently](../composite/request-handling.md#senders-not-seen-recently)).
+The Composite's host (e.g. `agri-composite-partner-api.<exchange domain>`) is the one public entry for partners. On the internet-facing nginx, give it its own server block that limits each client IP, caps the request size and closes slow clients, before anything reaches the cluster. It is the cheapest layer of [rate limiting](../composite/rate-limiting.md), the only one per client IP, and it stops a flood of made-up partner IDs before the Composite has to look them up ([senders not seen recently](../composite/request-handling.md#senders-not-seen-recently)).
 
 ```nginx
 # http { } context, once:
@@ -55,9 +55,9 @@ limit_conn_zone $binary_remote_addr zone=composite_conn:10m;
 
 server {
     listen <public-nginx-ip>:443 ssl;
-    server_name agri-composite.<exchange domain>;
-    ssl_certificate     /etc/letsencrypt/live/agri-composite.<exchange domain>/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/agri-composite.<exchange domain>/privkey.pem;
+    server_name agri-composite-partner-api.<exchange domain>;
+    ssl_certificate     /etc/letsencrypt/live/agri-composite-partner-api.<exchange domain>/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/agri-composite-partner-api.<exchange domain>/privkey.pem;
 
     client_max_body_size  256k;   # a query envelope is a few kB
     client_body_timeout   10s;

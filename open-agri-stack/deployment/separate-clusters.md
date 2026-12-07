@@ -22,7 +22,7 @@ Across clusters, these must be reachable with public DNS names and trusted TLS:
 | --- | --- |
 | The Exchange (Composite) | Each registry's partner API |
 | Each department (Consent Manager) | The Exchange CM's public keys: `https://consent-manager-partner-api.<Exchange domain>/api/consent-manager-partner/.well-known/jwks.json` |
-| Each department (Partner Management) | The Composite's public keys: `https://agri-composite.<Exchange domain>/.well-known/jwks.json` |
+| Each department (Partner Management) | The Composite's public keys: `https://agri-composite-partner-api.<Exchange domain>/.well-known/jwks.json` |
 
 Each department upgrades on its own schedule; after any upgrade, run the [test](testing.md) to check the whole path.
 

@@ -33,7 +33,7 @@ It needs Python 3, the hostnames of the installs, and the admin credentials: rea
 | `registries` | Each registry the use case reads: its data controller ID, and its department's `namespace` and `domain` (and Partner Management, as for the Exchange) |
 | `test` | The test partner, the use case, the farmer (`subject`), the parameters, how the consent is given, and whether the script approves its own requests |
 
-**Hostnames** default from each install's `domain`, as the charts name them: `agri-composite.<domain>`, `partner-management-staff-api.<domain>` (Partner Management's admin API), `partner-management-partner-api.<domain>`, `keycloak.<domain>`. Set a URL only where yours differ.
+**Hostnames** default from each install's `domain`, as the charts name them: `agri-composite-partner-api.<domain>`, `partner-management-staff-api.<domain>` (Partner Management's admin API), `partner-management-partner-api.<domain>`, `keycloak.<domain>`. Set a URL only where yours differ.
 
 **Credentials** are each a Secret (`secret`, `key`, and `namespace`, by default the section's) or an environment variable (`env`, used when set). Across clusters, where one `kubectl` context does not reach every install, use `env`. They are never printed.
 
@@ -67,7 +67,7 @@ By default the script signs the consent as the test partner (`test.consent: sign
 
 ## Where to look
 
-* **Composite console** (`https://agri-composite-console.<Exchange domain>`): each call, its partner, sources and status ([Composite console](../composite/console.md)).
+* **Composite console** (`https://agri-composite.<Exchange domain>`): each call, its partner, sources and status ([Composite console](../composite/console.md)).
 * **CM console:** the decision log of each consent check.
 
 ## Clean up

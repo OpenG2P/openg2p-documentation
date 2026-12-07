@@ -30,6 +30,44 @@ After any upgrade, check the Composite, the CMs and the registries' partner APIs
 
 Rotating keys: [Keys](../administration/keys.md).
 
+### Upgrading to the new hostnames
+
+The Commons Services and Composite charts that follow the [hostname rule](README.md#hostnames) rename four hosts:
+
+| Was | Now | Used by |
+| --- | --- | --- |
+| `agri-composite.<Exchange domain>` | `agri-composite-partner-api.<Exchange domain>` | Partners (the Composite's API and its keys); each department's Partner Management (the Composite's keys) |
+| `agri-composite-console.<Exchange domain>` | `agri-composite.<Exchange domain>` | Staff (the Composite console) |
+| `consent-partner-portal.<domain>` | `partner-consent-portal.<domain>` | Partner staff (the Partner Consent Portal) |
+| `iam-staff-ui.<domain>` | `iam.<domain>` | Administrators (the IAM console) |
+
+{% hint style="warning" %}
+**The Composite rename changes what partners and the departments call.** After the upgrade `agri-composite.<Exchange domain>` is the console, so the old API host stops answering at once; no host serves both. Plan it with a partner notice, and change each department's Partner Management at the same time (step 3), or the registries refuse the Composite's calls.
+{% endhint %}
+
+1. **Before the upgrade.** Tell every partner the date and the new URLs: `https://agri-composite-partner-api.<Exchange domain>/composite/v1/...` for their calls and `https://agri-composite-partner-api.<Exchange domain>/.well-known/jwks.json` for the Composite's keys. Partners that allow-list hosts on their side add the new one first. On an internet-facing nginx ([nginx in front of the Composite](production.md#nginx-in-front-of-the-composite)), add the new host's server block and certificate first (a wildcard certificate for `*.<Exchange domain>` covers both).
+2. **Upgrade** the Exchange (Composite and Commons Services), then Commons Services in each department. The Composite console's Keycloak client, its Staff Portal tile and the national-ID login's eSignet client follow the new hosts by themselves.
+3. **Each department's Partner Management** keeps the Composite's old JWKS URL (an existing partner is left as it is on upgrade), and Partner Management has no screen to change it. Change it in the department's database, then wait 5 minutes for Partner Management's key cache:
+
+    ```bash
+    kubectl -n <department namespace> exec -it commons-postgresql-0 -- \
+      psql -U postgres -d partner_management -c \
+      "UPDATE pm_partners SET jwks_url = 'https://agri-composite-partner-api.<Exchange domain>/.well-known/jwks.json' WHERE partner_id = 'PARTNER_AGRI_COMPOSITE' AND keys_from_jwks_url"
+    ```
+
+    Where Commons Services sets **Composite JWKS URL**, change that value too.
+4. **Keycloak redirects.** An upgrade does not change the redirect URIs of an existing public client. In Keycloak's admin console, in every install that has the client:
+    * realm `partner` → **Clients** → `consent-partner-portal`: **Valid redirect URIs** `https://partner-consent-portal.<domain>/*`, **Web origins** `https://partner-consent-portal.<domain>`. Until then partner staff cannot log in.
+    * realm `staff` → **Clients** → `iam-staff-ui`: **Valid redirect URIs** `https://iam.<domain>/*`.
+5. **The IAM tile** in the Staff Portal keeps its old URL (an upgrade leaves it). In every install:
+
+    ```bash
+    kubectl -n <namespace> exec -it commons-postgresql-0 -- \
+      psql -U postgres -d iam -c \
+      "UPDATE staff_portal_applications SET application_url = 'https://iam.<domain>' WHERE application_mnemonic = 'iam-staff-ui'"
+    ```
+6. **Check:** run the [test](testing.md); its default hosts are the new ones.
+
 ## Uninstalling
 
 `helm uninstall` leaves databases, IAM rows and some Secrets behind. Use each product's script, with `--dry-run` first.

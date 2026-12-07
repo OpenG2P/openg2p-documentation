@@ -40,7 +40,7 @@ The partner's page → **Enable**, and re-enable its portal accounts in Keycloak
 
 ## Partner Consent Portal accounts
 
-Partner staff who collect farmers' consents log in to the [Partner Consent Portal](../../consent-management/partner-portal.md) (`https://consent-partner-portal.<Exchange domain>`) with an account in the Exchange's Keycloak, realm `partner`. The install creates the realm, its client and roles and the `partner_id` attribute; each account is created by hand. A partner needs accounts only if its staff collect consents in the portal.
+Partner staff who collect farmers' consents log in to the [Partner Consent Portal](../../consent-management/partner-portal.md) (`https://partner-consent-portal.<Exchange domain>`) with an account in the Exchange's Keycloak, realm `partner`. The install creates the realm, its client and roles and the `partner_id` attribute; each account is created by hand. A partner needs accounts only if its staff collect consents in the portal.
 
 **Create an account.** In Keycloak (`https://keycloak.<Exchange domain>`), realm **partner**:
 

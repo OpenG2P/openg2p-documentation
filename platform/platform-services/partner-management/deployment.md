@@ -147,7 +147,7 @@ It reaches the API as `PARTNER_MANAGER_BOOTSTRAP_PARTNERS` (JSON).
 staffPortalApi:
   bootstrapPartners:
     - partnerId: PARTNER_AGRI_COMPOSITE
-      jwksUrl: https://agri-composite.agrix.example.org/.well-known/jwks.json
+      jwksUrl: https://agri-composite-partner-api.agrix.example.org/.well-known/jwks.json
       name: Agri Stack Composite
 ```
 

@@ -4,7 +4,7 @@ description: Where partner staff collect consent.
 
 # Partner Consent Portal
 
-The **Partner Consent Portal** is a web app where a partner's staff (e.g. at a bank branch) collect a subject's consent, follow their requests and download proof of each consent. Most partners will not build their own consent screens, so it is the main way in. It is a front end over the Consent Manager's Partner Consent Portal API ([API Reference](api/README.md#partner-consent-portal-endpoints)), at `https://consent-partner-portal.<baseDomain>`.
+The **Partner Consent Portal** is a web app where a partner's staff (e.g. at a bank branch) collect a subject's consent, follow their requests and download proof of each consent. Most partners will not build their own consent screens, so it is the main way in. It is a front end over the Consent Manager's Partner Consent Portal API ([API Reference](api/README.md#partner-consent-portal-endpoints)), at `https://partner-consent-portal.<baseDomain>`.
 
 ## How a consent is collected
 

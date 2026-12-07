@@ -31,4 +31,4 @@ Follow the Farmer Registry's own guide: [Farmer Registry → Deployment](../../p
    curl -s https://partner-management-partner-api.trial.openg2p.org/keys/PARTNER_AGRI_COMPOSITE
    ```
 
-   If not: **Exchange Role** is not `department`, or Partner Management cannot reach `https://agri-composite.<Exchange domain>/.well-known/jwks.json` (set **Exchange Domain**, or **Composite JWKS URL**); the PM staff API log ("Bootstrap").
+   If not: **Exchange Role** is not `department`, or Partner Management cannot reach `https://agri-composite-partner-api.<Exchange domain>/.well-known/jwks.json` (set **Exchange Domain**, or **Composite JWKS URL**); the PM staff API log ("Bootstrap").

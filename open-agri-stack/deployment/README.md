@@ -33,7 +33,7 @@ Each namespace has its own domain on the `internal` gateway (`*.trial.openg2p.or
 
 | What | Done by |
 | --- | --- |
-| The Composite's signing key (Secret `agri-composite-signing`) and its public keys at `https://agri-composite.<Exchange domain>/.well-known/jwks.json` | The Composite chart |
+| The Composite's signing key (Secret `agri-composite-signing`) and its public keys at `https://agri-composite-partner-api.<Exchange domain>/.well-known/jwks.json` | The Composite chart |
 | The Composite onboarded in each department's Partner Management, its keys read from that URL, with no policy | Commons Services (Partner Management), from **Exchange Role** |
 | Trust between the Consent Managers: the Exchange CM issues consent tokens, each department CM accepts them | Commons Services (Consent Manager), from **Exchange Role** |
 | The Partner Consent Portal's Keycloak realm, client, roles and `partner_id` attribute | Commons Services (Consent Manager), with **Partner Consent Portal?** |
@@ -85,16 +85,18 @@ Every Job a registry install runs, and its purpose: [Kubernetes Jobs](../../prod
 
 ## Hostnames
 
-Every hostname is `<name>.<domain>` for the screen people open and `<name>-<api>-api.<domain>` for each API, as the registries do: `fr` (Farmer Registry), `fr-staff-api`, `fr-partner-api`. Commons Services follows the same rule:
+Every hostname is `<name>.<domain>` for the screen people open and `<name>-<api>-api.<domain>` for each API, as the registries do: `fr` (Farmer Registry), `fr-staff-api`, `fr-partner-api`. Commons Services and the Composite follow the same rule:
 
 | Service | Screen | APIs |
 | --- | --- | --- |
 | Master Data | `master-data` | `master-data-staff-api`, `master-data-public-api` (the public catalogue) |
 | Partner Management | `partner-management` | `partner-management-staff-api`, `partner-management-partner-api` |
-| Consent Manager | `consent-manager` (the console; its staff API under `/consent/` on the same host) | `consent-manager-partner-api` |
+| Consent Manager | `consent-manager` (the console; its staff API under `/consent/` on the same host); `partner-consent-portal` (the Partner Consent Portal; its API under `/consent/v1/partner-portal/` on the same host) | `consent-manager-partner-api` |
 | Audit Manager | — | `audit-manager-api` |
+| IAM | `iam` (the IAM console) | `staff-iam`, `agent-iam` (earlier names, below) |
+| Composite (the Exchange) | `agri-composite` (the Composite console) | `agri-composite-partner-api` (partners call it; it serves the Composite's keys) |
 
-Third-party services keep their own names (`keycloak`, `esignet`, `kafka`, `garage`). A few hosts still have earlier names, to be renamed: `consent-partner-portal`, `iam-staff-ui`, `staff-iam`, `agent-iam`, and the Composite's `agri-composite` (API) and `agri-composite-console`.
+Third-party services keep their own names (`keycloak`, `esignet`, `kafka`, `garage`). Two hosts keep earlier names: IAM's `staff-iam` and `agent-iam`, which the staff and agent screens of every OpenG2P product use; they will be renamed together with those products. Upgrading an install that has the earlier names: [Upgrading to the new hostnames](upgrades-and-uninstall.md#upgrading-to-the-new-hostnames).
 
 ## Settings that must agree across installs
 
@@ -103,7 +105,7 @@ Each install is configured on its own, yet some values are used by more than one
 | Setting | Default | Must match in |
 | --- | --- | --- |
 | Composite partner ID | `agri-composite` | The Composite; its Partner Management entry `PARTNER_AGRI_COMPOSITE` in every install; the token presenter at the Exchange CM and the trusted presenter at the department CMs |
-| Composite hostname | `agri-composite.<Exchange domain>` | The departments' Partner Management reads the Composite's keys there (**Composite JWKS URL** otherwise) |
+| Composite hostname | `agri-composite-partner-api.<Exchange domain>` | The departments' Partner Management reads the Composite's keys there (**Composite JWKS URL** otherwise). It was `agri-composite.<Exchange domain>`, now the Composite console: an upgraded department keeps the old URL until it is changed ([how](upgrades-and-uninstall.md#upgrading-to-the-new-hostnames)) |
 | Consent token issuer | `agri-stack-exchange-cm` | The Exchange CM (issuer); the department CMs (trusted issuer) |
 | Data controllers | `farmer-registry`, `crop-sown-registry`, `livestock-registry` | Each registry; the Composite's registries; consents; Partner Management scope policies |
 | Subject ID types | `FAYDA_FAN`, `FARMER_ID` | Use cases, Partner Management policies (Master Data list `SUBJECT_ID_TYPE`), consents. The registries map the DCI type `UIN` to `FAYDA_FAN` |

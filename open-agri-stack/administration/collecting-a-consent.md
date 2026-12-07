@@ -17,7 +17,7 @@ There are two ways, both with the farmer's national-ID login and the signed pape
 
 ## Partner staff: record the consent
 
-In the Partner Consent Portal (`https://consent-partner-portal.<Exchange domain>`), logged in with the Partner Consent Portal account:
+In the Partner Consent Portal (`https://partner-consent-portal.<Exchange domain>`), logged in with the Partner Consent Portal account:
 
 1. **Consents → New consent**, choose the **consent template** (each is a use case granted to the partner; the **Consent templates** tab lists them). Optional scopes may be left out; required ones stay.
 2. Enter the farmer's **national ID** as the subject, and the **Farmer ID** in its own field (`946053125409`, `FR-0007` in the sample data). The consent is about the person, who logs in with the national ID, so the subject is the national ID: the portal offers no other subject ID type, since the national-ID login could not match it.

@@ -70,14 +70,14 @@ Chart **Agri Stack Composite** (`openg2p-agri-composite`). Set or check these fi
 | — | Namespace | `agrix` | The Exchange's namespace |
 | — | Release name | `composite` | Keep it: the Exchange CM reads consent templates from `http://composite-api` (otherwise set `global.agriStackExchange.consentTemplateSourceUrl` in Commons Services, **Edit YAML**). The public hostnames and the partner ID stay `agri-composite` (below); only the in-cluster Services (`composite-api`, `composite-console`) take the release name |
 | General | Base Domain | Empty: `agrix.openg2p.org` | `<namespace>.openg2p.org` by default; set it if your domain differs |
-| General | Composite Hostname | Empty: `agri-composite.agrix.openg2p.org` | The departments' Partner Management read the Composite's keys here |
+| General | Composite Hostname | Empty: `agri-composite-partner-api.agrix.openg2p.org` | The departments' Partner Management read the Composite's keys here |
 | Integration | Composite Partner ID | `agri-composite` | The default. Must match in every install ([settings that must agree](README.md#settings-that-must-agree-across-installs)) |
 | Integration | Farmer Registry Search URL | `https://fr-partner-api.trial.openg2p.org/dci/registry/sync/search` | Required ([Farmer Registry](farmer-registry.md#check)) |
 | Integration | Crop Sown Registry Search URL | `https://csr-partner-api.dept1.openg2p.org/dci/registry/sync/search` | Required ([Crop Sown Registry](crop-sown-registry.md#check)) |
 | Integration | Livestock Registry Search URL | `https://lsr-partner-api.dept1.openg2p.org/dci/registry/sync/search` | Optional. Empty: `loan-profile` answers without the farmer's animals (its `livestock` source reports `error`) ([Livestock Registry](livestock-registry.md#check)) |
 | Agri Stack exchange | Consent Mode | `exchange` | The default |
 | Signing key | Generate Signing Key | On | The default: creates Secret `agri-composite-signing` once and keeps it |
-| Console | Enable Console | On | The default: the staff console at `agri-composite-console.agrix.openg2p.org` |
+| Console | Enable Console | On | The default: the staff console at `agri-composite.agrix.openg2p.org` |
 
 Registry URLs are each registry's public partner API host, `<release>-partner-api.<department domain>`, never an in-cluster service name. Production: [Production](production.md#composite). Every option: [Composite Chart Settings](composite-chart-settings.md). To set or change a URL after the install: Rancher → **Apps → Installed Apps** → `composite` → **Upgrade**, the same fields (the [console](../composite/console.md) shows the registries but is read-only).
 
@@ -86,9 +86,9 @@ Registry URLs are each registry's public partner API host, `<release>-partner-ap
 ```bash
 helm -n agrix list
 curl -s https://consent-manager-partner-api.agrix.openg2p.org/api/consent-manager-partner/.well-known/jwks.json
-curl -s https://agri-composite.agrix.openg2p.org/composite/v1/use-cases
-curl -s https://agri-composite.agrix.openg2p.org/.well-known/jwks.json
-curl -s -o /dev/null -w '%{http_code}\n' 'https://agri-composite.agrix.openg2p.org/composite/v1/internal/consent-templates?partner=bank-a'
+curl -s https://agri-composite-partner-api.agrix.openg2p.org/composite/v1/use-cases
+curl -s https://agri-composite-partner-api.agrix.openg2p.org/.well-known/jwks.json
+curl -s -o /dev/null -w '%{http_code}\n' 'https://agri-composite-partner-api.agrix.openg2p.org/composite/v1/internal/consent-templates?partner=bank-a'
 curl -s https://partner-management-partner-api.agrix.openg2p.org/keys/PARTNER_AGRI_COMPOSITE
 ```
 
@@ -101,4 +101,4 @@ curl -s https://partner-management-partner-api.agrix.openg2p.org/keys/PARTNER_AG
 | `404` for the internal path | Another code: an older Composite chart, or Istio older than 1.15 ([internal API](composite-chart-settings.md#hostnames-and-ingress)) |
 | Partner Management serving the same `kid` | **Exchange Role** not `exchange`; the PM staff API log ("Bootstrap") |
 
-The Partner Consent Portal opens at `https://consent-partner-portal.agrix.openg2p.org`. Next: step 3 of the [install steps](README.md#install-steps).
+The Partner Consent Portal opens at `https://partner-consent-portal.agrix.openg2p.org`. Next: step 3 of the [install steps](README.md#install-steps).

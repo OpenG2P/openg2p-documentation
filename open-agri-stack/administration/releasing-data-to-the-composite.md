@@ -22,14 +22,14 @@ The install raises and approves this onboarding itself (actor `bootstrap` in the
 curl -s https://partner-management-partner-api.<department domain>/keys/PARTNER_AGRI_COMPOSITE
 ```
 
-It serves the same `kid` as `https://agri-composite.<Exchange domain>/.well-known/jwks.json`. If the partner is missing (the setting was off, or the entry was removed), onboard it by hand: **Partners → + Onboard partner**:
+It serves the same `kid` as `https://agri-composite-partner-api.<Exchange domain>/.well-known/jwks.json`. If the partner is missing (the setting was off, or the entry was removed), onboard it by hand: **Partners → + Onboard partner**:
 
 | Field | Value |
 | --- | --- |
 | Partner ID | `PARTNER_AGRI_COMPOSITE` |
 | Name | e.g. `Agri Stack Composite` |
 | Public keys | None |
-| JWKS URL | `https://agri-composite.<Exchange domain>/.well-known/jwks.json` |
+| JWKS URL | `https://agri-composite-partner-api.<Exchange domain>/.well-known/jwks.json` |
 | Read keys from this JWKS URL whenever they are needed | **On** |
 | Policies | None |
 
@@ -40,7 +40,7 @@ It serves the same `kid` as `https://agri-composite.<Exchange domain>/.well-know
 The Composite lists each published use case and the scopes it reads from each registry:
 
 ```bash
-curl -s https://agri-composite.<Exchange domain>/composite/v1/use-cases
+curl -s https://agri-composite-partner-api.<Exchange domain>/composite/v1/use-cases
 ```
 
 For each use case, `consent_scopes` gives the registry's scopes (`required` and `optional`) and `purpose` its purpose. The policy must cover every use case the department agrees to: the union of their scopes, and their purposes.

@@ -15,8 +15,8 @@ Reference for the Composite chart (`openg2p-agri-composite`). Installing it: [De
 | Value | Default | Form |
 | --- | --- | --- |
 | `global.baseDomain` | `<namespace>.openg2p.org` | General: Base Domain |
-| `global.compositeHostname` | `agri-composite.<Base Domain>` | General: Composite Hostname |
-| `global.consoleHostname` | `agri-composite-console.<Base Domain>` | Console: Console Hostname |
+| `global.compositeHostname` | `agri-composite-partner-api.<Base Domain>` | General: Composite Hostname |
+| `global.consoleHostname` | `agri-composite.<Base Domain>` | Console: Console Hostname |
 | `composite.image.tag` | The chart's own version (set by CI when the chart is built) | General: Image Tag. Empty keeps the chart's |
 | `global.namespace` | Empty: the install namespace | Values only; the `<namespace>` in every default hostname |
 | `composite.istio.virtualservice.gateway`, `console.ui.istio.virtualservice.gateway` | `internal` | Values only |

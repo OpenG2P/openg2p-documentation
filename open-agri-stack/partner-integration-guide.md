@@ -93,11 +93,11 @@ After approval, ask the partner manager to confirm. **Later changes** go through
 
 ## Step 3 — Discover the use case
 
-The operator gives you the Composite's URL, e.g. `https://agri-composite.<namespace>.openg2p.org`. The describe endpoints need no signature:
+The operator gives you the Composite's URL, e.g. `https://agri-composite-partner-api.<namespace>.openg2p.org`. The describe endpoints need no signature:
 
 ```bash
-curl -s https://agri-composite.<ns>.openg2p.org/composite/v1/use-cases              # all published use cases
-curl -s https://agri-composite.<ns>.openg2p.org/composite/v1/use-cases/<use_case>   # one use case
+curl -s https://agri-composite-partner-api.<ns>.openg2p.org/composite/v1/use-cases              # all published use cases
+curl -s https://agri-composite-partner-api.<ns>.openg2p.org/composite/v1/use-cases/<use_case>   # one use case
 ```
 
 The description tells you what to ask for and send: `use_case` (the `name@major` of your use-case policy), `purpose` (for the consent), `input.subject.id_types` and `input.parameters` (for the request), `sources` and `consent_grants_needed` (the registries to grant in the consent), `consent_scopes` (per registry, the data scopes the consent must grant, `required`, and may grant, `optional`), and `output_fields`.
@@ -284,7 +284,7 @@ envelope = {"signature": sign_detached({"header": header, "message": message}, p
 ## Step 7 — Call the use case
 
 ```
-POST https://agri-composite.<ns>.openg2p.org/composite/v1/use-cases/<use_case>/query
+POST https://agri-composite-partner-api.<ns>.openg2p.org/composite/v1/use-cases/<use_case>/query
 Content-Type: application/json
 
 <envelope>
@@ -344,7 +344,7 @@ def verify_response(body: dict, composite_public_key) -> None:
     PyJWS().decode(f"{h}.{payload}.{s}", composite_public_key, algorithms=["ES256", "RS256", "EdDSA"])  # raises if invalid
 ```
 
-The Composite publishes its public keys at `https://agri-composite.<namespace>.openg2p.org/.well-known/jwks.json`; pick the one with the response's `kid`, and refetch when a new `kid` appears.
+The Composite publishes its public keys at `https://agri-composite-partner-api.<namespace>.openg2p.org/.well-known/jwks.json`; pick the one with the response's `kid`, and refetch when a new `kid` appears.
 
 ## Rate limits
 

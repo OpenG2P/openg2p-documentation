@@ -23,7 +23,7 @@ The install generates it (Secret `agri-composite-signing`, kept on upgrades and 
 1. Delete the Secret: `kubectl -n <Exchange namespace> delete secret agri-composite-signing`.
 2. Upgrade the Composite release in Rancher with the same values: the chart generates a new key and `kid`.
 3. Restart the Composite: `kubectl -n <Exchange namespace> rollout restart deploy/composite-api`.
-4. **Check:** `curl -s https://agri-composite.<Exchange domain>/.well-known/jwks.json` shows the new `kid`.
+4. **Check:** `curl -s https://agri-composite-partner-api.<Exchange domain>/.well-known/jwks.json` shows the new `kid`.
 
 The Partner Managements pick the new key up within their cache time (5 minutes); until then a registry may refuse the Composite's calls. Rotate at a quiet time.
 
