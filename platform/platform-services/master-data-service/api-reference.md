@@ -66,11 +66,11 @@ A business error comes back **inside the envelope with HTTP 200**: `response_sta
 | Code                      | Meaning                                                                                                                                                                                                                                                                                                              |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `G2P-CAT-400`             | Validation failed: bad entry, schema or `x-list-ref`; no changes to submit; `effective_from` earlier than the latest published version's; more than one of `version`, `as_of`, `release`                                                                                                                             |
-| `G2P-CAT-403`             | Maker ≠ checker refused, or no bearer token to forward to AWE                                                                                                                                                                                                                                                        |
+| `G2P-CAT-403`             | Maker ≠ checker refused; no bearer token to forward to AWE; or AWE refused a decision (for example, the caller is not the task's assignee)                                                                                                                                                                           |
 | `G2P-CAT-404`             | Dataset, entry, version, unit, release or draft not found; the named release does not pin the dataset or a geography version                                                                                                                                                                                         |
-| `G2P-CAT-409`             | State conflict: a draft is already open, wrong draft status, approval runs through AWE, no boundary store, a boundary key used by another version, or a write to a published (immutable) row (message starts `immutable:`)                                                                                           |
+| `G2P-CAT-409`             | State conflict: a draft is already open, wrong draft status (including a decision on a version no longer submitted), approval runs through AWE, an AWE approvals endpoint in `permission` mode, no boundary store, a boundary key used by another version, or a write to a published (immutable) row (message starts `immutable:`)                                                                                           |
 | `G2P-CAT-CODE-IMMUTABLE`  | The entry code of an entry that is in a published version cannot change. Retire the entry and add a new one instead. Returned by `upsert_draft_values`, `/attributes/update_attribute_value`, submit and approve; the database refuses it on publish too, and the country-pack loader stops a dataset's load with it |
-| `G2P-CAT-502`             | AWE could not be reached                                                                                                                                                                                                                                                                                             |
+| `G2P-CAT-502`             | AWE could not be reached, or answered with an unexpected error                                                                                                                                                                                                                                                       |
 | `G2P-CAT-500`             | Unexpected error                                                                                                                                                                                                                                                                                                     |
 | `G2P-ATTR-*`, `G2P-GEO-*` | The same, from the original `/attributes` and `/geo` endpoints (`-400`, `-404`, `-409`). Their writes can also return `G2P-CAT-*` codes. An unexpected error there has the code `500`                                                                                                                                |
 | `G2P-SMP-500`             | Unexpected error in the `/samples` endpoints                                                                                                                                                                                                                                                                         |
@@ -273,6 +273,7 @@ For staff in the MDS admin UI and the registry staff UIs. Calls need a bearer to
 | [Geography](api-reference.md#geography)                                         | `/catalogue`          | Versioned levels, units, change events, crosswalk and boundaries |
 | [Releases](api-reference.md#releases)                                           | `/catalogue`          | Named sets of pinned dataset and geography versions              |
 | [Change feed and configuration](api-reference.md#change-feed-and-configuration) | `/catalogue`          | What changed, and how this catalogue is set up                   |
+| [AWE approvals](api-reference.md#awe-approvals)                                 | `/catalogue/awe`      | The AWE stages of a version, and an approver's decision (`awe` mode) |
 | [Original endpoints](api-reference.md#original-endpoints)                       | `/attributes`, `/geo` | The current published state, for existing consumers              |
 | [Sample people](api-reference.md#sample-people-testing-and-demos-only)          | `/samples`            | Testing and demos only                                           |
 
@@ -548,11 +549,33 @@ When a WebSub hub is configured, MDS also publishes to these topics (prefix `ope
 [Broken link](/broken/openapi/master-data-api)
 {% endopenapi-operation %}
 
+### AWE approvals
+
+In `awe` approval mode these two serve the **Approvals** button of the admin UI ([Change control: AWE](change-control.md#awe-through-the-approval-workflow-engine)). Each passes the caller's own token to AWE, so AWE's rules apply to the caller. In `permission` mode both answer `G2P-CAT-409`.
+
+* `list_tasks_for_request` takes `request_id`: the `approval_ref` of a dataset or geography version, submitted, published or rejected. It answers AWE's tasks for that request: every decided task, and the open tasks assigned to the caller (`items`, `total`, `page`, `page_size`, `pages`; at most 100 tasks). `G2P-CAT-404` if no version has that request.
+* `submit_task_decision` takes `task_id`, `action` (`approve`, `reject` or `abstain`) and an optional `comment` and `attachments_ref`. It names the version by `artifact_type` and `artifact_id`, as in the [AWE callback](api-reference.md#awe-callback), and takes `current_stage` (at least 1; not used yet). The version must still be `SUBMITTED` with an AWE request, else `G2P-CAT-409`. AWE accepts the decision only from the task's assignee. The answer is AWE's decision (`decision`); the version is published or rejected when AWE [calls back](api-reference.md#awe-callback).
+
+AWE's refusals come back as `G2P-CAT-400`, `-403`, `-404` or `-409` (from AWE's 400, 403, 404, and 409 or 422); anything else as `G2P-CAT-502`.
+
+| Operation                                    | Permission    | Summary                                           |
+| -------------------------------------------- | ------------- | ------------------------------------------------- |
+| `POST /catalogue/awe/list_tasks_for_request` | Authenticated | List AWE tasks for a catalogue approval request   |
+| `POST /catalogue/awe/submit_task_decision`   | Authenticated | Submit an AWE task decision for a catalogue draft |
+
+{% openapi-operation spec="master-data-api" path="/catalogue/awe/list_tasks_for_request" method="post" %}
+[Broken link](/broken/openapi/master-data-api)
+{% endopenapi-operation %}
+
+{% openapi-operation spec="master-data-api" path="/catalogue/awe/submit_task_decision" method="post" %}
+[Broken link](/broken/openapi/master-data-api)
+{% endopenapi-operation %}
+
 ### Original endpoints
 
 The `/attributes` and `/geo` endpoints serve existing consumers (the registry staff UI fills dropdowns from them).
 
-* **Reads** return the **current published** state. `get_all_attributes`, `get_attribute_values` and `get_geo_level_values` are cached per API worker; `get_all_geo_levels` is not cached. `get_attribute_values` and `get_geo_level_values` are filtered by the caller's data policy. `get_all_attributes` adds `current_version_no`; `get_attribute_values` adds `list_versions`. For other versions use the `/catalogue` reads.
+* **Reads** return the **current published** state, unless `get_attribute_values` or `get_geo_level_values` is given one of `version`, `as_of` or `release` ([Choosing a version](api-reference.md#choosing-a-version)). `get_attribute_values` then needs `attribute_id`, and `include_inactive: true` adds retired entries; its `list_versions` names the version read. The answers keep their shape, without a `version` object. `get_all_attributes`, and both reads without a version, are cached per API worker; `get_all_geo_levels` is not cached. `get_attribute_values` and `get_geo_level_values` are filtered by the caller's data policy. `get_all_attributes` adds `current_version_no`; `get_attribute_values` adds `list_versions`. For drafts, diffs and version details use the `/catalogue` reads.
 * **Writes** do not change published data: they edit the open **draft** (opening one from the highest published version if none is open), which must then be submitted and approved. They return the changed object, not the draft, and fail while the draft is `SUBMITTED`. A write is not visible to reads until the draft is approved: a script that adds an entry and reads it back at once will not find it.
 
 | Endpoint                                                                  | What it does                                                                                                                                                         |
@@ -569,7 +592,7 @@ The `/attributes` and `/geo` endpoints serve existing consumers (the registry st
 | Operation                                 | Permission             | Summary                                                |
 | ----------------------------------------- | ---------------------- | ------------------------------------------------------ |
 | `POST /attributes/get_all_attributes`     | Authenticated          | All datasets (current published version)               |
-| `POST /attributes/get_attribute_values`   | Authenticated          | Entries of datasets (current published version)        |
+| `POST /attributes/get_attribute_values`   | Authenticated          | Entries of datasets (current published version, or a chosen one) |
 | `POST /attributes/add_attribute`          | `referenceData:create` | Add a dataset (into a draft)                           |
 | `POST /attributes/update_attribute`       | `referenceData:edit`   | Update a dataset (in its draft)                        |
 | `POST /attributes/delete_attribute`       | `referenceData:delete` | Delete a dataset                                       |
@@ -577,7 +600,7 @@ The `/attributes` and `/geo` endpoints serve existing consumers (the registry st
 | `POST /attributes/update_attribute_value` | `referenceData:edit`   | Update an entry (in the draft)                         |
 | `POST /attributes/delete_attribute_value` | `referenceData:delete` | Retire an entry (in the draft)                         |
 | `POST /geo/get_all_geo_levels`            | Authenticated          | All geography levels (current published version)       |
-| `POST /geo/get_geo_level_values`          | Authenticated          | Units of a geography level (current published version) |
+| `POST /geo/get_geo_level_values`          | Authenticated          | Units of a geography level (current published version, or a chosen one) |
 | `POST /geo/add_geo_level`                 | `geo:create`           | Add a geography level (into the draft)                 |
 | `POST /geo/update_geo_level`              | `geo:edit`             | Update a geography level (in the draft)                |
 | `POST /geo/delete_geo_level`              | `geo:delete`           | Delete a geography level (in the draft)                |

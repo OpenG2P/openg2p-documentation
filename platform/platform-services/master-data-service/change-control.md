@@ -55,9 +55,11 @@ A deployment chooses one mode (see [Deployment](deployment.md#settings-at-instal
 * There is one AWE policy for datasets and one for geography. The draft's publisher and change note travel with the request, where the policy can use them.
 * If AWE cannot be reached, submit fails and the draft stays a draft.
 * AWE's approval **publishes** the version; a rejection or cancellation marks it **rejected**.
-* MDS's own approve and reject operations are disabled. A submitted draft cannot be discarded in MDS; cancel the AWE request instead.
+* MDS's own approve and reject operations are disabled. Instead, the version's **Approvals** button in the admin UI shows AWE's stages, and an approver decides there: MDS passes the decision to AWE with the approver's own token ([Admin Guide](admin-guide.md#approve-or-reject-through-awe)). A system can also decide through AWE's own API.
+* An approver needs both the publish permission (to see the buttons in MDS) and an open AWE task (AWE checks the assignee). The default policy gives the task to users with the client role `MASTER_DATA_APPROVER`, and forbids self-approval.
+* A submitted draft cannot be discarded in MDS; cancel the AWE request instead.
 
-The callback and its signature are in the [API Reference](api-reference.md#awe-callback); the chart setup is on [Deployment](deployment.md#approval-through-awe).
+The callback and its signature are in the [API Reference](api-reference.md#awe-callback), and so are the [two endpoints behind the **Approvals** button](api-reference.md#awe-approvals); the chart setup is on [Deployment](deployment.md#approval-through-awe).
 
 ### Releases
 
@@ -89,11 +91,11 @@ Reads need only a signed-in user.
 | `referenceData:create`  | Create datasets; add entries through the original `/attributes` endpoints                                                                           |
 | `referenceData:edit`    | Open, edit, submit and discard dataset drafts; change dataset details (including theme, visibility, licence); create releases and set their members |
 | `referenceData:delete`  | Retire entries in a draft; delete a dataset that was never published; delete a draft release                                                        |
-| `referenceData:publish` | Approve or reject dataset drafts (`permission` mode); publish releases                                                                              |
+| `referenceData:publish` | Approve or reject dataset drafts (`permission` mode; in `awe` mode, on the AWE tasks assigned to you); publish releases                             |
 | `geo:create`            | Add levels and units through the original `/geo` endpoints only                                                                                     |
 | `geo:edit`              | Open, edit, submit and discard the geography draft; set the geography's visibility and licence                                                      |
 | `geo:delete`            | Retire units in the geography draft                                                                                                                 |
-| `geo:publish`           | Approve or reject geography drafts (`permission` mode)                                                                                              |
+| `geo:publish`           | Approve or reject geography drafts (`permission` mode; in `awe` mode, on the AWE tasks assigned to you)                                             |
 
 | Role                   | Permissions                                                           |
 | ---------------------- | --------------------------------------------------------------------- |

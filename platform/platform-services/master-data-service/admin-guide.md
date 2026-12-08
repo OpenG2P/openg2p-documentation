@@ -76,7 +76,26 @@ A dataset that was never published can be deleted. A published one cannot: retir
 
 The published version is fixed from then on, and consumers reading the latest version get it from its effective date. To rework a rejected version, open it and click **Rework as new draft**.
 
-If the deployment approves through the Approval Workflow Engine, MDS has no approve buttons: the version shows the AWE request reference, and the approval is made in AWE ([Approval modes](change-control.md#approval-modes)).
+If the deployment approves through the Approval Workflow Engine, follow [Approve or reject through AWE](admin-guide.md#approve-or-reject-through-awe) instead.
+
+### Approve or reject through AWE
+
+In `awe` mode ([Approval modes](change-control.md#approval-modes)), AWE's policy decides the stages and who approves each one; MDS shows the stages and takes your decision.
+
+1. Open the dataset (or **Geography**) and select the submitted version. It shows **Waiting on Approval Workflow Engine** and an **Approvals** button, with the number of stages open for you.
+2. Check the draft, using **Compare versions**.
+3. Click **Approvals**. Each stage is a tab with its status, its assignee and, once decided, the action and message.
+4. On a stage that is open for you, type an optional **Message** (up to 100 characters) and click **Approve** or **Reject**.
+
+AWE moves the request to its next stage, or ends it. When the request ends, the version is published (approved) or marked rejected. A published or rejected version keeps a **View approval history** button with the same stages, read-only.
+
+**Approve** and **Reject** appear only to you when all of these hold:
+
+* you hold the publish permission (`referenceData:publish` for datasets, `geo:publish` for geography; the role `MASTER_DATA_APPROVER` has both);
+* AWE assigned you that stage's task, and it is still open;
+* the version is still submitted.
+
+The default policy that MDS sets up in AWE has one stage, approved by any user with the client role `MASTER_DATA_APPROVER` of the client `master-data`. It forbids self-approval, so the person who submitted the draft gets no task. A stage assigned to someone else is shown only once it is decided.
 
 ## Schedule a change for a future date
 
