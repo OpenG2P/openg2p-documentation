@@ -92,15 +92,16 @@ them in step**:
 
 | | Loader | API |
 |---|---|---|
-| Values | `geoSeed.objectStore.*` | `masterDataAPI.catalogue.boundaryStore.*` |
-| Endpoint | `http://commons-garage:3900` in `commons-services` | the same |
+| Values | `geoSeed.objectStore.*` | `masterDataAPI.catalogue.boundaryStore.*` (bucket, `publicBaseUrl`, key names) |
+| Endpoint | `http://<global.s3ServiceName>:<global.s3Port>`, i.e. `http://commons-garage:3900` | the same, always from the two `global` values |
 | Bucket | `openg2p-geo` | the same |
-| Credentials | Secret `commons-minio` (`root-user`, `root-password`) | the same |
+| Credentials | Secret `global.s3Secret`, i.e. `commons-s3` (`root-user`, `root-password`) | the same, always from `global.s3Secret` |
 
-The Garage init job writes the credentials to the `commons-minio` Secret; the MDS
-chart on its own defaults to `http://commons-minio:9000`, so set the endpoint when
-installing it outside `commons-services`. Set `publicBaseUrl` when browsers need
-a different address than the in-cluster one.
+The commons Garage init job writes the credentials to the `commons-s3` Secret.
+The chart's own `global` defaults (`commons-garage`, `3900`, `commons-s3`) match
+a commons release named `commons`, so it also works outside `commons-services`;
+change the three `global` values for any other store. Set `publicBaseUrl` when
+browsers need a different address than the in-cluster one.
 
 Without an endpoint, the hierarchy still loads; only boundaries are missing.
 

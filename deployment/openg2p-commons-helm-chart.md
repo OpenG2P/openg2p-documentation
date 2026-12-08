@@ -133,7 +133,13 @@ All services (including Keycloak) share the same PostgreSQL instance. The `postg
 
 ### Object store (Garage)
 
-The object store is **Garage** (S3-compatible), which replaced MinIO. Pods reach its S3 API in-cluster at `http://commons-garage:3900`; it is also published at `garage.<baseDomain>`. Its init job writes the S3 credentials to the `commons-minio` Secret (the name is kept for compatibility). MinIO is still in the chart but off by default and not in the Rancher form; nothing needs it. Novu (on by default) stores its files in Garage too, in the `novu` bucket the Garage init job creates.
+The object store is **Garage** (S3-compatible), which replaced MinIO. Pods reach its S3 API in-cluster at `http://commons-garage:3900`; it is also published at `garage.<baseDomain>`. Its init job writes the S3 credentials to the `commons-s3` Secret (`root-user` and `root-password` read-write, `readonly-user` and `readonly-password` read-only). MinIO is no longer in the chart.
+
+Services find the store through three values: `global.s3ServiceName` (`commons-garage`), `global.s3Port` (`3900`) and `global.s3Secret` (`commons-s3`). `commons-services` sets the same three as literals, because its release is not named `commons`.
+
+**Upgrading from a commons that had `commons-minio`.** Upgrade `commons-base` first: its Garage init job runs on every upgrade and copies the existing Garage keys into `commons-s3`, which `commons-services` then reads. The old `commons-minio` Secret is left in place, so a service still reading it keeps working. A new install has only `commons-s3`, so any chart that still defaults to `commons-minio` must be pointed at `commons-s3`.
+
+Novu (on by default) stores its files in Garage too, in the `novu` bucket the Garage init job creates.
 
 ### Internal vs External URLs
 
