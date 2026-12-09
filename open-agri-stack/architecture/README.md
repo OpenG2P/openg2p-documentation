@@ -64,4 +64,4 @@ The letters in the diagram:
 
 **To each department, the Composite is one partner,** and the department decides at its own boundary what leaves its registry ([Composite as a partner](exchange.md#composite-as-a-partner), [request flow](request-flow.md)). Beckn is used only at the OAN layer, for discovery; it does not carry registry data ([Interoperability with OAN](../roadmap/oan-interoperability.md)).
 
-Versions and source code of each component: [Versions & Source Code](../versions/README.md).
+Each version's components and their source code: [Versions](../versions/README.md).

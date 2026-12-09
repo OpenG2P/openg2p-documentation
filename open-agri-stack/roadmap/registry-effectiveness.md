@@ -5,7 +5,7 @@ description: Measuring whether the registries are accurate, used and trusted, no
 # Registry Effectiveness
 
 {% hint style="warning" %}
-**Status: proposal, not built.** This page studies the Trust-Adjusted Registry Effectiveness Index proposed for India's AgriStack, compares India's registries with Agri Stack's, and says what Agri Stack would need to measure the same. The resulting work is listed in the [Roadmap](README.md#phase-2-farmers-partners-and-the-open-agri-network).
+**Status: proposal, not built.** This page studies the Trust-Adjusted Registry Effectiveness Index proposed for India's AgriStack, compares India's registries with Agri Stack's, and says what Agri Stack would need to measure the same. The resulting work is listed in the [Roadmap](README.md#agri-stack-1.1.0).
 {% endhint %}
 
 ## The index
@@ -136,4 +136,4 @@ The trust survey, the eligible populations and the choice of services that count
 | 12 | Ownership and tenancy as dated events with evidence, on parcels | Map Registry or Farmer Registry (activity register) | 10 (preferably) | [Land ownership as events](README.md#functional-in-order) |
 | 13 | Publish the factors and other non-personal aggregates by district, crop and season | Public catalogue | 6; public catalogue on the internet | Open aggregate data |
 
-The roadmap items are in [Phase 2](README.md#phase-2-farmers-partners-and-the-open-agri-network) unless linked to Phase 1.
+The roadmap items are in [Agri Stack 1.1.0](README.md#agri-stack-1.1.0).

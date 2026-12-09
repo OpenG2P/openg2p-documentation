@@ -8,7 +8,7 @@ description: >-
 # API Metering and Billing
 
 {% hint style="warning" %}
-**Status: proposal, not built.** Planned for [Phase 2](README.md#phase-2-farmers-partners-and-the-open-agri-network). Today the Exchange limits partners' call rates but does not count calls for charging.
+**Status: proposal, not built.** Planned for [Agri Stack 1.1.0](README.md#agri-stack-1.1.0). Today the Exchange limits partners' call rates but does not count calls for charging.
 {% endhint %}
 
 ## The need

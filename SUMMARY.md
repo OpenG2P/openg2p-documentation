@@ -655,7 +655,9 @@
     * [Releasing Registry Data to the Composite](open-agri-stack/administration/releasing-data-to-the-composite.md)
     * [Keys](open-agri-stack/administration/keys.md)
   * [Partner Guide: Fetching Farmer Data](open-agri-stack/partner-integration-guide.md)
-  * [Versions & Source Code](open-agri-stack/versions/README.md)
+  * [Versions](open-agri-stack/versions/README.md)
+    * [Agri Stack 1.0.0](open-agri-stack/versions/1.0.0.md)
+    * [Agri Stack Alpha](open-agri-stack/versions/alpha.md)
 * [Agencies](products/agencies.md)
 
 ## Platform

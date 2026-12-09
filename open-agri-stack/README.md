@@ -56,4 +56,4 @@ Agri Stack stands on its own: any authorised partner uses it through its API. A 
 
 ## Licence and ownership
 
-Agri Stack is available under the **Mozilla Public License 2.0** ([licence](../license.md)). It is owned and maintained by the International Institute of Information Technology, Bangalore ([IIITB](https://www.iiitb.ac.in/)). The source code of every module: [Versions & Source Code](versions/README.md).
+Agri Stack is available under the **Mozilla Public License 2.0** ([licence](../license.md)). It is owned and maintained by the International Institute of Information Technology, Bangalore ([IIITB](https://www.iiitb.ac.in/)). Each version's modules and their source code: [Versions](versions/README.md).

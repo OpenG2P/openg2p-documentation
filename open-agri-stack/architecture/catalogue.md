@@ -21,7 +21,7 @@ The catalogue is served by the platform's [Master Data Service](../../platform/p
 * A code added in one install's admin UI exists only there until the pack is updated and reloaded everywhere. Add shared codes **in the pack**.
 * A department may add datasets only it uses.
 
-**Later, one central catalogue** at the Exchange, read by the departments through its API (cached and pinned to a release) or mirrored, with each department's own datasets under its own publisher. See the [roadmap](../roadmap/README.md#phase-3-many-departments-other-stacks-conveniences).
+**Later, one central catalogue** at the Exchange, read by the departments through its API (cached and pinned to a release) or mirrored, with each department's own datasets under its own publisher. See the [roadmap](../roadmap/README.md#agri-stack-1.2.0).
 
 ## What it holds for agriculture
 
@@ -61,7 +61,7 @@ The full lists are in the pack. The [Livestock Registry](../registries/livestock
 Each dataset has versions; a registry reads the latest unless pinned ([For Consumers](../../platform/platform-services/master-data-service/consumers.md)).
 
 * **Pinning a season's lists:** a registry can read every list at one **catalogue release** with the Helm value `global.catalogueRelease` (empty: the latest). The Crop Sown Registry uses it to freeze its lists for a season.
-* **Activities record their versions;** entity registers (the Farmer Registry) do not yet ([roadmap](../roadmap/README.md#phase-2-farmers-partners-and-the-open-agri-network)).
+* **Activities record their versions;** entity registers (the Farmer Registry) do not yet ([roadmap](../roadmap/README.md#agri-stack-1.1.0)).
 * **A code is never deleted.** A retired code stays valid on the records that hold it and is no longer offered for new ones.
 * **Codes used in code:** a few codes are read by the Crop Sown Registry's code (season and severity codes); renaming them needs a code change ([customisation](../../products/registry/crop-sown-registry/customisation.md)).
 
@@ -69,7 +69,7 @@ Each dataset has versions; a registry reads the latest unless pinned ([For Consu
 
 Each dataset names its **publisher**: the department responsible for it (for example, agriculture for crops and inputs, the livestock department for livestock, the mapping agency for geography). Changes are approved before they are published ([Change Control](../../platform/platform-services/master-data-service/change-control.md)).
 
-Today anyone with the catalogue permissions in an install can edit any dataset; edit rights per publisher are on the [roadmap](../roadmap/README.md#phase-2-farmers-partners-and-the-open-agri-network). Which codes a country uses is the system integrator's and the departments' work, not OpenG2P's.
+Today anyone with the catalogue permissions in an install can edit any dataset; edit rights per publisher are on the [roadmap](../roadmap/README.md#agri-stack-1.1.0). Which codes a country uses is the system integrator's and the departments' work, not OpenG2P's.
 
 ## Public catalogue
 
