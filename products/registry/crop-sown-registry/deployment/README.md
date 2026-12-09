@@ -21,6 +21,7 @@ The install runs the platform's Kubernetes Jobs. Which run, in what order and wh
 
 * **`db-seed`** loads the registers, activity types, indicators, ODK mapping, Cluster screens, reporting views and DCI templates. With **Load Sample Data**, also the two sample clusters, the sample Cluster approval policies and the demo staff users they name.
 * **`activity-samples`**, only with **Load sample crop seasons**, records the sample crop seasons.
+* **`dashboards`** imports the [dashboards](../README.md#dashboards) into the namespace's Superset, named after the release. Off with `registry.dashboards.enabled: false`.
 
 The seed is idempotent. On upgrade, activity types, indicators and the ODK mapping are updated in place. Cluster screens are inserted once; changes to them need an upgrade script (see [Customisation](../customisation.md#clusters)).
 

@@ -113,7 +113,7 @@ A Job whose name ends in the release revision (`-<revision>`, and a short hash f
 | `<r>-sanity` | Hook 25 | The sanity tests: the APIs answer and DCI search is served. Creates no data. Fails the release when a test fails ([Testing](testing-and-sanity-suite.md)) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `<r>-<r>-bulk-sample` | Hook 40 | Bulk invented records for load tests and dashboards. Never for production | — | — | — | — | ✓ | — |
 | `<r>-<r>-reporting-views` | Hook 45 | Builds the reporting views the dashboards read | ✓ | — | — | — | ✓ | ✓ |
-| `<r>-dashboards` | Hook 50 | Imports the Superset dashboards. Skipped when Superset is not installed (unless `dashboards.superset.required`). NSR and DR: `<r>-<r>-dashboards`, from their own chart | ✓ | — | — | ✓ | ✓ | ✓ |
+| `<r>-dashboards` | Hook 50 | Imports the Superset dashboards. Skipped when Superset is not installed (unless `dashboards.superset.required`). NSR and DR: `<r>-<r>-dashboards`, from their own chart | ✓ | ✓ | — | ✓ | ✓ | ✓ |
 | `<r>-<r>-reporting-views-refresh` | CronJob, hourly | Refreshes the reporting views | ✓ | — | — | — | ✓ | ✓ |
 
 The order of the seeding steps inside `db-seed` is in [Country data & seeding](country-data-and-seeding.md#what-runs-in-what-order).

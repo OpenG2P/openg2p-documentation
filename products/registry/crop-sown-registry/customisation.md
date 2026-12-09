@@ -116,6 +116,17 @@ The file is read from the extension package, so a change needs new images. The f
 
 Scopes are defined in `meta_data/data-scopes/` (`10_crop_sown.json`, `20_cluster.json`); a scope is a named list of fields, independent of the DCI layout. The scopes that ship, and the rules for changing them: [Data Scopes](data-scopes.md).
 
+## Dashboards
+
+The [dashboards](README.md#dashboards) are defined in `scripts/build_dashboards.py`, which writes the bundle `helm/openg2p-crop-sown-registry/files/csr-dashboards.zip`. They read only the crop season view (`csr_rpt_crop_season`); a chart is a grouping and its metrics. To change one, edit the script and rebuild the bundle against a database that has the current view (it reads its columns):
+
+```bash
+PGHOST=<host> PGPORT=5432 PGUSER=<user> PGPASSWORD=<password> CSR_DB=<database> \
+  python3 scripts/build_dashboards.py
+```
+
+The bundle is deterministic: the same script and view give the same file. Upgrade the release to import it; an upgrade updates the release's own copy in Superset. Use only the chart types the bundle already uses (big number, pie, bar, table). Compare only values the registry sets (such as the stage `HARVESTED`), never the country pack's codes, so the dashboards work with any pack. A view that changes needs the bundle rebuilt; `test/integration/test_dashboards.py` fails until it is.
+
 ## Branding and languages
 
 The registry name and logo are in `meta_data/registry-configurations/g2p_registry_configuration.sql`. It ships one language, English.

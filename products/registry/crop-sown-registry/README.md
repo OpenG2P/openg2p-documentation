@@ -134,8 +134,20 @@ From the activities, the registry keeps four things up to date. Staff see them i
 It is recomputed after every change, including corrections, and its history is kept. A crop season's state is updated as each activity is saved; the season summary follows in the background, within seconds (every 20 seconds by default). It becomes **final** when an administrator locks the period in the register's **Settings**. A programme that pays on a season's figures should read final summaries.
 
 {% hint style="info" %}
-**Not built yet:** Superset dashboards and Insights maps on the reporting views. The views are in place and need no refresh.
+**Not built yet:** Insights maps on the reporting views. The views are in place and need no refresh.
 {% endhint %}
+
+
+### Dashboards
+
+Two sample Superset dashboards on the crop season view, imported into the namespace's Superset at install (on by default; skipped when there is no Superset). They show what agriculture ministries and crop statistics report. Each has the filters **Crop year**, **Season**, **Region** and **Crop**, and leaves out crop seasons replaced by a correction.
+
+| Dashboard | Shows |
+| --- | --- |
+| **Crop Area, Production and Yield** | Area sown, production, yield (production over harvested area) and farmers; area sown and yield by crop; area sown by region and crop, and by crop and seed type (local or improved); a table of farmers, areas, production and yield by region and crop |
+| **Season Progress and Crop Health** | The share of planned area sown and of crop seasons harvested; crop seasons with pests or disease and with damage; crop seasons by crop and stage; area sown by month; the latest crop condition; pests, disease and damage by crop; a progress table by region, with the share of sowings verified and the average loss where damaged |
+
+Crops, seasons, seed types and crop conditions show as the country pack's codes (e.g. `CROP_TEFF`). They are titled `<release> · <title>` (e.g. `csr · Crop Area, Production and Yield`), on a connection named after the release, so several installs can share one Superset ([Several installs in one Superset](../../../platform/platform-services/reporting-and-analytics/dashboards.md#several-installs-in-one-superset)). The views bypass the registry's data policies, so give these dashboards only to roles that may see every location. Changing them: [Customisation](customisation.md#dashboards).
 
 ## How data comes in
 
@@ -210,8 +222,8 @@ The Crop Sown Registry is a thin extension of the Registry Platform. How domain 
   | `db-seed` | Install and upgrade Job | The seed SQL, DCI templates, Cluster approval policies and the sample cluster loader |
 
   The staff portal UI is built here too (`staff-ui`): the platform's UI with this registry's overrides ([UI Extendability](../registry/design/ui-engineering-design/ui-extendability.md)). The sanity tests are the platform's image, used as is, and run its smoke tier only.
-* **The chart** `openg2p-crop-sown-registry` has no templates of its own. It is a values overlay that sets the registry variant (`crop-sown-registry`, also the consent data controller), the four images, the ID generator with one pool (`cluster`), IAM registration as a regular Job, and the ODK pull and sample crop seasons switches (both off). Its own questions (**Crop Sown Registry** group) are in `questions.own.yaml`.
-* **No dashboards yet.** The reporting views are plain SQL views created by db-seed; they need no refresh Job.
+* **The chart** `openg2p-crop-sown-registry` has one template of its own, the dashboard bundle's ConfigMap. It is a values overlay that sets the registry variant (`crop-sown-registry`, also the consent data controller), the four images, the ID generator with one pool (`cluster`), IAM registration as a regular Job, and the ODK pull and sample crop seasons switches (both off). Its own questions (**Crop Sown Registry** group) are in `questions.own.yaml`.
+* **The Superset dashboard bundle** (`files/csr-dashboards.zip`, built by `scripts/build_dashboards.py`), which the platform chart's dashboards Job imports. The reporting views are plain SQL views created by db-seed; they need no refresh Job.
 * **Extra CI checks**, without Docker: the generated seed SQL matches `scripts/activity_definitions.py`, and every list and code the activity definitions use is in the shipped country pack (ETH).
 
 ## In Agri Stack
