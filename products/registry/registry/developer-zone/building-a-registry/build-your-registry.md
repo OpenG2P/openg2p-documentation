@@ -468,7 +468,7 @@ EOF
 
 * `scripts/bump-rp-version.sh` — moves the platform pin in the Dockerfiles **and** the chart dependency together (`-n` previews, `<version>` pins explicitly).
 * `test/test_rp_pin_lockstep.py` — fails the build if those two ever drift. This has caught real breakage: a chart on one platform version with images built against another produces an overlay landing on a harness it does not match.
-* `scripts/uninstall-registry.sh` — a **clean** teardown. `helm uninstall` leaves the PVCs, the database, the MinIO buckets and the Keycloak clients behind, so a reinstall into the same namespace inherits stale state. Every OpenG2P service is expected to ship one.
+* `scripts/uninstall-registry.sh` — a **clean** teardown. `helm uninstall` leaves the PVCs, the database, the S3 buckets and the Keycloak clients behind, so a reinstall into the same namespace inherits stale state. Every OpenG2P service is expected to ship one.
 
 **Done when:**
 
