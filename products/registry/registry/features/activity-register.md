@@ -107,7 +107,7 @@ Activity registers are listed with the other registers. The home page's Register
 | **Work list** | Activities due or overdue, from each type's due rule | `activity:view` |
 | **Summaries** | Aggregates and their history | `activity:view` |
 | **Indicators** | The register's indicators | `activity:view` |
-| **Record** | Single or batch entry. The form is built from the type's JSON Schema, with lists as dropdowns, a geography picker and an Ethiopian-calendar date picker. It is prefilled from the latest activity of the type. Batch entry carries chosen fields from row to row | `activity:create` |
+| **Record** | Single or batch entry. The form is built from the type's JSON Schema, with lists as dropdowns, a geography picker and an Ethiopian-calendar date picker. It is prefilled from the latest activity of the type. Batch entry carries chosen fields from row to row. Required fields are marked `*`; **Save** stays disabled, and the form lists what is missing, until they are filled. Text in fields that refer to a record, code or location is trimmed of stray spaces before it is checked | `activity:create` |
 | **Settings** | Closed periods (lock and reopen), temporary IDs awaiting resolution, rebuilding the current state | `activity:configure` |
 
 A context has its own page: its current state, a timeline of its activities, and the context it replaced or was replaced by. From there staff can record the next activity (`activity:create`) and close or reopen the context (`activity:correct`). Records in the same registry show an **Activities** tab (see [Linking to a subject](#linking-to-a-subject)).
