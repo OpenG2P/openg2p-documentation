@@ -4,10 +4,10 @@ description: Post-deployment guide
 
 # Access a Database from Outside the Cluster
 
-This guide covers connecting to a database (or any in-cluster service — MinIO, Redis, Kafka, …) from outside the cluster using `kubectl` port-forwarding.
+This guide covers connecting to a database (or any in-cluster service — S3, Redis, Kafka, …) from outside the cluster using `kubectl` port-forwarding.
 
 {% hint style="warning" %}
-**PostgreSQL is different in production.** It is the **host install on the Storage node** — *not* an in-cluster `*-postgresql-0` pod — so `kubectl port-forward` won't reach it. See **[Host PostgreSQL (production)](#host-postgresql-production)** just below for SSH-based access (required even on Wireguard). The `kubectl port-forward` method later in this guide applies to **in-cluster services** (MinIO, Redis, Kafka, …) and to PostgreSQL only on a sandbox / legacy in-cluster-PG install.
+**PostgreSQL is different in production.** It is the **host install on the Storage node** — *not* an in-cluster `*-postgresql-0` pod — so `kubectl port-forward` won't reach it. See **[Host PostgreSQL (production)](#host-postgresql-production)** just below for SSH-based access (required even on Wireguard). The `kubectl port-forward` method later in this guide applies to **in-cluster services** (S3, Redis, Kafka, …) and to PostgreSQL only on a sandbox / legacy in-cluster-PG install.
 {% endhint %}
 
 ## Host PostgreSQL (production)
@@ -108,15 +108,15 @@ Ensure the cluster kubeconfig is set on your machine, then port-forward the in-c
 
     ```bash
     kubectl get pods,svc -n <namespace of env>
-    # e.g. an in-cluster MinIO, Redis, or Kafka service
+    # e.g. an in-cluster S3 object store, Redis, or Kafka service
     ```
 *   Port-forward the service (or pod) to a local port:
 
     ```bash
     kubectl -n <namespace> port-forward svc/<service> <local-port>:<service-port>
-    # e.g. MinIO console:  kubectl -n prod port-forward svc/commons-minio 9001:9001
+    # e.g. S3 API:  kubectl -n prod port-forward svc/commons-garage 3900:3900
     ```
-*   Connect with the appropriate client on `localhost:<local-port>` (e.g. a browser for MinIO, `redis-cli`, etc.).
+*   Connect with the appropriate client on `localhost:<local-port>` (e.g. an S3 client, `redis-cli`, etc.).
 
 For an **in-cluster PostgreSQL** (sandbox or a legacy in-cluster-PG install), the same pattern applies:
 

@@ -19,7 +19,7 @@ The changelog starts at 2.1.0 (2026-07-13). Earlier versions:
 | openg2p-commons-base, openg2p-commons-services | 0.0.0-develop                                                                   | 02-Jun-2026   | **OpenSearch removed from commons** — pod logging is now handled cluster-wide by OpenTelemetry + Grafana Loki at the infrastructure layer (no per-service Fluentd Flow/Output in the charts). External-PostgreSQL configuration matured. This is the line the production automation installs by default. |
 | openg2p-commons-base, openg2p-commons-services | [2.0.1](https://github.com/OpenG2P/openg2p-commons-deployment/tree/v2.0.1)      | 08-May-2026   | Substantial additions - dashboards, external postgres configurations.                                                                                                                                                                                                                                                                                                                                                                         |
 | openg2p-commons-base, openg2p-commons-services | [2.0.0](https://github.com/OpenG2P/openg2p-commons-deployment/tree/v2.0.0)      | 21-Apr-2026 | Stable version. Two charts (base + services). Per-environment Keycloak. NOT COMPATIBLE WITH 1.x VERSIONS.                                                                                                                                                                                                                                                                                                                                     |
-| openg2p-commons-base, openg2p-commons-services | [2.0.0-develop](https://github.com/OpenG2P/openg2p-commons-deployment/tree/2.0) | In progress | Default logs saved search added in OpenSearch (with ERROR filter toggle and pod-name substring search). Audit Manager service added to commons-services. Each chart now owns its own Keycloak clients (no cross-chart hostname duplication). Simplified DB names (e.g. `iam`, `audit_manager`, `master_data` — no release-name prefix). MinIO split into two VirtualServices (`minio.<domain>` for Console, `minio-api.<domain>` for S3 API). |
+| openg2p-commons-base, openg2p-commons-services | [2.0.0-develop](https://github.com/OpenG2P/openg2p-commons-deployment/tree/2.0) | In progress | Default logs saved search added in OpenSearch (with ERROR filter toggle and pod-name substring search). Audit Manager service added to commons-services. Each chart now owns its own Keycloak clients (no cross-chart hostname duplication). Simplified DB names (e.g. `iam`, `audit_manager`, `master_data` — no release-name prefix). Shared **S3 object store** at `commons-garage:3900`; credentials Secret `commons-s3`. |
 
 ## Chart structure
 
@@ -46,7 +46,7 @@ Installs all infrastructure components:
 | **Redis Auth**          | Cache with authentication (for eSignet)                             |
 | **Kafka**               | Message broker                                                      |
 | **Kafka UI**            | Kafka management dashboard                                          |
-| **Garage**              | S3-compatible object store (replaced MinIO)                         |
+| **S3 object store**     | Shared S3 API for documents and templates (replaced MinIO; service `commons-garage`) |
 | **Mail**                | SMTP relay server (optional)                                        |
 | **Client Secrets Sync** | Fetches OIDC client secrets from Keycloak and stores in K8s secrets |
 
@@ -99,8 +99,9 @@ Each environment gets its own Keycloak instance (installed as part of `openg2p-c
 The `keycloak-init` job creates:
 
 * **`master` realm** - with `openg2p-admin` login and admin themes
-* **`staff` realm** - with `staff-portal` login and admin themes, containing OIDC clients (each chart owns its own — base creates `openg2p-kafka`, `openg2p-minio`; services creates `openg2p-superset`, `openg2p-odk`, `staff-portal`):
-  * `openg2p-kafka`, `openg2p-minio`, `openg2p-superset`, `openg2p-odk`, `staff-portal`
+* **`staff` realm** - with `staff-portal` login and admin themes, containing OIDC clients (each chart owns its own — base creates `openg2p-kafka`; services creates `openg2p-superset`, `openg2p-odk`, `staff-portal`):
+  * `openg2p-kafka`, `openg2p-superset`, `openg2p-odk`, `staff-portal`
+  * (Older commons that still shipped MinIO also created `openg2p-minio`; the S3 object store does not use that client.)
 * **`agent` realm** (commons-services) - with `agent-portal` login and admin themes, containing the confidential `agent-portal` client with the client roles `register:issue_credential` and `register:verify_credential`. Agents log in to the registries' Agent Portal here
 * **the staff user `admin`** (commons-base), with the password `admin`, to be changed at first login. It is configuration, created in production too; each registry gives it its administrator roles. Demo staff users come only with a registry's sample data.
 
@@ -134,15 +135,15 @@ keycloak-init:
 
 All services (including Keycloak) share the same PostgreSQL instance. The `postgres-init` job creates dedicated databases and users for each service. For production deployments, an external PostgreSQL server can be used — see the [External PostgreSQL](openg2p-commons-helm-chart.md#external-postgresql) section below for the full setup steps.
 
-### Object store (Garage)
+### Object store (S3)
 
-The object store is **Garage** (S3-compatible), which replaced MinIO. Pods reach its S3 API in-cluster at `http://commons-garage:3900`; it is also published at `garage.<baseDomain>`. Its init job writes the S3 credentials to the `commons-s3` Secret (`root-user` and `root-password` read-write, `readonly-user` and `readonly-password` read-only). MinIO is no longer in the chart.
+Commons provides a shared **S3 object store** (replaces MinIO). Pods reach the S3 API in-cluster at `http://commons-garage:3900` by default; it is also published at `garage.<baseDomain>`. An init job writes credentials to the `commons-s3` Secret (`root-user` and `root-password` read-write, `readonly-user` and `readonly-password` read-only). MinIO is no longer in the chart.
 
 Services find the store through three values: `global.s3ServiceName` (`commons-garage`), `global.s3Port` (`3900`) and `global.s3Secret` (`commons-s3`). `commons-services` sets the same three as literals, because its release is not named `commons`.
 
-**Upgrading from a commons that had `commons-minio`.** Upgrade `commons-base` first: its Garage init job runs on every upgrade and copies the existing Garage keys into `commons-s3`, which `commons-services` then reads. The old `commons-minio` Secret is left in place, so a service still reading it keeps working. A new install has only `commons-s3`, so any chart that still defaults to `commons-minio` must be pointed at `commons-s3`.
+**Upgrading from a commons that had `commons-minio`.** Upgrade `commons-base` first: its S3 init job runs on every upgrade and copies the existing keys into `commons-s3`, which `commons-services` then reads. The old `commons-minio` Secret is left in place, so a service still reading it keeps working. A new install has only `commons-s3`, so any chart that still defaults to `commons-minio` must be pointed at `commons-s3`.
 
-Novu (on by default) stores its files in Garage too, in the `novu` bucket the Garage init job creates.
+Novu (on by default) stores its files in the same S3 store, in the `novu` bucket the init job creates.
 
 ### Internal vs External URLs
 
