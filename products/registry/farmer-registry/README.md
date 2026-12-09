@@ -32,7 +32,7 @@ The Farmer Registry inherits all the [features of the registry platform](../regi
 The Farmer Registry is a thin **extension** of the Registry Platform. The platform publishes the runnable images and the `openg2p-registry` Helm chart. The `farmer-registry` repository adds only the farmer domain:
 
 * the `farmer-extension` package (models, schemas, services, seed metadata, DCI templates, data scopes);
-* six images, each a `FROM` of the matching platform image plus the extension: `staff-api`, `partner-api`, `celery`, `db-seed`, `sanity-tests`, `agent-portal-api`, and two UI images, `staff-ui` and `agent-ui`: the platform's staff portal and Agent Portal UIs built with this registry's overrides ([UI Extendability](../registry/design/ui-engineering-design/ui-extendability.md));
+* five images, each a `FROM` of the matching platform image plus the extension: `staff-api`, `partner-api`, `celery`, `db-seed`, `agent-portal-api`, and two UI images, `staff-ui` and `agent-ui`: the platform's staff portal and Agent Portal UIs built with this registry's overrides ([UI Extendability](../registry/design/ui-engineering-design/ui-extendability.md));
 * the `openg2p-farmer-registry` chart, a wrapper over the platform chart. Beyond the platform it adds the [reporting and dashboards](#reporting-and-dashboards) templates, the map content and the [credential](#farmer-credentials) card designs.
 
 How domain registries are packaged in general: [Packaging & the reference registry](../registry/deployment/README.md#domain-registry-charts).
@@ -84,13 +84,7 @@ A consent and a partner's access policy name the registry's data scopes, `farmer
 
 ## Data the registry can create
 
-The platform defines three kinds of data an install can create: sample, bulk and sanity data ([Country data & seeding](../registry/deployment/country-data-and-seeding.md#three-different-kinds-of-data)). All three are for demos and tests, and all are off by default. In the Farmer Registry:
-
-| | What it is |
-| --- | --- |
-| **Sample data** | Master Data's sample people from the country pack, each given farmer fields from the registry's own overlay (`docker/db-seed/seed-data/*.json`: farmers, lands, farm inputs, household members, memberships, scores), and herds counting the pack's sample animals (`samples/animals.json`, the ones the Livestock Registry loads). A few dozen farmers, records a person reads |
-| **Bulk data** | 100,000 invented farmers by default, with land, main crops and livestock, so reports and dashboards have volume. Names are invented; every record still points at a real administrative unit read from Master Data |
-| **Sanity data** | The e2e test's own fixtures: the farmer `SANITY-FARMER-0001`, a Keycloak user and an approver rule. Never deleted |
+Beyond its configuration, an install can create **sample data**, for demos and tests, off by default ([Country data & seeding](../registry/deployment/country-data-and-seeding.md#two-different-kinds-of-data)). In the Farmer Registry, that is Master Data's sample people from the country pack, each given farmer fields from the registry's own overlay (`docker/db-seed/seed-data/*.json`: farmers, lands, farm inputs, household members, memberships, scores), and herds counting the pack's sample animals (`samples/animals.json`, the ones the Livestock Registry loads). A few dozen farmers, records a person reads.
 
 **Sample IDs follow the sample people.** Sample person `ETH-IND-0007` becomes farmer `FR-0007`, and that person's lands are `LAND-0007-1`, `LAND-0007-2`… in the person's lowest administrative unit. The [Crop Sown Registry](../crop-sown-registry/README.md) numbers its sample farmers and plots the same way, so a demo of both shows the same farmers and plots. Neither registry reads the other.
 
@@ -112,16 +106,7 @@ The Farmer Registry turns on the platform's [Agent Portal](../registry/features/
 
 ## Sanity tests
 
-The Farmer Registry's sanity image runs the platform's suite unchanged and adds the farmer **field-specific** tests ([Testing & the sanity suite](../registry/deployment/testing-and-sanity-suite.md)). Four files in [`test/sanity`](https://github.com/OpenG2P/farmer-registry/tree/develop/test/sanity) replace the reference registry's:
-
-| File | What is farmer-specific |
-| --- | --- |
-| `sanity/fixtures.py` | The seeded test farmer and the `g2p_register_farmers` tables |
-| `sanity/data_seed.py` | Inserting that farmer into `g2p_register_farmers` |
-| `tests/test_e2e_dci.py` | The farmer DCI template, which nests demographics under `<scope>.demographic_info` |
-| `tests/test_e2e_change_request.py` | Checking the register and history rows in the farmer tables |
-
-The register, DCI record type, search text, consent scopes and the tab and section the change request edits are chart values (`registry.sanity.*`), not code.
+The Farmer Registry runs the platform's sanity smoke tests, from the platform's own image, after every install and upgrade ([Testing & the sanity suite](../registry/deployment/testing-and-sanity-suite.md)). It adds no tests of its own to them.
 
 ## In Agri Stack
 

@@ -50,6 +50,8 @@ All images are published to Docker Hub under `openg2p/`, built and versioned tog
 | `openg2p-registry-celery`       | core + celery worker & beat + reference extension (role via `CELERY_APP`)            |
 | `openg2p-registry-db-seed`      | postgres-client + seeding machinery + `openg2p-data` + the reference registry's seed |
 | `openg2p-registry-staff-ui`     | Next.js Staff Portal UI                                                              |
+| `openg2p-registry-agent-portal-api` | core + Agent Portal API + reference extension                                    |
+| `openg2p-registry-agent-ui`     | Next.js Agent Portal UI                                                              |
 | `openg2p-registry-sanity-tests` | the sanity/e2e suite (see [Testing](testing-and-sanity-suite.md))                    |
 
 Dockerfiles are in `registry-platform/docker/*` (and `ui/staff-ui/Dockerfile`, `ui/agent-ui/Dockerfile`). The two UI images serve the reference registry: each domain registry builds its own Staff Portal and Agent Portal UI images from this source plus its overrides (see [UI Extendability](../design/ui-engineering-design/ui-extendability.md)).
@@ -67,11 +69,11 @@ A hostname a person opens has a plain name; a hostname a program calls ends in `
 | `fr-partner-api.trial.openg2p.org` | The partner API | Partners and the Exchange's Composite (`/dci/registry/sync/search`), data sources (`/partner/ingest_data`) |
 | `fr-idgenerator-api.trial.openg2p.org` | The ID generator | Administrators. The registry itself calls it inside the cluster |
 | `fr-bene-api.trial.openg2p.org` | The beneficiary portal API | Only when installed |
-| `fr-agent-api.trial.openg2p.org` | The Agent Portal API | Only with VC issuance on |
-| `fr-agent.trial.openg2p.org` | The Agent Portal | Field agents, in the browser. Only with VC issuance on |
+| `fr-agent-api.trial.openg2p.org` | The Agent Portal API | Only with `agentPortalApi.enabled` |
+| `fr-agent.trial.openg2p.org` | The Agent Portal | Field agents, in the browser. Only with `agentPortalUi.enabled` |
 
 * The staff portal does not call `fr-staff-api` from the browser: its server calls the staff API inside the cluster (`http://<release>-staff-portal-api`).
-* The Agent Portal's hostname (**Agent Portal Hostname**) is a plain `<release>-agent.<Base Domain>`: field agents type it, and it is the redirect URI on the Keycloak agent clients.
+* The Agent Portal's hostname (**Agent Portal Hostname**) is a plain `<release>-agent.<Base Domain>`: field agents type it. The redirect URIs of the Keycloak `agent-portal` client are set by Commons Services, from its own **Agent Portal Hostname** (`global.agentPortalHostname`).
 * Changing **Registry Hostname** moves every API with it: `farmers.moa.gov.et` gives `farmers-staff-api.moa.gov.et`, `farmers-partner-api.moa.gov.et` and so on.
 * An API hostname opened in a browser answers `{"errors":[{"code":"G2P-REQ-404","message":"Not Found"}]}`. That is expected, not an IAM or login fault: the API has nothing at `/`. `/ping` answers, and `/docs` lists its endpoints.
 
@@ -105,13 +107,13 @@ A Job whose name ends in the release revision (`-<revision>`, and a short hash f
 | `<r>-keycloak-init-…` | At once | The registry's Keycloak clients, roles and demo users; the client secrets in Secrets | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `<r>-registry-iam-register-<revision>` | At once (NSR, DR: hook 5) | Registers the staff portal's tile, roles and permissions in IAM. A failure does not fail the release, but staff get no tile or permissions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `<r>-db-seed` | Hook 10 | Registers, forms and other metadata, data scopes, approval policies in AWE, the sample data (**Load Sample Data**), and the registry's upgrade scripts. Waits for the database, the APIs and, when on, AWE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `<r>-sanity-pm-seed` | Hook 11 | The sanity tests' partner, key and policy in Partner Management (`sanity.runE2e`). Best effort: never fails the release | opt | opt | opt | opt | opt | opt |
-| `<r>-sanity-data-seed` | Hook 13 | The sanity tests' own record, Keycloak user and approver role (`sanity.runE2e`) | opt | opt | opt | opt | opt | opt |
+| `<r>-sanity-pm-seed` | Hook 11 | The sanity tests' partner, key and policy in Partner Management (`sanity.runE2e`). Best effort: never fails the release | — | — | — | — | opt | opt |
+| `<r>-sanity-data-seed` | Hook 13 | The sanity tests' own record, Keycloak user and approver role (`sanity.runE2e`) | — | — | — | — | opt | opt |
 | `<r>-registrant-auth-bootstrap` | Hook 15 | Registers the registry in eSignet for the registrant's national-ID login (credential issuance), its client key kept in a Secret | ✓ | opt | opt | opt | opt | opt |
 | `<r>-agent-vc-register` | Hook 16 | The credential's configuration in Inji Certify, for credentials agents issue. Safe to re-run | ✓ | opt | opt | opt | opt | opt |
 | `<r>-activity-samples` | Hook 20 | Sample activity records (e.g. crop seasons). **Fails the release** if any cannot be loaded, e.g. a code missing from a Master Data list | — | opt | opt | opt | — | — |
 | `<r>-sanity` | Hook 25 | The sanity tests: the APIs answer and DCI search works (with `sanity.runE2e`, the signed round trip too). Fails the release when a test fails ([Testing](testing-and-sanity-suite.md)) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `<r>-<r>-bulk-sample` | Hook 40 | Bulk invented records for load tests and dashboards. Never for production | opt | — | — | — | ✓ | — |
+| `<r>-<r>-bulk-sample` | Hook 40 | Bulk invented records for load tests and dashboards. Never for production | — | — | — | — | ✓ | — |
 | `<r>-<r>-reporting-views` | Hook 45 | Builds the reporting views the dashboards read | ✓ | — | — | — | ✓ | ✓ |
 | `<r>-dashboards` | Hook 50 | Imports the Superset dashboards. Skipped when Superset is not installed (unless `dashboards.superset.required`). NSR and DR: `<r>-<r>-dashboards`, from their own chart | ✓ | — | — | ✓ | ✓ | ✓ |
 | `<r>-<r>-reporting-views-refresh` | CronJob, hourly | Refreshes the reporting views | ✓ | — | — | — | ✓ | ✓ |

@@ -46,10 +46,14 @@ VC configuration is the one piece of registry metadata that lives in Helm.
 Everything comparable — register definitions, schemas, attributes, intake forms,
 UI tabs — is a database row with a Staff Portal configuration screen.
 
-There is even a vestigial slot for this: the farmer extension ships
-`meta_data/registry-configurations/g2p_registry_vc_configurations.sql`
-containing only `-- No seed data for g2p_registry_vc_configurations`. The table
-was anticipated; no model was ever written.
+The table name `g2p_registry_vc_configurations` is already in use, for
+something else. The platform's `G2PRegistryVcConfiguration` model (a register,
+an intake form, a data model, a mnemonic and a descriptor schema) has create,
+read, update and delete routes on the staff API, and the reference extension
+seeds one row. It serves VC-based **intake** — a credential accepted as input to
+an intake form — not issuance. The farmer extension ships
+`meta_data/registry-configurations/g2p_registry_vc_configurations.sql` with no
+seed data.
 
 ## What is deliberately kept
 

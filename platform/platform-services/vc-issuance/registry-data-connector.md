@@ -27,15 +27,15 @@ Certify is a generic signing service — a `credential_config` only has meaning 
 | **Claim mapping** (type → view + columns)                     | the **module's Helm**                                | `vcDefinitions[]` → `REGISTRY_AGENT_PORTAL_API_VC_DEFINITIONS` (the Agent Portal API is config-driven and multi-VC)                                                                                                                                     |
 | **Issuer** (DID + signing key)                                | **env-level** (one issuer/authority per environment) | set at **Certify install** — `global.vcIssuerDid` (+ the keymanager key alias); the module's register Job **references** this env issuer, it does not define it                                                                                         |
 | **Photo** (face on the card + in the QR)                      | **deferred to Phase 2**                              | Not part of Phase 1. When taken up, the photograph comes from the **eSignet KYC** response (the ID system's own image, matching what the beneficiary authenticated against), is downscaled to a ~1–2 KB thumbnail and pushed as the **`face`** claim. See [Phase 2](phase-2-device-wallet.md) |
-| **Card design** (logo, layout, branding)                      | the **module/designer**                              | an **SVG template** in `vcDefinitions[].svg_template` (shipped via the `svgTemplates` ConfigMap, mounted at `/app/pdf-templates`); the API fills `{{field}}`/`{{photo}}`/`{{qr}}` and renders SVG→PDF. Same SVG can later drive the Phase-2 wallet card |
+| **Card design** (logo, layout, branding)                      | the **module/designer**                              | an **SVG template** in `vcDefinitions[].svg_template` (shipped in the ConfigMap named by `agentPortalApi.svgConfigMap` — for the Farmer Registry `<release>-vc-card-templates` — mounted at `/app/pdf-templates`); the API fills `{{field}}`/`{{photo}}`/`{{qr}}` and renders SVG→PDF. Same SVG can later drive the Phase-2 wallet card |
 
-The Inji Certify chart stays **generic** (issuer + schema + keys); it seeds a module `credential_config` only behind a `dbSchemaInit.seedDemoCredential` flag (off by default — for standalone demos). Adding a VC type or changing fields is **config + a view**, not Certify changes.
+The Inji Certify chart stays **generic** (issuer + schema + keys) and seeds **no** `credential_config`. Adding a VC type or changing fields is **config + a view**, not Certify changes.
 
 ## The pull connector (`registry-dataprovider-plugin`)
 
 For the wallet/pull path, OpenG2P supplies a **custom DataProvider plugin** that reads an **external Registry database** with **configurable, scope-based SQL** and a **configurable claim→parameter** binding.
 
-> Source code lives in the working repo at `vc-issuance/registry-dataprovider-plugin/`.
+> Source code lives in the `verifiable-credentials` repo at `registry-dataprovider-plugin/`.
 
 ## Why a custom plugin (and not the stock Postgres plugin)
 
@@ -104,7 +104,7 @@ Presence and active/inactive are handled entirely in the **SQL/view** — no cod
 
 ## Build & deploy
 
-* **Build without a local Java toolchain** — `vc-issuance/registry-dataprovider-plugin/build.sh` runs the Maven Docker image and produces `target/registry-dataprovider-plugin.jar` (a `Dockerfile` build is also provided). All dependencies are `provided`, so the JAR contains only the plugin's classes (no version clashes).
+* **Build without a local Java toolchain** — `registry-dataprovider-plugin/build.sh` (in the `verifiable-credentials` repo) runs the Maven Docker image and produces `target/registry-dataprovider-plugin.jar` (a `Dockerfile` build is also provided). All dependencies are `provided`, so the JAR contains only the plugin's classes (no version clashes).
 * **Deploy** — mount the JAR into Certify's plugin **loader\_path**, add the properties above to the active profile, create the read-only **view** + `certify_ro` user in the Registry DB, and define the `credential_config` (template, issuer DID, signing key, scope).
 
 ## Security

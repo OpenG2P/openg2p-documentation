@@ -79,9 +79,11 @@ Any OpenID4VCI-conformant wallet works; nothing here is Inji-specific.
 
 | Value                                                 | Effect                   | Default |
 | ----------------------------------------------------- | ------------------------ | ------- |
-| `agentPortalApi.vcIssuance.enabled`                   | Paper — the printed card | `false` |
-| `agentPortalApi.walletIssuance.enabled`               | Wallet handover          | `false` |
+| `agentPortalApi.vcIssuance.enabled`                   | Paper — the printed card | `false` (Farmer Registry: `true`) |
+| `agentPortalApi.walletIssuance.enabled`               | Wallet handover          | `false` (Farmer Registry: `true`) |
 | `agentPortalApi.walletIssuance.offerExpiresInSeconds` | Offer lifetime           | `300`   |
+
+In the Farmer Registry's chart the keys are prefixed `registry.`. Only paper issuance has a Rancher field (**Enable VC Issuance**); the wallet switches are set in YAML.
 
 Independent switches: paper only, wallet only, or both. `walletIssuance` requires `vcIssuance` because the route lives on the issuance controller. With it off the route is not mounted at all, so an install that issues paper exposes no wallet surface.
 
@@ -97,7 +99,7 @@ This is a real difference from paper, where the API sees the issued credential a
 
 The wallet's part is plain HTTP — redeem, prove, fetch — with nothing app-specific in it. `test/sanity/tests/test_e2e_wallet_issuance.py` therefore **acts as the wallet**: it generates its own keypair, performs those three calls against Certify, and asserts the returned credential is bound to **the key it generated**. It also checks that an offer is refused without beneficiary authentication, and that a pre-authorized code cannot be redeemed twice.
 
-That proves the issuance chain without installing anything. It does not prove a particular wallet app's UI.
+It runs only in the registry platform's opt-in e2e (`sanity.runE2e`, with `sanity.agentPassword` set; see [Deployment](deployment.md)). That proves the issuance chain without installing anything. It does not prove a particular wallet app's UI.
 
 ## Where this sits
 

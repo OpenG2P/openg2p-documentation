@@ -57,8 +57,7 @@ The defaults suit a production-like install. Change only these.
 | --- | --- | --- |
 | **Base Domain** | Your environment's domain | Every hostname derives from it. Default `<namespace>.openg2p.org` |
 | **Load Sample Data** (+ **Load Sample Images**) | On for a demo only | Sample farmers from Master Data's sample people ([data seeding](data-seeding.md#sample-data)) |
-| **Generate bulk demo data** | On for a dashboards or load-test demo only | 100,000 invented farmers ([data seeding](data-seeding.md#bulk-data)) |
-| **Sanity - Run Full E2E** | Off, except on a test environment | It leaves test data behind ([sanity testing](sanity-testing.md)) |
+| **Sanity - Run Full E2E** | Off | The Farmer Registry does not use the platform's e2e tier: it would seed and search a reference-registry record ([sanity testing](sanity-testing.md)) |
 | **Verifiable Credentials (Agent Portal)** | Off if farmer credentials are not issued, or eSignet and Inji Certify are not installed | On in this chart |
 | **AWE Approver User Password** | Your own | The initial password of the demo staff users, among them the change-request approvers. Only with Load Sample Data |
 
@@ -72,7 +71,6 @@ Set these in **Edit YAML**, if at all. In a values file, platform settings sit u
 
 | Key | Default | Set it when |
 | --- | --- | --- |
-| `analytics.bulkSample.expectedCountry` | empty | You want bulk generation to fail if Master Data holds another country (e.g. `ETH`) |
 | `registry.dashboards.superset.required` | `false` | The dashboards must load: the install then fails if Superset is not reachable |
 | `global.consentDataController` | `farmer-registry` | Partners' scope policies in Partner Management name another data controller ID. It changes every scope ID |
 | `global.consentSubjectIdTypes` | `{UIN: FAYDA_FAN}` | Consents name the person by another ID type than the DCI search's: a search by identifier without a consent sends the mapped type to the Consent Manager ([no consent in the search](../../../../consent-management/design/registry-integration.md#no-consent-in-the-search)) |
@@ -98,7 +96,7 @@ Add `--devel` to install a `0.0.0-develop.N` version.
 ## Before going to production
 
 * Keep **Verify Partner Signature** and **Enforce Consent** on.
-* Keep sample data, sample images, bulk data and the full e2e off ([An empty install](../../registry/deployment/country-data-and-seeding.md#an-empty-install-for-production)). On commons-services, turn **Load Sample People** off.
+* Keep sample data, sample images and **Sanity - Run Full E2E** off ([An empty install](../../registry/deployment/country-data-and-seeding.md#an-empty-install-for-production)). On commons-services, turn **Load Sample People** off.
 * Set up the approval policies in AWE's admin portal with your officials: the shipped ones (`awe_meta_data/`, naming `alex.carter` and `nina.patel`) are sample data, loaded only with **Load Sample Data** ([Approval policies and demo staff](../../registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
 * Never promote a demo namespace to production. Install fresh.
 

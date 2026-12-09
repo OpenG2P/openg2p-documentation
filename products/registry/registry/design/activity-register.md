@@ -324,7 +324,7 @@ Rules are JSON so they are data like the rest of the file: checked on load, with
 | `activity_outbox_max_attempts` | worker | 5 | Retries for a failed event |
 | `activity_reference_cache_seconds` | APIs | 600 | Cache for display names |
 | `activity_config_path` | all | (extension) | Configuration file directory |
-| `activity_odk_enabled`, `activity_odk_base_url`, `activity_odk_username`, `activity_odk_password` | worker | off | ODK Central pull |
+| `activity_odk_enabled`, `activity_odk_base_url`, `activity_odk_username`, `activity_odk_password` | worker | on (the chart sets it; off in code) | ODK Central pull |
 | `activity_odk_page_size`, `activity_odk_timeout_seconds` | worker | 250, 60 | ODK Central page size and request timeout |
 | `activity_load_sample_data` | worker | off | Load sample activities |
 | `activity_samples_wait_seconds` | sample Job | 600 | How long the Job waits for the seed's activity types |

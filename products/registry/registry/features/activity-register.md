@@ -118,9 +118,9 @@ Partner systems append activities, and correct the ones they submitted (supersed
 
 ## Pulling activities from ODK Central
 
-A registry can append activities from ODK Central form submissions, for activities collected in the field (for example crop sowings). It is off by default and is switched on per install:
+A registry can append activities from ODK Central form submissions, for activities collected in the field (for example crop sowings). The pull is on in every install; a form is pulled once its mapping is active:
 
-* **The switch:** **Pull submissions from ODK Central** in the chart's Rancher form (group **Activity Registers**). The registry's Celery worker then reads new submissions every five minutes from the ODK Central installed with commons-services.
+* **The pull:** the registry's Celery worker reads new submissions every five minutes from the ODK Central installed with commons-services, for each active mapping; with none it does nothing. It is on by default and not in the Rancher form; to stop it, set `celeryWorker.envVars.REGISTRY_CELERY_WORKERS_ACTIVITY_ODK_ENABLED` to `"false"` in YAML.
 * **The login:** a Secret `<release>-odk-credentials` with the keys `username` and `password` of an ODK Central web user with access to the project. The pods start without it; the pull then cannot log in.
 * **The mapping:** which form feeds which activity type, and how its fields map, is a row of `g2p_activity_odk_forms` in the registry database (shipped by the registry's seed, inactive; activated, with the ODK project ID, by the operator; there is no screen yet).
 

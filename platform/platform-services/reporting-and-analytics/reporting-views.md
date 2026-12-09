@@ -124,9 +124,9 @@ and
 
 Two notes worth carrying:
 
-**`tree` can name more than one parent.** A single Farmer Registry install
-carries scores hanging off both — the bulk generator attaches them to farmers and
-the sample loader to households. Naming one parent silently stripped the id and
+**`tree` can name more than one parent.** A Farmer Registry install can carry
+scores hanging off both farmers and households (the sample loader attaches them
+to households). Naming one parent silently stripped the id and
 the geography from every row of the other, and the view still looked healthy.
 Declared as both, each row is joined to whichever matched and a `subject_entity`
 column says which.

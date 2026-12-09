@@ -65,8 +65,9 @@ already handled.
 
 ## 3. Bulk sample data — for testing, not for production
 
-Registries can generate a large volume of invented records so that dashboards and
-maps have something to show.
+A registry chart can ship a bulk generator: a large volume of invented records
+so that dashboards and maps have something to show. The Agri Stack registries
+have none; their demos use sample data.
 
 ```yaml
 analytics:
@@ -84,7 +85,7 @@ The important consequence for reporting: **an empty register still produces the
 full set of views** — they are built from the schema, not the data — but every
 one of them returns nothing, and every dashboard renders empty. That is correct
 behaviour and it looks exactly like a broken install. Expect it, and prove the
-pipeline once with bulk data in a test environment before turning it off.
+pipeline once with sample or bulk data in a test environment.
 
 Bulk generation reads Master Data's geographic hierarchy, so it fails rather than
 producing records that point nowhere if Master Data has not been seeded. See

@@ -51,7 +51,6 @@ The defaults suit a production-like install. Change only these.
 | **Base Domain** | Your environment's domain | Every hostname derives from it. Default `<namespace>.openg2p.org`. The partner API is then at `<release>-partner-api.<Base Domain>` |
 | **Load Sample Data** | On for a demo only | Loads two sample clusters. See [Sample data](#sample-data) |
 | **Load sample crop seasons** | On for a demo only | Shown when Load Sample Data is on. See [Sample data](#sample-data) |
-| **Pull submissions from ODK Central** | On only if sowings are collected with ODK | Needs more steps. See [ODK Central](#collecting-sowings-with-odk-central) |
 | **Pinned Catalogue Release** | Empty, or a release to freeze the lists for a season | Empty reads the latest lists from Master Data |
 | **AWE Approver User Password** | Your own | The initial password of the demo staff users, among them the cluster approvers `alex.carter` and `nina.patel`. Only with Load Sample Data |
 
@@ -124,7 +123,7 @@ The `<release>-activity-samples` Job **fails the release** if any sample cannot 
 
 ## Collecting sowings with ODK Central
 
-The registry can pull **Sown** activities from an ODK Central form. This is off by default and takes four steps. The switch is the registry platform's, for any registry with activity registers ([pulling activities from ODK Central](../../registry/features/activity-register.md#pulling-activities-from-odk-central)); this registry ships the mapping for its sowing form.
+The registry can pull **Sown** activities from an ODK Central form. The pull is on in every registry, but reads only the forms whose mapping is active ([pulling activities from ODK Central](../../registry/features/activity-register.md#pulling-activities-from-odk-central)). This registry ships the mapping for its sowing form, inactive; three steps start it.
 
 1. **The form.** Build and publish an XLSForm with form ID `crop_sowing` in an ODK Central project. The registry ships the field mapping, **not the form**. The form's field paths must match the mapping in `scripts/activity_definitions.py` (`ODK_FORMS`), e.g. `farmer/farmer_id`, `plot/plot_id`, `plot/woreda`, `season/crop_year`, `season/season`, `sowing/crop`, `sowing/area_ha`, `sowing/seed_type`, `sowing/sowing_date_ec`, `sowing/photo`. Coded answers must be Master Data codes.
 2. **A login.** Create an ODK Central web user with access to the project, and a Secret `<release>-odk-credentials` holding it (the chart reads it by that name; without it the pods still start):
@@ -134,8 +133,7 @@ The registry can pull **Sown** activities from an ODK Central form. This is off 
      --from-literal=username='<odk user email>' --from-literal=password='<password>'
    ```
 
-3. **The switch.** Set **Pull submissions from ODK Central** (group **Activity Registers**) to `true` and upgrade.
-4. **Activate the mapping.** The seeded mapping is inactive, for project `1`. There is no screen for it yet. In the registry's database:
+3. **Activate the mapping.** The seeded mapping is inactive, for project `1`. There is no screen for it yet. In the registry's database:
 
    ```sql
    UPDATE g2p_activity_odk_forms

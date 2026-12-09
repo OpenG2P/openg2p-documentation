@@ -152,7 +152,7 @@ Not built yet: dashboards, and areas with no active agent (the list of areas is 
 The registry can issue an agent a **verifiable credential**, their ID card, at the counter, as the Farmer Registry does for farmers ([VC Issuance](../../../platform/platform-services/vc-issuance/README.md), Phase 1: a printed card with a signed QR). It is **off by default**.
 
 * **Who:** an active agent, in service (a retired, suspended or separated agent gets no card).
-* **How:** the agent authenticates with the national ID system (eSignet), then staff in the Agent Portal issue the credential.
+* **How:** the agent authenticates with the national ID system (eSignet), then a user of the Agent Portal (the Keycloak `agent` realm, not staff) issues the credential.
 * **Claims:** Agent ID, full name, date of birth, gender, position, service point and assigned area, from the view `agent_vc_view`. The QR carries name, date of birth, gender and the Agent ID; employment terms, qualifications and trainings are never on the card.
 * **Packaging:** the Agent Portal API image `openg2p-agents-registry-agent-portal-api`, the credential definition `OpenG2PAgentCredential` and the card design `agent-card.svg` in the chart. Turning it on: [Deploying on Rancher](deployment/rancher.md#verifiable-credentials).
 

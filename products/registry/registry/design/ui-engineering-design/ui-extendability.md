@@ -111,12 +111,12 @@ The wrapper separates dependency configuration, customizations, and generated ap
 
 ### Example `deps.json`
 
-On `develop`, every registry pins the platform's `develop` branch; a release branch pins the matching platform release branch (for example `1.2`):
+A registry pins the platform branch its back end is built from, so the screens and the APIs come from the same release line. The platform's release candidates are built from the release branch (for example `1.3`) and are not tagged, so the pin is that branch:
 
 ```json
 {
   "repo": "https://github.com/OpenG2P/registry-platform.git",
-  "ref": "develop",
+  "ref": "1.3",
   "path": "ui/staff-ui"
 }
 ```

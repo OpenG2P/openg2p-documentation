@@ -9,9 +9,10 @@ description: >-
 Everything here is installed with **Helm** (directly, or through **Rancher**, which reads the same
 charts' `questions.yaml`). There is no manual install path.
 
-**Assumption: `commons-services` is already installed.** It brings PostgreSQL, Keycloak, IAM and
-eSignet, and it is also where Inji Certify and Inji Verify come from — they are subcharts of it, not
-separate installs.
+**Assumption: Commons Base and Commons Services are already installed.** Commons Base (`commons`)
+brings PostgreSQL and Keycloak. Commons Services (`commons-services`) brings IAM, eSignet and the mock
+identity system, and it is also where Inji Certify and Inji Verify come from — they are subcharts of
+it, not separate installs.
 
 ---
 
@@ -77,103 +78,167 @@ Pin explicitly. Do not install from a floating tag.
 ## 3. Install parameters
 
 Only the values that matter for VC issuance and verification are listed. Everything else keeps its
-chart default.
+chart default. **Rancher field** names the field on the chart's Rancher form; **—** means the value
+has no field and is set in YAML (**Edit YAML** in Rancher, or `--set` with Helm).
 
-### 3.1 Inji Certify (via commons-services)
+### 3.1 Commons Services: the Rancher form
 
-| Parameter | Description | Default |
-|---|---|---|
-| `openg2p-inji-certify.enabled` | Deploy Certify | `true` |
-| `global.baseDomain` | Domain every hostname derives from | `<namespace>.openg2p.org` |
-| `global.certifyHostname` | Public host | `certify.<baseDomain>` |
-| `global.vcIssuerDid` | **Issuer identity** stamped on every credential | `did:web:<certifyHostname>` |
-| `global.postgresqlHost` | Cluster PostgreSQL | `commons-postgresql` |
-| `global.certifyDB` / `certifyDBUser` | Dedicated database and role | `inji_certify` / `inji_certify_user` |
-| `certify.appConfig.issuerDisplay` | Human-readable issuing authority; **Certify will not start without it** | — |
-| `certify.p12.enabled` | Generate the keystore on first boot | `true` |
-| `certify.p12.persistence.enabled` | Keep the keystore on a PVC (`helm.sh/resource-policy: keep`) | `true` |
-| `certify.p12.existingSecret` | Restore a backed-up keystore instead; takes precedence over the PVC | `""` |
-| `certify.p12.backupToSecret.enabled` | Copy the keystore into a Secret so namespace backups capture it | `true` |
+| Group | Rancher field | Value | Default |
+|---|---|---|---|
+| eSignet | **Install eSignet?** | `esignet.enabled` | on |
+| eSignet | **Install Mock Identity System?** | `mock-identity-system.enabled` | on |
+| Verifiable Credentials | **Install Inji Certify?** | `openg2p-inji-certify.enabled` | on |
+| Verifiable Credentials | **Certify Hostname** | `global.certifyHostname` | `certify.<Base Domain>` |
+| Verifiable Credentials | **Issuing Authority Name** | `openg2p-inji-certify.certify.appConfig.issuerDisplay[0].name` | `OpenG2P` |
+| Verifiable Credentials | **Install Inji Verify?** | `openg2p-inji-verify.enabled` | on |
+| Agent Portal | **Agent Portal Hostname** | `global.agentPortalHostname` | `agent-portal.<Base Domain>` |
+
+eSignet is the national-ID login a beneficiary authenticates with before a credential is issued.
+The mock identity system stands in for the national ID system, for testing: eSignet checks the
+beneficiary against it, so a test beneficiary can authenticate only if their national ID (the
+record's `foundational_id`) is one of its identities. Its seed Job loads the sample people from
+Master Data, the same people the registries' sample data is built from. Turn it off when eSignet is
+connected to the real national ID system.
+
+### 3.2 Inji Certify (via commons-services)
+
+Through Commons Services, the Certify chart's own values sit under `openg2p-inji-certify.`.
+
+| Parameter | Rancher field | Description | Default |
+|---|---|---|---|
+| `global.baseDomain` | **Base Domain** | Domain every hostname derives from | `<namespace>.openg2p.org` |
+| `global.certifyHostname` | **Certify Hostname** | Public host. The issuer DID and the audience Certify accepts derive from it | `certify.<baseDomain>` |
+| `openg2p-inji-certify.global.vcIssuerDid` | — | **Issuer identity** stamped on every credential | `did:web:<certifyHostname>` |
+| `openg2p-inji-certify.certify.appConfig.issuerDisplay` | **Issuing Authority Name** (the first entry's `name`) | Human-readable issuing authority, shown by wallets and verifiers as "issued by". **Certify will not start without it** | `OpenG2P` (locale `en`) |
+| `openg2p-inji-certify.certify.appConfig.vcExpiryDuration` | — | How long the JSON-LD credential is valid (its `validUntil`, ISO-8601). One value for every credential type. The printed claim-169 QR has its own expiry, 180 days, set by Certify | `P730D` |
+| `global.postgresqlHost` | **PostgreSQL Host** | Cluster PostgreSQL | `commons-postgresql` |
+| `openg2p-inji-certify.global.certifyDB` / `certifyDBUser` | — | Dedicated database and role | `inji_certify` / `inji_certify_user` |
+| `openg2p-inji-certify.certify.p12.enabled` | — | Generate the keystore on first boot | `true` |
+| `openg2p-inji-certify.certify.p12.persistence.enabled` | — | Keep the keystore on a PVC (`helm.sh/resource-policy: keep`) | `true` |
+| `openg2p-inji-certify.certify.p12.existingSecret` | — | Restore a backed-up keystore instead; takes precedence over the PVC | `""` |
+| `openg2p-inji-certify.certify.p12.backupToSecret.enabled` | — | Copy the keystore into a Secret so namespace backups capture it | `true` |
 
 {% hint style="warning" %}
-`global.vcIssuerDid` must be given to the **registry** too, as `global.vcIssuer.did`. If they differ,
-credentials are signed under an issuer nobody can resolve. The registry chart refuses to install with
-it empty rather than signing with a blank issuer.
+The registry's `global.vcIssuer.did` must equal Certify's `vcIssuerDid`. Both default to
+`did:web:<certifyHostname>`, so they agree when both installs use the same Certify Hostname. If they
+differ, credentials are signed under an issuer nobody can resolve. If `global.vcIssuer.did` is blank
+while issuance is on, the registry install fails rather than registering credentials with no issuer.
 {% endhint %}
 
-### 3.2 Inji Verify (via commons-services)
+### 3.3 Inji Verify (via commons-services)
 
 | Parameter | Description | Default |
 |---|---|---|
 | `openg2p-inji-verify.enabled` | Deploy `verify-service` | `true` |
 | `global.verifyHostname` | Public host | `verify.<baseDomain>` |
-| `verifyService.stateless` | Use the image's bundled in-memory database | `true` |
-| `verifyService.contextPath` | Base path | `/v1/verify` |
-| `verifyService.database.*` | External PostgreSQL — **only** required when `stateless: false` | — |
+| `openg2p-inji-verify.verifyService.stateless` | Use the image's bundled in-memory database | `true` |
+| `openg2p-inji-verify.verifyService.contextPath` | Base path | `/v1/verify` |
+| `openg2p-inji-verify.verifyService.database.*` | External PostgreSQL — **only** required when `stateless: false` | — |
 
-Nothing else needs configuring: the issuer's public key is **not** a parameter. `verify-service`
-resolves it at verification time from the credential's `kid` and the issuer it names.
+Only **Install Inji Verify?** is on the Rancher form. Nothing else needs configuring: the issuer's
+public key is **not** a parameter. `verify-service` resolves it at verification time from the
+credential's `kid` and the issuer it names.
 
-### 3.3 Registry (any manifestation)
+### 3.4 Registry (any manifestation)
 
 These are the parameters in **any** registry chart that this feature depends on — the same set for
-Farmer Registry, NSR or a customer registry, because they all build on the Registry Platform.
+Farmer Registry, NSR or a customer registry, because they all build on the Registry Platform. The
+Rancher fields are in the form's **VC Issuance** group.
 
-| Parameter | Description | Default |
-|---|---|---|
-| `agentPortalApi.enabled` | Deploy the Agent Portal API and its route | `false` |
-| `agentPortalApi.vcIssuance.enabled` | Mount the **issuance** endpoints (paper) | `false` |
-| `agentPortalApi.walletIssuance.enabled` | Mount the **wallet offer** endpoint ([Wallet Handover](wallet-handover.md)). Independent of paper — either, both or neither. Requires `vcIssuance.enabled` | `false` |
-| `agentPortalApi.walletIssuance.offerExpiresInSeconds` | How long a credential offer stays redeemable | `300` |
-| `agentPortalApi.vcVerification.enabled` | Mount the **verification** endpoint (the Verify VC card) | varies |
-| `agentPortalApi.vcVerification.serviceUrl` | In-cluster verify-service | `http://commons-services-inji-verify-service/v1/verify` |
-| `agentPortalApi.certifyBaseUrl` | In-cluster Certify | `http://commons-services-inji-certify/v1/certify` |
-| `global.vcIssuer.did` | **Must equal** Certify's `global.vcIssuerDid` | `""` (install fails if empty) |
-| `agentPortalApi.vcDefinitions[]` | The credential types this registry issues — view, claim columns, Certify config, SVG, `qr_data_label` | supplied by the manifestation |
-| `agentPortalApi.vcIssuance.registerId` | Register credentials are issued from | — |
-| `agentPortalApi.vcIssuance.authWindowSeconds` | How long a beneficiary authentication stays valid | `300` |
-| `global.agentPortalHostname` | Public host of the Agent Portal UI | `<release>-agent.<baseDomain>` |
-| `global.agentKeycloakClientId` | Must equal IAM's `IAM_AGENT_KEYCLOAK_CLIENT_ID` | `agent-portal` |
+In a domain registry's chart, such as the Farmer Registry's, each key below is prefixed with
+`registry.` (for example `registry.agentPortalApi.enabled`); `global.*` keys keep their names. The
+**Default** column gives the platform chart's default and, where it differs, the Farmer Registry's
+(FR).
+
+| Parameter | Rancher field | Description | Default |
+|---|---|---|---|
+| `agentPortalApi.enabled` | **Verifiable Credentials (Agent Portal)** | Deploy the Agent Portal API and its route | `false` (FR: `true`) |
+| `agentPortalUi.enabled` | **Agent Portal UI** | Deploy the Agent Portal UI and its route | `false` (FR: `true`) |
+| `agentPortalApi.vcIssuance.enabled` | **Enable VC Issuance** | Mount the **issuance** endpoints (paper), and run the bootstrap and register Jobs | `false` (FR: `true`) |
+| `agentPortalApi.walletIssuance.enabled` | — | Mount the **wallet offer** endpoint ([Wallet Handover](wallet-handover.md)). Independent of paper — either, both or neither. Requires `vcIssuance.enabled` | `false` (FR: `true`) |
+| `agentPortalApi.walletIssuance.offerExpiresInSeconds` | — | How long a credential offer stays redeemable | `300` |
+| `agentPortalApi.vcVerification.enabled` | — | Mount the **verification** endpoint (the **Verify Verifiable Credentials** card) | `false` (FR: `true`) |
+| `agentPortalApi.vcVerification.serviceUrl` | — | In-cluster verify-service | `http://commons-services-inji-verify-service/v1/verify` |
+| `agentPortalApi.vcIssuance.registerId` | **Register ID** | Register credentials are issued from | `""` (FR: the Farmer register) |
+| `agentPortalApi.vcIssuance.authWindowSeconds` | **Authentication Window (seconds)** | How long a beneficiary authentication stays valid for issuance | `300` |
+| `agentPortalApi.vcIssuance.authProviderId` | **eSignet Provider ID** | The register's eSignet provider row: the bootstrap Job creates it under this id and the API reads it | `esignet-<release>` |
+| `agentPortalApi.vcIssuance.registerEnabled` | — | Register the credential definitions with Certify on install and upgrade (the `agent-vc-register` Job) | `true` |
+| `agentPortalApi.vcIssuance.bootstrap.enabled` | **Set Up Beneficiary Login Automatically** | Run the `registrant-auth-bootstrap` Job (section 4) | `true` |
+| `agentPortalApi.vcIssuance.bootstrap.esignet.hostname` | **eSignet Hostname** | Public host of eSignet; its endpoints and issuer derive from it | `esignet.<baseDomain>` |
+| `agentPortalApi.vcIssuance.bootstrap.esignet.acrValues` | **Beneficiary Authentication Factor** | `mosip:idp:acr:generated-code` (OTP) or `mosip:idp:acr:biometrics` (fingerprint or iris) | `mosip:idp:acr:generated-code` |
+| `agentPortalApi.vcDefinitions[]` | — | The credential types this registry issues — view, claim columns, Certify config, SVG, `qr_data_label` | `[]` (FR: `OpenG2PFarmerCredential`) |
+| `agentPortalApi.svgConfigMap` | — | ConfigMap holding the SVG card designs, mounted at `/app/pdf-templates` | `""` (FR: `<release>-vc-card-templates`) |
+| `agentPortalApi.pdf.title` | — | Title printed on the card | `Beneficiary Credential` (FR: `Farmer Registry Credential`) |
+| `agentPortalApi.pdf.issuerName` | **PDF Issuer Name** | Issuing authority printed on the card | `OpenG2P` (FR: `Department of Agriculture`) |
+| `global.certifyBaseUrl` | — | In-cluster Certify | `http://commons-services-inji-certify/v1/certify` |
+| `global.certifyHostname` | **Certify Hostname** | Public host of Certify; must equal the Commons Services value | `certify.<baseDomain>` |
+| `global.certifyAudience` | **Certify Proof Audience** | Audience of the proof JWT: Certify's issuer identifier, the bare `https://<certifyHostname>` — not the credential endpoint | `https://<certifyHostname>` |
+| `global.vcIssuer.did` | **Issuer DID** | **Must equal** Certify's `vcIssuerDid` | `did:web:<certifyHostname>` |
+| `global.agentPortalHostname` | **Agent Portal Hostname** | Public host of the Agent Portal UI | `<release>-agent.<baseDomain>` |
+| `global.agentIamPublicUrl` | — | Public URL of the agent login (`iam-agent-portal-api`) | `https://agent-iam.<baseDomain>` |
+| `global.agentKeycloakRealm` | **Agent Keycloak Realm** | Realm agents log in to | `agent` |
+| `global.agentKeycloakClientId` | — | Must equal IAM's `IAM_AGENT_KEYCLOAK_CLIENT_ID` | `agent-portal` |
+| `global.agentUserPassword` | — | Password of the demo `agent` user | `agent` |
 
 {% hint style="danger" %}
-**Set `global.agentPortalHostname` to the same value on the commons-services install.** The registry
-derives it from its own release name (`fr-agent.<baseDomain>`); commons-services defaults to
-`agent-portal.<baseDomain>` and cannot know the registry's release name. A mismatch **breaks sign-out
-only** — login keeps working — so it surfaces long after install. commons-services now rejects the
-install rather than letting the two diverge.
+**Set Agent Portal Hostname (`global.agentPortalHostname`) to the same value on the commons-services
+install** (its **Agent Portal** group). The registry derives it from its own release name
+(`fr-agent.<baseDomain>`); commons-services defaults to `agent-portal.<baseDomain>` and cannot know
+the registry's release name. A mismatch **breaks sign-out only** — login keeps working — so it
+surfaces long after install.
 {% endhint %}
 
-With both `agentPortalApi.*` switches off, the chart renders exactly what it did before the capability
-existed. The only always-present addition is the issuance event-log table, created by an additive
+With `agentPortalApi.enabled` and `agentPortalUi.enabled` off, the chart renders exactly what it did
+before the capability existed. The only always-present addition is the issuance event-log table, created by an additive
 migration; it stays empty and is referenced by nothing.
 
-### 3.4 Keys — what you must decide
+### 3.5 Keys — what you must decide
 
 There is one decision: **how the Certify keystore is held.**
 
 * **New environment** — take the defaults. Keymanager generates the keypairs on first boot onto a PVC
   marked `resource-policy: keep`, and `p12.backupToSecret` copies it into a Secret.
-* **Redeploying an existing issuer** — set `certify.p12.existingSecret` to the backed-up keystore
-  **and** restore the matching Certify database. Both, from the same moment.
+* **Redeploying an existing issuer** — set `openg2p-inji-certify.certify.p12.existingSecret` to the
+  backed-up keystore **and** restore the matching Certify database. Both, from the same moment.
 
 Nothing else about keys is configured: the DID is derived from the hostname, and verifiers fetch
 public keys from the JWKS endpoint.
+
+### 3.6 Hostnames
+
+With the defaults:
+
+| Host | Serves |
+|---|---|
+| `<release>-agent.<baseDomain>` | The Agent Portal UI |
+| `<release>-agent-api.<baseDomain>` | The Agent Portal API |
+| `agent-iam.<baseDomain>` | The agent login (`iam-agent-portal-api`) |
+| `esignet.<baseDomain>` | eSignet, where the beneficiary authenticates |
+| `<release>-staff-api.<baseDomain>` | The eSignet callback, `https://<release>-staff-api.<baseDomain>/registrant-auth/callback` |
+| `certify.<baseDomain>` | Inji Certify (`/v1/certify`, `/.well-known/did.json`, `/.well-known/jwks.json`, and for wallets `/.well-known/openid-credential-issuer`, `/.well-known/oauth-authorization-server`) |
+| `verify.<baseDomain>` | Inji Verify's `verify-service` (`/v1/verify`) |
 
 ## 4. Jobs that run on the cluster
 
 | Job | Chart | When | What it does |
 |---|---|---|---|
-| `<release>-postgres-init-<name>` | certify | pre-install | Creates the Certify database and role on the cluster PostgreSQL |
-| `<release>-inji-certify-db-schema-init` | certify | pre-install | Seeds keymanager tables and key policies. **No** `credential_config` — modules register those |
+| `commons-services-certify-pg-init-inji-certify` | commons (Certify) | with the release | Creates the Certify database and role on the cluster PostgreSQL |
+| Commons Services' `keycloak-init` | commons | with the release | Creates the `agent` realm and its theme, the `agent-portal` client and its two roles, `register:issue_credential` and `register:verify_credential` |
+| `<release>-keycloak-init-…` | registry | with the release | Adds the demo `agent` user to the `agent` realm, with both roles. Its password is `global.agentUserPassword` |
+| `<release>-<chart>-iam-register-<revision>` | registry | post-install/upgrade, w=5; in the Farmer Registry's chart a regular Job (`iamRegister.runAsHook: false`) | Publishes two IAM applications with their permissions and roles: the registry's own, and, with the Agent Portal on, `agent-portal` with `register:issue_credential` and `register:verify_credential` |
 | `<release>-db-seed` | registry | post-install/upgrade, w=10 | Registry schema and seed data; must precede everything that references a register |
-| `<release>-registrant-auth-bootstrap` | registry | post-install/upgrade, w=15 | Creates the **eSignet OIDC client**, the registry's provider row and its keypair, and sets `requires_registrant_authentication` on the register. Reuses the key from its Secret rather than rotating it |
-| `<release>-agent-vc-register` | registry | post-install/upgrade, w=16 | Registers each `vcDefinitions[].certifyConfig` with Certify (`credential_config`). Certify can only issue a type it already knows |
-| `<release>-iam-register` | registry | post-install/upgrade, w=20 | Publishes the registry's applications, permissions and roles to IAM — including `register:issue_credential` and `register:verify_credential` |
+| `<release>-registrant-auth-bootstrap` | registry | post-install/upgrade, w=15 | Creates the **eSignet OIDC client** (its redirect URI is the staff API's callback), the register's provider row and the client keypair, and sets `requires_registrant_authentication` on the register. Reuses the key from its Secret rather than rotating it |
+| `<release>-agent-vc-register` | registry | post-install/upgrade, w=16 | Registers each `vcDefinitions[].certifyConfig` with Certify (`credential_config`), adding the issuer from `global.vcIssuer` to each. Certify can only issue a type it already knows |
 | `<release>-sanity` | registry | post-install/upgrade, w=25 | Smoke and contract checks; fails the install if the wiring is broken |
-| `<release>-keycloak-init` | commons/registry | pre-install | Creates the `agent` realm, the `agent-portal` client and its roles |
 
-Weights matter: the register job runs **after** `db-seed` because it needs the register to exist, and
-**before** `iam-register` and `sanity`.
+Certify's schema is not created by a Job. The **`certify-db-init` init container** in the Certify
+Deployment applies it, from the ConfigMap `commons-services-certify-db-init-sql`, before Certify
+starts: keymanager tables and key policies, and only when they are absent. It seeds **no**
+`credential_config` — modules register those.
+
+Weights matter: the bootstrap runs **after** `db-seed` because it sets a flag on the register, which
+must exist by then. `iam-register` runs **before** `db-seed`, because the seed calls the staff API and
+those calls are authorised through IAM. `sanity` runs last.
 
 Jobs with `hook-delete-policy: hook-succeeded` remove themselves on success, so a completed
 `registrant-auth-bootstrap` or `agent-vc-register` will **not** appear in `kubectl get jobs`. Use
@@ -181,10 +246,17 @@ Jobs with `hook-delete-policy: hook-succeeded` remove themselves on success, so 
 
 ## 5. Testing the deployment
 
-**Automatic.** The registry's `sanity` job runs as an install hook and fails the install if the wiring
-is wrong — `/ping`, OpenAPI, the issuance routes present only when enabled, protected endpoints
-rejecting anonymous calls. No data is created. An opt-in `runE2e` mode walks the real chain
-(agent token → lookup → beneficiary authentication → issuance → PDF); **turn it off in production.**
+**Automatic.** The registry's `sanity` Job (**Run Sanity Tests**, on by default) runs as an install
+hook and fails the install if the wiring is wrong — `/ping`, OpenAPI, the issuance routes present
+only when enabled, protected endpoints rejecting anonymous calls. No data is created.
+
+**Opt-in e2e (registry platform only).** With `sanity.runE2e` the suite also issues a credential
+and, when wallet issuance is on, plays the wallet's side against Certify. It needs
+`sanity.agentPassword` and an agent user named by `sanity.agentUsername` (default `sanity-agent`) in
+the `agent` realm, which no chart creates; without them these tests skip. It marks the beneficiary
+as authenticated in the database rather than walking the eSignet login, and it leaves test data
+behind, so **keep it off in production**. The Agri Stack registries (Farmer, Crop Sown, Agents,
+Livestock) do not use it.
 
 **Manual, in order — each step proves the one before it:**
 
@@ -210,14 +282,15 @@ rejecting anonymous calls. No data is created. An opt-in `runE2e` mode walks the
      -H 'Content-Type: application/vc+cwt' --data 'aa'
    ```
 
-4. **Issue a credential** from the Agent Portal and print it.
+4. **Issue a credential** from the Agent Portal and print it. The beneficiary must be able to
+   authenticate at eSignet: with the mock identity system, their national ID must be one of its
+   identities (section 3.1).
 
-5. **Verify it** — upload the PDF or a photo to the portal's **Verify VC** card. Expect `SUCCESS` and
+5. **Verify it** — upload the PDF or a photo on the portal's **Verify Verifiable Credentials** card. Expect `SUCCESS` and
    the credential's contents.
 
-6. **Wallet download** (only if `walletIssuance.enabled`) — the sanity suite's
-   `test_e2e_wallet_issuance.py` performs the wallet's side of OpenID4VCI itself, so this is
-   covered without installing a wallet app. See
+6. **Wallet download** (only if `walletIssuance.enabled`) — scan the offer with a wallet app, or let
+   the opt-in e2e play the wallet. See
    [Wallet Handover](wallet-handover.md#testing-without-a-wallet-app).
 
 7. **Prove verification is real** — flip one character in the QR payload and confirm the verdict

@@ -93,7 +93,10 @@ Certify's published key rather than trusting anything asserted inside the token.
 What a `SUCCESS` does **not** cover:
 
 * **Revocation.** There is no status list. A credential is valid until it
-  expires (180 days by default) and cannot be cancelled.
+  expires and cannot be cancelled. The claim-169 QR on paper, which is what is
+  verified here, expires 180 days after issue; Certify sets that. The full
+  JSON-LD credential (as held in a wallet) is valid for two years by default
+  (`P730D`).
 * **Anything not in the QR.** The verdict applies to the claim-169 payload
   only — see [Phase 1 — Paper Credential](phase-1-paper-credential.md) for
   exactly which fields that is.
@@ -128,8 +131,9 @@ browser (reads QR, unwraps to hex)
 ```
 
 The browser never talks to `verify-service` directly — consistent with every
-other call the portal makes, and it keeps `verify-service` off the public
-network.
+other call the portal makes. `verify-service` itself is also published at
+`verify.<baseDomain>`, under `/v1/verify`, through an Istio Gateway and
+VirtualService of its own.
 
 {% hint style="warning" %}
 `verify-service` expects the **hex-encoded CWT**, not the Base45 string printed
@@ -244,7 +248,12 @@ React UI — and at the same `0.8.0` line Certify generates with.
 because the two sit on **opposite sides of a trust boundary**:
 
 * **Certify is issuer-side** — run by the issuing authority, one per
-  environment, never publicly exposed for issuance.
+  environment. Its VirtualService routes `/v1/certify`, `/.well-known/did.json`,
+  `/.well-known/jwks.json`, `/.well-known/openid-credential-issuer` and
+  `/.well-known/oauth-authorization-server` at `certify.<baseDomain>`, on the
+  `internal` gateway by default. [Wallet handover](wallet-handover.md) depends on
+  these routes: the citizen's wallet reads Certify's metadata at the last two and
+  redeems its offer at Certify, so the phone must be able to reach that gateway.
 * **Verify is verifier-side** — run by a **relying party**, potentially a
   different organisation in a different cluster.
 

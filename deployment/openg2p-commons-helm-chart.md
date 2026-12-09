@@ -57,7 +57,7 @@ Installs application services:
 | Component                 | Description                                                                        |
 | ------------------------- | ---------------------------------------------------------------------------------- |
 | **Superset**              | Data visualization and dashboards                                                  |
-| **eSignet**               | Digital signature service                                                          |
+| **eSignet**               | National-ID login service (OpenID Connect). Registries use it to authenticate a registrant, for example before a credential is issued |
 | **Mock Identity System**  | Mock identity provider for testing                                                 |
 | **Keymanager**            | Standalone MOSIP Keymanager (**off by default**). Turn it on with **Install Keymanager?** for PBMS, which signs G2P Bridge disbursement requests with it, or for a registry whose partner key backend is `keymanager`. Registries and Agri Stack don't use it; eSignet, the mock identity system and Inji Certify carry their own keymanager |
 | **ODK Central**           | Data collection                                                                    |
@@ -65,6 +65,8 @@ Installs application services:
 | **Artifactory**           | Artifact repository                                                                |
 | **OpenG2P IAM Service**   | Identity and access management API                                                 |
 | **OpenG2P Audit Manager** | Centralized audit event collector (Kafka-backed, stores audit trail in PostgreSQL) |
+| **Inji Certify**          | Issues and signs verifiable credentials; one issuer per environment (**Install Inji Certify?**, on by default) |
+| **Inji Verify**           | Its `verify-service` only, which checks a presented credential (**Install Inji Verify?**, on by default) |
 | **Partner Management**    | Central registry of partners, their public keys and their access policies — onboarding, key and policy changes approved here, key rotation, plus the unauthenticated internal key and policy fetch API other modules use (deployed as `commons-services-pm-*`) |
 
 ## Installing on Rancher
@@ -99,6 +101,7 @@ The `keycloak-init` job creates:
 * **`master` realm** - with `openg2p-admin` login and admin themes
 * **`staff` realm** - with `staff-portal` login and admin themes, containing OIDC clients (each chart owns its own — base creates `openg2p-kafka`, `openg2p-minio`; services creates `openg2p-superset`, `openg2p-odk`, `staff-portal`):
   * `openg2p-kafka`, `openg2p-minio`, `openg2p-superset`, `openg2p-odk`, `staff-portal`
+* **`agent` realm** (commons-services) - with `agent-portal` login and admin themes, containing the confidential `agent-portal` client with the client roles `register:issue_credential` and `register:verify_credential`. Agents log in to the registries' Agent Portal here
 * **the staff user `admin`** (commons-base), with the password `admin`, to be changed at first login. It is configuration, created in production too; each registry gives it its administrator roles. Demo staff users come only with a registry's sample data.
 
 ### Sample data
@@ -197,7 +200,7 @@ By default, **commons-base** installs an embedded PostgreSQL (Bitnami chart) ins
 
 The `postgres-init` job (running as a regular Kubernetes Job) connects to PostgreSQL using the **superuser** credentials and creates:
 
-* Databases (one per service): `superset`, `odkdb`, `mosip_keymgr`, `mosip_mockidentitysystem`, `mosip_esignet`, `keycloak`, plus `<release>_iam` and `<release>_auditmanager` from the services chart
+* Databases (one per service): `superset`, `odkdb`, `mosip_keymgr`, `mosip_mockidentitysystem`, `mosip_esignet`, `keycloak`, plus `<release>_iam` and `<release>_auditmanager` from the services chart, and `inji_certify` (created by Inji Certify's own `certify-pg-init` Job)
 * One database user per database, with a randomly generated password
 * Per-user secrets in Kubernetes (`superset-db-user`, `odk-db-user`, `keymgr-db-user`, `keycloak-db-user`, `commons-services-iam`, `commons-services-auditmanager`, etc.) — services read these for their own connections
 
