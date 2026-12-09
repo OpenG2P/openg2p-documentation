@@ -163,7 +163,7 @@ Internal users keep reaching `/public/` on the Master Data staff API host (`mast
 
 ## Remove test leftovers
 
-If the test ran on this install: [Testing: clean up](testing.md#clean-up). Also remove the registries' sanity partner `PARTNER_CM_SANITY` if the sanity tests ran. Sample data cannot be removed cleanly: an install that loaded it is installed fresh ([Sample Data](sample-data.md#in-production)).
+If the test ran on this install: [Testing: clean up](testing.md#clean-up). Also disable the partner `PARTNER_CM_SANITY` in Partner Management if this install ran the Consent Manager's former e2e sanity (Consent Manager `0.0.0-develop.103` or older, **Run Full E2E** on). Sample data cannot be removed cleanly: an install that loaded it is installed fresh ([Sample Data](sample-data.md#in-production)).
 
 ## Keep
 
