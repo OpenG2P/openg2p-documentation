@@ -31,7 +31,7 @@ A register or program register may have **multiple intake forms**, each designed
 | ---------------- | ------------------------------------------------------------------------------ |
 | **tab\_id**      | Primary key. Uniquely identifies a tab.                                        |
 | **register\_id** | Register to which the tab belongs.                                             |
-| **tab\_label**   | Label displayed in the UI (translated when language configuration is present). |
+| **tab\_label**   | A translation key, lowercase letters, digits and underscores only (e.g. the tab's own `tab_id`). The staff portal shows its translation from the registry's languages (`domain_translation`). Display text such as `Profile` is refused: [why](../../contracts-that-fail-silently.md#id-11.-a-register-tabs-label-is-a-translation-key). |
 | **tab\_order**   | Display order. Lower values appear first.                                      |
 
 ***

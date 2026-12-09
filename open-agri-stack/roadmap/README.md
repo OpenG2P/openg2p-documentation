@@ -82,6 +82,7 @@ The longer designs are on their own pages: [Generic Exchange](generic-exchange.m
   *Design:* registries read the catalogue only through its API ([consumers](../../platform/platform-services/master-data-service/consumers.md)).
 * **Catalogue: edit rights per publisher** — only the dataset's publisher (department) edits and approves it, instead of anyone with the catalogue permissions. *Design:* not designed yet.
 * **Public catalogue on the internet** — a public gateway, DNS and TLS, and the choice of which datasets go public; decide whether a published version not yet in effect stays hidden from `/public`. *Design:* [public catalogue](../../platform/platform-services/master-data-service/public-catalogue.md).
+* **Activity register screens from configuration** — what varies between activity registers set in the activity configuration (tabs shown and their labels, list columns, the context and summary pages), and the record form drawn with the platform's widget library, as register forms are, so no registry needs UI code; today's screens stay the default. *Design:* proposed ([Activity Register UI Configuration](../../products/registry/registry/design/activity-register-ui-configuration.md)).
 
 ## Phase 3 — Many departments, other stacks, conveniences
 

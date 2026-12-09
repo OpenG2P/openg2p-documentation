@@ -238,6 +238,25 @@ Two habits that make this class of problem self-limiting:
   poisons the surrounding transaction and the final `COMMIT` rolls back
   everything the loader did.
 
+## 11. A register tab's label is a translation key
+
+`g2p_register_ui_tabs.tab_label` must be lowercase letters, digits and
+underscores (e.g. `agent_profile_tab`, usually the tab's own `tab_id`), and the
+text the staff portal shows comes from the registry's English (and other)
+`domain_translation`, keyed by that label. Intake form tabs have no such rule.
+
+**Symptom:** a label like `Profile` seeds without complaint and even renders the
+first time. The platform caches tab metadata, and when it reads a tab back from
+the cache it checks the label: from then on, opening a record shows
+`SYS-ERR-001 - UNEXPECTED_ERROR`, and the staff API logs "tab_label must be
+lowercase with underscores only". A key with no translation shows the key itself
+as the tab's name.
+
+**Check:** assert every `tab_label` in the seed SQL matches `^[a-z][a-z0-9_]*$`
+and has an entry in the registry's `domain_translation`. Note that
+`registry_languages` seed files replace the whole translation set: add the tab
+texts in the same file, or in one that sorts after it.
+
 ## The check suite
 
 None of these need a cluster, a database or credentials — they read the
@@ -258,6 +277,7 @@ them into CI on every push:
 | register ids are consistent across metadata files | typo'd frozen UUIDs |
 | consent scopes exist in the outbound template | §4 |
 | AWE policy keys match between registry and AWE seeds | §9 |
+| every register `tab_label` is a lowercase key with a translation | §11 |
 | every seed `INSERT` has `ON CONFLICT` | §6 |
 | templates referenced by metadata exist on disk | missing template |
 | the `RP_VERSION` pin is identical everywhere | image/chart drift |
