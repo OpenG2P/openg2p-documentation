@@ -103,7 +103,7 @@ registries can share a namespace.
 
 ## 4. Turn on the demo data
 
-Three kinds of data, for three different purposes. This is the part most often
+Two kinds of data, for two different purposes. This is the part most often
 misunderstood:
 
 <table>
@@ -118,11 +118,6 @@ misunderstood:
       <td><strong>Bulk</strong></td>
       <td>Tens or hundreds of thousands of invented records, so dashboards and maps have volume. Nobody reads an individual row.</td>
       <td><code>analytics.bulkSample.enabled</code></td>
-    </tr>
-    <tr>
-      <td><strong>Sanity</strong></td>
-      <td>A handful of fixtures the e2e suite creates to test itself. Off by default. Needs sample data: its test user joins the sample approval policies.</td>
-      <td><code>registry.sanity.runE2e</code></td>
     </tr>
   </tbody>
 </table>
@@ -172,20 +167,10 @@ Concepts: [Reporting views](../../../../../platform/platform-services/reporting-
 · [Map drill-down](../../../../../platform/platform-services/reporting-and-analytics/map-drill-down.md)
 · [Setting up reporting](../../../../../platform/platform-services/reporting-and-analytics/setting-up-reporting.md)
 
-## 6. Run the sanity suite
+## 6. Read the sanity checks
 
-Off by default because it seeds persistent fixtures. In a sandbox, turn it on —
-it is the fastest way to know the whole chain works:
-
-```yaml
-registry:
-  sanity:
-    enabled: true
-    runE2e: true
-```
-
-It exercises the signed DCI path with consent enforcement, and a change request
-through AWE approval to applied change, history row and audit trail.
+The sanity suite runs on every install and upgrade: smoke checks that the APIs
+are up and DCI search is served. It creates no data. Read its result:
 
 ```bash
 kubectl -n <namespace> logs job/<release>-sanity
@@ -206,7 +191,7 @@ Work down this list; each failure points somewhere specific.
 | A sample record opens and shows data | Sample data did not load, or the fields disagree |
 | Dashboards show numbers | Reporting views, or bulk data missing |
 | The map drills down | MDS hierarchy missing or geo columns absent from the views |
-| The sanity job passed | Read its log — it narrates each step |
+| The sanity job passed | Read its log: each check is titled, with its result |
 
 Once all of these pass, your registry works. Now install it properly:
 

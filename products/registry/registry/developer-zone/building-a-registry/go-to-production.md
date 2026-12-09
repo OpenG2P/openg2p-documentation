@@ -11,9 +11,8 @@ You do not build anything different. You install with every demo switch off, a
 real country pack, and pinned versions.
 
 {% hint style="danger" %}
-**Never promote a sandbox namespace to production.** Demo records and sanity
-fixtures cannot be cleanly separated from real registrants afterwards — sanity
-fixtures in particular are deliberately never deleted. Install fresh.
+**Never promote a sandbox namespace to production.** Demo records cannot be
+cleanly separated from real registrants afterwards. Install fresh.
 {% endhint %}
 
 ## 1. Pin a frozen version
@@ -66,8 +65,7 @@ registry:
     loadSampleData: false    # no demo records
     loadImages: false        # no demo photos
   sanity:
-    enabled: false           # or true with runE2e:false for a smoke check
-    runE2e: false            # NEVER true in production
+    enabled: true            # smoke checks; create nothing
 analytics:
   bulkSample:
     enabled: false           # no invented records
@@ -98,7 +96,7 @@ outward signal is a field in the DCI response header.
 
 Detail: [Partner APIs](../../design/partner-apis.md)
 
-One more to decide: `global.partnerDataScopesPublicGetEnabled` (on by default) lets anyone who can reach the partner API list the data scope catalogue — field names, no data. Turn it off if field names must stay private ([why it is on](../../design/data-scopes.md)).
+One more to know: anyone who can reach the partner API can read the registry's data scope list (field names, never records), because Partner Management reads it without a signature ([who can read the scope list](../../design/data-scopes.md#who-can-read-the-scope-list)).
 
 ## 5. Point at the production commons
 
@@ -139,7 +137,6 @@ Then verify **emptiness as well as function**:
 |---|---|
 | Registers, tabs and sections render | Metadata seeded |
 | Record search returns **nothing** | No demo data — this is the point |
-| No `SANITY-*` record exists | Sanity fixtures never ran |
 | Staff sign-in works; `admin`'s password changed; no demo staff users (`alex.carter`…) | Keycloak. Demo users come only with sample data |
 | Dashboards render (empty until real data) | Reporting views exist |
 | A DCI search without consent (and none held by the Consent Manager) is **rejected** | Enforcement gates on |
@@ -170,7 +167,6 @@ Then verify **emptiness as well as function**:
 | Country pack | Sample pack, samples on | Real hierarchy, samples off |
 | Sample data | On | **Off** |
 | Bulk data | On | **Off** |
-| Sanity e2e | On | **Off** |
 | Metadata seeding | On | **On** |
 | DCI templates | On | **On** |
 | Enforcement gates | On | **On** |

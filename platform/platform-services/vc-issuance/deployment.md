@@ -250,14 +250,6 @@ Jobs with `hook-delete-policy: hook-succeeded` remove themselves on success, so 
 hook and fails the install if the wiring is wrong — `/ping`, OpenAPI, the issuance routes present
 only when enabled, protected endpoints rejecting anonymous calls. No data is created.
 
-**Opt-in e2e (registry platform only).** With `sanity.runE2e` the suite also issues a credential
-and, when wallet issuance is on, plays the wallet's side against Certify. It needs
-`sanity.agentPassword` and an agent user named by `sanity.agentUsername` (default `sanity-agent`) in
-the `agent` realm, which no chart creates; without them these tests skip. It marks the beneficiary
-as authenticated in the database rather than walking the eSignet login, and it leaves test data
-behind, so **keep it off in production**. The Agri Stack registries (Farmer, Crop Sown, Agents,
-Livestock) do not use it.
-
 **Manual, in order — each step proves the one before it:**
 
 1. **Certify is up and knows its types**
@@ -289,8 +281,9 @@ Livestock) do not use it.
 5. **Verify it** — upload the PDF or a photo on the portal's **Verify Verifiable Credentials** card. Expect `SUCCESS` and
    the credential's contents.
 
-6. **Wallet download** (only if `walletIssuance.enabled`) — scan the offer with a wallet app, or let
-   the opt-in e2e play the wallet. See
+6. **Wallet download** (only if `walletIssuance.enabled`) — scan the offer with a wallet app and
+   type the code the agent reads out; the credential appears in the wallet. Without a wallet app,
+   make the wallet's calls yourself: see
    [Wallet Handover](wallet-handover.md#testing-without-a-wallet-app).
 
 7. **Prove verification is real** — flip one character in the QR payload and confirm the verdict

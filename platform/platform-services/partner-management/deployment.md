@@ -113,10 +113,13 @@ staffPortalApi:
 * `data_controller` — scopes only, required: the policy's data controller,
   exactly as the registry reports it (a mismatch shows as the source's error).
 * `url` — read with an unsigned `GET` from the staff-portal-api (in-cluster
-  service names work). A registry source needs that registry's **Allow Unsigned
-  Read of Data Scope Catalogue** (on by default in the registry chart): PM has
-  no signing key, so it cannot use the signed `POST`. If the registry has turned
-  it off, the source shows `HTTP 403` and the form falls back to free text.
+  service names work). PM has no signing key, so it cannot use the registry's
+  signed `POST`; registries serve the unsigned `GET` for this ([who can read the
+  scope list](../../../products/registry/registry/design/data-scopes.md#who-can-read-the-scope-list)).
+  If the read fails (e.g. a registry on Registry Platform `1.3.0-rc.894` or older
+  with **Allow Unsigned Read of Data Scope Catalogue** off), the source shows the
+  error, **Allowed scopes** becomes a text box for typed scope IDs, unchecked,
+  and the request carries a warning for the approver.
 * `label` — shown in the portal.
 
 In Rancher, **Catalogue Sources** is a text field: paste the same list as YAML

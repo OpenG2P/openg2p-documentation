@@ -103,38 +103,16 @@ or empty — the partner receives HTTP `200` and no error appears anywhere in th
 chain. Renaming a section retires its default scope.
 
 **Check:** `POST /partner/data_scopes` (signed) lists every scope ID; every scope named in a
-partner's Partner Management policy, in `registry.sanity.dataScopes` and in `deniedScopes` must be there.
+partner's Partner Management policy must be there.
 Ship named scopes in the catalogue if partners need IDs that survive UI changes.
 
-## 5. The sanity suite's chart values
-
-`fixtures.py` is a contract on the Python side, and Phase 1 step 6 says so. The
-**chart** side has its own, and three of the keys are actively misleading:
-
-| Key | Type | Note |
-|---|---|---|
-| `registry.sanity.farmerRegisterId` | string | **This is the register id**, whatever your registry is about. Named for the registry the harness was first written against; the subchart helpers, the suite's `cfg` object and every variant's override use this spelling. Leave it unset and the suite runs against the reference registry's id |
-| `registry.sanity.dataScopes` | **comma-separated string** | Not a YAML list. A list renders into the env var as Go map syntax |
-| `registry.sanity.deniedScopes` | **comma-separated string** | Same. Must name real scopes in your catalogue (signed `POST /partner/data_scopes`) that cover seeded fields, or the filtering test fails |
-| `registry.sanity.regType` | string | Your register mnemonic — goes into the DCI envelope as `reg_type` |
-| `registry.sanity.regRecordType` | string | The DCI record type |
-| `registry.sanity.crTabId` / `crSectionId` | string | A real, **editable** section of yours, or the change-request test's write is rejected |
-| `registry.sanity.searchText` | string | The injected record's `functional_record_id`. Must equal what `data_seed.py` writes |
-
-**Symptom:** left at the defaults, these are the *reference registry's* values.
-The suite passes or fails for reasons that have nothing to do with your registry.
-
-**Check:** after `helm template`, grep the rendered output for
-`SANITY_FARMER_REGISTER_ID` and `SANITY_DCI_REG_TYPE` and assert they carry your
-values — a mistyped values key renders happily with the subchart default.
-
-## 6. Raw SQL does not get `search_text`
+## 5. Raw SQL does not get `search_text`
 
 `G2PRegister.__declare_last__` registers `before_insert` / `before_update`
 listeners that rebuild `search_text` and `record_name` from your domain service.
 
 **They fire for ORM writes only.** Anything writing raw SQL — your
-`load_sample_data.py`, the sanity `data_seed.py`, a bulk import — must build
+`load_sample_data.py`, a bulk import — must build
 `search_text` itself.
 
 **Symptom:** the records exist and are unfindable. The DCI search is
@@ -142,9 +120,9 @@ listeners that rebuild `search_text` and `record_name` from your domain service.
 and the staff-portal search returns nothing.
 
 The same applies to `G2PGeo.geo_lowest_level_value_id`, whose `@validates` hook
-builds `geo_code_hierarchy_json` — see §8.
+builds `geo_code_hierarchy_json` — see §7.
 
-## 7. Seed SQL runs with `ON_ERROR_STOP=0`
+## 6. Seed SQL runs with `ON_ERROR_STOP=0`
 
 The db-seed entrypoint runs each file as:
 
@@ -165,7 +143,7 @@ applied. Screens that existed before the upgrade quietly stop appearing.
 plus a `WHERE EXISTS` filter on the parent row, because AWE's database is shared
 across registries. See [Concepts → Database scripts](concepts/README.md#database-scripts).
 
-## 8. Geography must be resolved, not computed
+## 7. Geography must be resolved, not computed
 
 A sample person from Master Data carries geography as its unit's **P-code**
 (`geo_pcode`). The registry stores an id, plus the resolved hierarchy in
@@ -188,7 +166,7 @@ API (never its database), and write both `geo_lowest_level_value_id` and
 `geo_code_hierarchy_json` explicitly. A P-code Master Data does not know is an
 error: stop with the reason rather than write a record that points nowhere.
 
-## 9. Datasets and enums must agree
+## 8. Datasets and enums must agree
 
 A coded field's dropdown reads its options **live from Master Data** — the list
 named by its `attribute_id`, which MDS loaded from the country pack. The registry
@@ -226,7 +204,7 @@ and keeping the two identical is manual. Editing `domain.json` alone changes
 nothing.
 {% endhint %}
 
-## 10. The AWE policy key is a string join across two databases
+## 9. The AWE policy key is a string join across two databases
 
 Your registry binds a register to a policy by `policy_key` in
 `meta_data/awe-integration/`; AWE creates the policy under that key in
@@ -239,7 +217,7 @@ pending forever, with nothing to explain why.
 **Check:** extract the keys from both files and assert the bound set is a subset
 of the created set.
 
-## 11. Platform table shapes
+## 10. Platform table shapes
 
 When your loader or fixture writes to a platform table, these are the details
 that are not guessable:
@@ -263,7 +241,7 @@ Two habits that make this class of problem self-limiting:
 ## The check suite
 
 None of these need a cluster, a database or credentials — they read the
-repository (and, for the §9 code checks, a checkout of the country pack in
+repository (and, for the §8 code checks, a checkout of the country pack in
 openg2p-data), and they run in well under a second. Add them as
 `test/test_metadata_consistency.py` alongside the inherited pin guard, and wire
 them into CI on every push:
@@ -272,21 +250,21 @@ them into CI on every push:
 |---|---|
 | every `widget-data-path` names a real column | §1 |
 | every table `column-key` names a real column | §1 |
-| every dropdown `attribute_id` exists in the country pack | §9 |
-| enum values and loader/template codes exist in the pack | §9 |
-| generated translations cover every UI key | §9 |
+| every dropdown `attribute_id` exists in the country pack | §8 |
+| enum values and loader/template codes exist in the pack | §8 |
+| generated translations cover every UI key | §8 |
 | every section is reachable from a tab | invisible sections |
 | tab-sections reference existing tabs and sections | dangling references |
 | register ids are consistent across metadata files | typo'd frozen UUIDs |
 | consent scopes exist in the outbound template | §4 |
-| AWE policy keys match between registry and AWE seeds | §10 |
-| every seed `INSERT` has `ON CONFLICT` | §7 |
+| AWE policy keys match between registry and AWE seeds | §9 |
+| every seed `INSERT` has `ON CONFLICT` | §6 |
 | templates referenced by metadata exist on disk | missing template |
 | the `RP_VERSION` pin is identical everywhere | image/chart drift |
 | every Dockerfile declares a pin | a floating base image |
 
 {% hint style="success" %}
-The sanity suite proves a **deployed** registry works, and needs a cluster,
-commons-services and Keycloak admin. These prove the **repository** is coherent,
+The sanity suite proves a **deployed** registry is serving. These prove the
+**repository** is coherent,
 and they do it before anything is published. You want both.
 {% endhint %}

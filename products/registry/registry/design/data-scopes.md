@@ -117,7 +117,7 @@ A section scope follows its section: when a section's widgets change, the scope 
 
 The catalogue holds field references, never values.
 
-* **Partner API:** `POST /partner/data_scopes` with a signed partner envelope (`header`, `message`, `signature`, checked like every other partner call). The unsigned `GET /partner/data_scopes` is **on in the chart by default**: the catalogue holds no data, partners need it anyway, and Partner Management, which has no signing key, reads it to offer scopes as a checklist when policies are written. A deployment that wants its field names private turns it off (**Allow Unsigned Read of Data Scope Catalogue**, `global.partnerDataScopesPublicGetEnabled`): the GET then answers HTTP 403 pointing to the POST, and PM falls back to free text.
+* **Partner API:** `POST /partner/data_scopes` with a signed partner envelope (`header`, `message`, `signature`, checked like every other partner call), and `GET /partner/data_scopes` without a signature, for Partner Management ([who can read the scope list](#who-can-read-the-scope-list)).
 * **Staff API:** `GET /data_scopes` (and `POST /data_scopes/get_data_scopes`), for staff tools; the registry's staff portal has no page for it yet.
 
 ```json
@@ -146,6 +146,19 @@ The catalogue holds field references, never values.
 ```
 
 `fields` is what the catalogue says; `resolved_fields` is the concrete field list (sections expanded) that enforcement uses.
+
+
+### Who can read the scope list
+
+The list holds scope IDs, labels and the field names each scope covers, never a record.
+
+* **Partners** read it with the signed `POST`.
+* **Partner Management** reads it with the unsigned `GET`. It has no signing key (only partners do), and it needs the list to show a registry's scopes as a checklist when its staff write a partner's access policy, and to check new policies against it. It reads a registry's list only if its [Catalogue Sources](../../../../platform/platform-services/partner-management/deployment.md#catalogue-sources) name that registry.
+* **Anyone else who can reach the Partner API** can read it too, through the same unsigned `GET`: the registry cannot tell Partner Management from any other caller without a signature. They learn what kinds of data the registry holds, not any person's data: every record still needs a signed request and the person's consent.
+
+The registry always serves the unsigned `GET`; there is no switch. Registry Platform versions up to `1.3.0-rc.894` had one, **Allow Unsigned Read of Data Scope Catalogue** (`global.partnerDataScopesPublicGetEnabled`, on by default).
+
+Keeping the list private (signed partners only) is on the [roadmap](../../../../open-agri-stack/roadmap/README.md#to-decide-or-explore).
 
 ## Where to see them
 

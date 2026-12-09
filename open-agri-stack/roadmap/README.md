@@ -117,6 +117,7 @@ The longer designs are on their own pages: [Generic Exchange](generic-exchange.m
 * **Agricultural data standards per dataset** — AGROVOC, ICC, CPC/FAOSTAT, EPPO, BBCH and others: map our codes (SKOS matches) or adopt the standard's ([standards](../architecture/standards.md#todo-agricultural-data-standards-for-the-catalogues)).
 * **Agri input datasets** — fertilisers, pesticides and equipment as country-pack datasets when a deployment needs them; no code change ([typed fields](../../platform/platform-services/master-data-service/concepts.md#typed-fields)).
 * **Catalogue APIs for other tools** — OGC API – Features for geography; OData for BI tools, when their users ask.
+* **A private data scope list** — an option for a registry to serve its data scope list to signed partners only, with Partner Management reading it through its own login (e.g. to the registry's Staff API, which already lists the scopes) so its policy checklist keeps working. Today anyone who can reach the Partner API can read the list: field names, never records ([who can read the scope list](../../products/registry/registry/design/data-scopes.md#who-can-read-the-scope-list)).
 * **API gateway product** — only if a common portal, keys, analytics or billing across many partner-facing APIs are needed, or a national API gateway is mandated ([Networking and Gateway](../architecture/networking-and-gateway.md)).
 
 ## Build and tooling

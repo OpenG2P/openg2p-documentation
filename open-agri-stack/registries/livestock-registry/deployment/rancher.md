@@ -57,11 +57,10 @@ The defaults suit a production-like install. Change only these.
 * **Install ID Generator?** and **Enable DB Seed** on: the ID generator issues Animal and Vet IDs, and the seed is the registry's configuration.
 * **Install Staff Portal API?**, **Install Staff Portal UI?** and **Install Partner API?** on: staff keep the animals in the portal, and partners search and vets' systems send events through the partner API.
 * **Use AWE for Approvals** on: new animals and vets, and changes to them, are approved in AWE ([Adding an animal and approving it](#adding-an-animal-and-approving-it)).
-* **Verify Partner Signature**, **Enforce Consent** and **Allow Unsigned Read of Data Scope Catalogue** on: partners read animals only with the farmer's consent, and see the catalogue of what can be shared.
+* **Verify Partner Signature** and **Enforce Consent** on: partners read animals only with the farmer's consent.
 * **Install Beneficiary Portal API?** and the Agent Portal off: farmers do not use this registry directly, and it issues no credentials.
 * **Install Registry Connector?** on (the default): the platform's ingestion gateway (ODK Central, webhooks, event buses into the partner API). Keep the defaults of **Registry Connector Hostname** (`<release>-connector.<domain>`) and **Partner API Service** (`<release>-partner-api`). It queues its work in the registry's own Redis (`<release>-redis-master`, database 1; the registry's own tasks use database 0), so the connectors of different registries never share a queue. Records it pushes are refused while **Verify Partner Signature** is on: the connector does not yet sign them the way the partner API checks.
 * **ODK Central**: nothing to set. The registry pulls ODK submissions only for forms mapped to an activity register, and none ships for events: they come from staff and from vets' systems through the partner API. To collect events (e.g. vaccinations in the field) with ODK, add a mapping and follow [pulling activities from ODK Central](../../../../products/registry/registry/features/activity-register.md#pulling-activities-from-odk-central).
-* **Sanity - Run Full E2E** off: the platform's e2e tier seeds and searches a reference-registry record this registry does not have.
 * **Load Sample Images** and **Optional Seeds**: this registry ships none.
 
 The IDs' lengths and the DCI search fields are YAML settings ([Customisation](../customisation.md)).

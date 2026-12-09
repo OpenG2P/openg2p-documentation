@@ -57,7 +57,6 @@ The defaults suit a production-like install. Change only these.
 | --- | --- | --- |
 | **Base Domain** | Your environment's domain | Every hostname derives from it. Default `<namespace>.openg2p.org` |
 | **Load Sample Data** (+ **Load Sample Images**) | On for a demo only | Sample farmers from Master Data's sample people ([data seeding](data-seeding.md#sample-data)) |
-| **Sanity - Run Full E2E** | Off | The Farmer Registry does not use the platform's e2e tier: it would seed and search a reference-registry record ([sanity testing](sanity-testing.md)) |
 | **Verifiable Credentials (Agent Portal)** | Off if farmer credentials are not issued, or eSignet and Inji Certify are not installed | On in this chart |
 | **AWE Approver User Password** | Your own | The initial password of the demo staff users, among them the change-request approvers. Only with Load Sample Data |
 
@@ -96,7 +95,7 @@ Add `--devel` to install a `0.0.0-develop.N` version.
 ## Before going to production
 
 * Keep **Verify Partner Signature** and **Enforce Consent** on.
-* Keep sample data, sample images and **Sanity - Run Full E2E** off ([An empty install](../../registry/deployment/country-data-and-seeding.md#an-empty-install-for-production)). On commons-services, turn **Load Sample People** off.
+* Keep sample data and sample images off ([An empty install](../../registry/deployment/country-data-and-seeding.md#an-empty-install-for-production)). On commons-services, turn **Load Sample People** off.
 * Set up the approval policies in AWE's admin portal with your officials: the shipped ones (`awe_meta_data/`, naming `alex.carter` and `nina.patel`) are sample data, loaded only with **Load Sample Data** ([Approval policies and demo staff](../../registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
 * Never promote a demo namespace to production. Install fresh.
 

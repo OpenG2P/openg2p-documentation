@@ -62,6 +62,7 @@ A credential offer is the credential, to whoever redeems it first. The `tx_code`
 * **Read it aloud. Never print it beside the QR**, or it protects nothing.
 * Keep the offer **short-lived** (default 300s) — an offer left on a screen is a credential waiting to be claimed.
 * The pre-authorized code is **single-use**, which limits a race to one winner but does not prevent the wrong person being that winner.
+* **One wrong code spends the offer.** If the citizen mistypes the code, Certify refuses it and then refuses the right code too, so the wallet cannot download the credential. The agent makes a new offer, which comes with a new code. Guessing the code therefore gets one try, not a million.
 
 ## What the citizen's wallet must support
 
@@ -97,9 +98,15 @@ This is a real difference from paper, where the API sees the issued credential a
 
 ## Testing without a wallet app
 
-The wallet's part is plain HTTP — redeem, prove, fetch — with nothing app-specific in it. `test/sanity/tests/test_e2e_wallet_issuance.py` therefore **acts as the wallet**: it generates its own keypair, performs those three calls against Certify, and asserts the returned credential is bound to **the key it generated**. It also checks that an offer is refused without beneficiary authentication, and that a pre-authorized code cannot be redeemed twice.
+The wallet's part is plain HTTP, with nothing app-specific in it, so a short script can play the wallet against a real offer:
 
-It runs only in the registry platform's opt-in e2e (`sanity.runE2e`, with `sanity.agentPassword` set; see [Deployment](deployment.md)). That proves the issuance chain without installing anything. It does not prove a particular wallet app's UI.
+1. Read the offer: the `credential_offer_uri` in the QR returns the issuer, the credential type and the pre-authorized code.
+2. Read the issuer's metadata at `<issuer>/.well-known/openid-credential-issuer` and the token endpoint from `<issuer>/.well-known/oauth-authorization-server`. Both must answer at the issuer's bare URL, which is what a wallet asks for.
+3. Exchange the pre-authorized code and the code the agent read out for an access token.
+4. Generate a key pair, sign a proof JWT with it (the token's `c_nonce`, the issuer as audience, the public key in the header) and request the credential.
+5. Check the credential's `credentialSubject.id` is the `did:jwk` of **your** key, then post it to the verifier and expect `SUCCESS`.
+
+Then check the refusals: the same offer cannot be redeemed twice, and one wrong code spends it. This proves the issuance chain without installing anything. It does not prove a particular wallet app's UI.
 
 ## Where this sits
 

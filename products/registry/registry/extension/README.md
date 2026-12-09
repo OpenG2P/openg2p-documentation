@@ -29,7 +29,7 @@ The platform ships everything a registry needs, in-built and complete:
 | **Helm chart**         | One chart, `openg2p-registry`, that deploys any registry. No per-registry chart copy.                                           |
 | **Docker images**      | The full set of runtime images, published and versioned together.                                                               |
 | **Seeding**            | A `db-seed` image + machinery; the reference registry's seed ships with it.                                                     |
-| **Tests**              | A sanity/e2e suite (`sanity-tests` image) that verifies a running registry end to end.                                          |
+| **Tests**              | Smoke checks (`sanity-tests` image) that verify a running registry's APIs are up and wired.                                     |
 
 A domain registry (social registry, farmer registry, disability registry, …) is created by **extending** this — supplying only its domain model, seed data, tests and a small deploy overlay. See [Extending into a new registry](extending-into-a-new-registry.md).
 

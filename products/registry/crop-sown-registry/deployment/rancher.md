@@ -57,7 +57,6 @@ The defaults suit a production-like install. Change only these.
 **Leave as they are:**
 
 * **Install ID Generator?** and **Enable DB Seed** on. The ID generator issues Cluster IDs, and the seed is the registry's configuration and uploads the templates, without which every DCI search fails. (Versions on Registry Platform `0.0.0-develop.847` or older also show **Load Templates to Object Store**: keep it on.)
-* **Sanity - Run Full E2E** off. The platform's e2e tier seeds an entity record this registry does not have.
 * **Load Sample Images** and **Optional Seeds**: this registry ships none.
 * The ID generator's unused platform pools (`individual`, `household`, `farmer`) are harmless.
 
@@ -89,9 +88,8 @@ registry:
 
 ### Production
 
-* Keep **Load Sample Data** and **Load sample crop seasons** off, and **Sanity - Run Full E2E** off.
+* Keep **Load Sample Data** and **Load sample crop seasons** off.
 * Keep **Verify Partner Signature** and **Enforce Consent** on.
-* **Allow Unsigned Read of Data Scope Catalogue** is on by default: anyone who can reach the partner API can list the scopes (field names, no data). Turn it off to keep them private; Partner Management then takes scopes as free text.
 * Set up the Cluster approval policies in AWE's admin portal, with the country's approvers: without sample data none are loaded, and a new cluster is refused until they exist ([Customisation](../customisation.md#clusters)).
 
 {% hint style="danger" %}

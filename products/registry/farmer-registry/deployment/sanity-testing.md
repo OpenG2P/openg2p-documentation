@@ -9,8 +9,6 @@ This page lists the steps and choices. What the tests check: [Testing & the sani
 
 The Farmer Registry runs the registry platform's smoke tests, from the platform's own image, as the Job `<release>-sanity` on every install and upgrade (**Run Sanity Tests**, on by default). They check that the Partner API is live and serves DCI search, and that the agent portal's API is live and refuses to issue a credential without a login. They need no login and create nothing, so they are safe in every environment, including production.
 
-Leave **Sanity - Run Full E2E** off. The platform's opt-in e2e tier seeds and searches a record of the platform's reference registry, not a farmer, so it does not apply here.
-
 By default a failing test fails the install (**Sanity - Fail the Deploy on Test Failure**). Turn that off only where an unverified deploy is better than a failed one.
 
 ## Read the results
