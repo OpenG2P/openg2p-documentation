@@ -23,8 +23,8 @@ By the end you will have:
 * Cluster Keycloak and IAM port-forwarded to your laptop
 * A local Postgres holding `registry_db` + `openg2p_gen2_master_data_db`
 
-You will **not** install MinIO. The document/template endpoints that need
-it are out of scope for the audit integration smoke test.
+You will **not** install an S3 object store. The document/template endpoints
+that need it are out of scope for the audit integration smoke test.
 
 ---
 
@@ -222,12 +222,12 @@ REGISTRY_STAFF_PORTAL_API_KEYCLOAK_CLIENT_ID=<actual-client-id>
 COMMON_OAUTH_OPENID_CONFIG_URL=http://localhost:8080/realms/<realm>/.well-known/openid-configuration
 COMMON_AUTH_PROVIDER_API_URL=http://localhost:9090
 
-# MinIO — placeholders (we won't hit document endpoints)
-REGISTRY_STAFF_PORTAL_API_MINIO_ENDPOINT=localhost:9000
-REGISTRY_STAFF_PORTAL_API_MINIO_ACCESS_KEY=admin
-REGISTRY_STAFF_PORTAL_API_MINIO_SECRET_KEY=secret
-REGISTRY_STAFF_PORTAL_API_MINIO_BUCKET_NAME=default_bucket
-REGISTRY_STAFF_PORTAL_API_MINIO_SECURE=false
+# S3 — placeholders (we won't hit document endpoints)
+REGISTRY_STAFF_PORTAL_API_S3_ENDPOINT=localhost:3900
+REGISTRY_STAFF_PORTAL_API_S3_ACCESS_KEY=admin
+REGISTRY_STAFF_PORTAL_API_S3_SECRET_KEY=secret
+REGISTRY_STAFF_PORTAL_API_S3_BUCKET_NAME=documents
+REGISTRY_STAFF_PORTAL_API_S3_SECURE=false
 
 # App
 COMMON_APP_HOST=0.0.0.0
@@ -337,7 +337,7 @@ Both should work. At this point the service is up and you're ready to:
 
 | Component | Why skipped |
 | --- | --- |
-| MinIO | Only needed for document/template upload endpoints, which are out of scope for the audit smoke test. The MinIO env vars in `.env` are placeholders — settings load fine, the controllers only fail if a document endpoint is actually called. |
+| S3 object store | Only needed for document/template upload endpoints, which are out of scope for the audit smoke test. The `*_S3_*` env vars in `.env` are placeholders — settings load fine, the controllers only fail if a document endpoint is actually called. |
 | `master-data-service` | Provides the seed data for `openg2p_gen2_master_data_db`. Endpoints that depend on it will fail; everything else (register-data, change-requests, registry-config, …) works without it. |
 | Keycloak (locally) | We use the cluster's via port-forward — tokens issued by cluster Keycloak must be validated against the same realm keys. Running a separate local Keycloak would require recreating the realm/client/user setup. |
 | IAM service (locally) | Same reason — cluster's IAM holds the role-to-permission mappings. |

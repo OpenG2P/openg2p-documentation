@@ -148,7 +148,7 @@ Background: [AWE integration](../../design/awe-integration.md).
 
 ### `templates/` — message rendering
 
-Flat Jinja files, uploaded to MinIO by db-seed. Typically one per direction:
+Flat Jinja files, uploaded to the S3 object store by db-seed. Typically one per direction:
 
 ```
 <domain>_to_dci.json.j2      outbound: your record → DCI

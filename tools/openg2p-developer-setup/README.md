@@ -73,7 +73,7 @@ done
 | ------------ | --------------------- | ------------------------------------------------------------------------- |
 | Postgres     | **5433**              | `postgres` / `postgres`                                                   |
 | Redis        | 6379                  | none (`USE_EXTERNAL_REDIS=true` by default; set `false` for Docker Redis) |
-| MinIO        | 9000 / console 9001   | `admin` / `adminsecret`                                                   |
+| S3 object store | **3900** (commons default; local stacks may still expose an S3 API on other ports if using other s3 compatible object store like Minio on 9000) | From Secret `commons-s3` (`root-user` / `root-password`) when using the cluster store |
 | Keycloak     | 8080                  | `admin` / `admin`                                                         |
 | ID Generator | 8040                  | none                                                                      |
 
@@ -238,7 +238,7 @@ Port-forward shared cluster services instead of local infra:
 
 ```bash
 kubectl port-forward svc/commons-postgresql 5432:5432 -n dev
-kubectl port-forward svc/minio 9000:9000 -n dev
+kubectl port-forward svc/commons-garage 3900:3900 -n dev
 kubectl port-forward svc/keycloak 8080:8080 -n dev
 ```
 

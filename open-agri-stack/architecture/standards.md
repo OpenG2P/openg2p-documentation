@@ -128,7 +128,7 @@ For each dataset, the evaluation should record:
 | Area | Components | Where | Standard | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Deployment | All services | All services | Kubernetes, Helm, OCI container images | **Used** | See the [OpenG2P deployment model](../../deployment/openg2p-deployment-model.md). |
-| Object storage | Garage (commons); RP, Catalogue (MDS), ODK, Novu, CM | All services | Amazon S3 API | **Used** | Garage replaced MinIO; services use the S3 API in-cluster at `commons-garage:3900`. CM keeps consent evidence in bucket `consent-evidence`. |
+| Object storage | Commons S3 object store; RP, Catalogue (MDS), ODK, Novu, CM | All services | Amazon S3 API | **Used** | Replaces MinIO; services use the S3 API in-cluster at `commons-garage:3900`. CM keeps consent evidence in bucket `consent-evidence`. |
 | Service mesh and ingress | Istio, Nginx | Cluster | Istio, Nginx | **Used** | See [API Gateway](networking-and-gateway.md). |
 | Rate limits | Composite; Istio ingress gateway | The Composite's use-case API | HTTP `429 Too Many Requests` ([RFC 6585](https://www.rfc-editor.org/rfc/rfc6585)) | **Own** | Token buckets of our own design: per partner and use case in the Composite (Redis), and optionally Envoy's local rate limit at the gateway. See [Rate Limiting](../composite/rate-limiting.md). |
 | Audit events | Audit Manager; RP, Catalogue (MDS), CM, Composite emit events | Audit Manager | [CloudEvents 1.0](https://cloudevents.io/) | **Used** | See [Audit Manager](../../platform/platform-services/audit-manager/README.md). |

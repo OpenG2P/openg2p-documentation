@@ -25,7 +25,7 @@ missing.
 | AWE | Change-request approvals |
 | Consent Manager, Partner Management | Consent-aware data sharing |
 | Audit Manager | The audit trail |
-| MinIO | Documents, photos, templates |
+| S3 object store | Documents, photos, templates |
 | Superset | Dashboards, if you want them |
 
 ```bash
@@ -98,7 +98,7 @@ helm install <release> ./helm/openg2p-<domain> \
   --set global.registryHostname=<host>
 ```
 
-The release name scopes Keycloak clients, MinIO buckets and secrets, so several
+The release name scopes Keycloak clients, S3 buckets and secrets, so several
 registries can share a namespace.
 
 ## 4. Turn on the demo data
