@@ -83,9 +83,8 @@ variables under `masterDataAPI.envVars`:
 
 ## Object store for boundaries
 
-Boundary files (GeoJSON) are kept in an **S3-compatible object store**: Garage in
-the commons install (see
-[Object store (Garage)](../../../deployment/openg2p-commons-helm-chart.md#object-store-garage)).
+Boundary files (GeoJSON) are kept in the commons **S3 object store** (see
+[Object store (S3)](../../../deployment/openg2p-commons-helm-chart.md#object-store-s3)).
 Database rows hold only each file's key. The country-pack loader uploads the
 files, and the API serves and accepts them. Both have their own settings; **keep
 them in step**:
@@ -97,7 +96,7 @@ them in step**:
 | Bucket | `openg2p-geo` | the same |
 | Credentials | Secret `global.s3Secret`, i.e. `commons-s3` (`root-user`, `root-password`) | the same, always from `global.s3Secret` |
 
-The commons Garage init job writes the credentials to the `commons-s3` Secret.
+The commons S3 init job writes the credentials to the `commons-s3` Secret.
 The chart's own `global` defaults (`commons-garage`, `3900`, `commons-s3`) match
 a commons release named `commons`, so it also works outside `commons-services`;
 change the three `global` values for any other store. Set `publicBaseUrl` when

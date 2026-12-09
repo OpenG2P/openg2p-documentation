@@ -26,7 +26,7 @@ The chart lives in [openg2p-commons-base values](https://github.com/OpenG2P/comm
 | WebSocket port | 3002 |
 | Dashboard port | 4000 |
 | MongoDB | enabled by the subchart |
-| Object storage | MinIO in the same release (`S3_LOCAL_STACK`) |
+| Object storage | Commons S3 (`commons-garage:3900`), bucket `novu` (created by the commons S3 init job) |
 
 Public hostnames come from commons `global`:
 
