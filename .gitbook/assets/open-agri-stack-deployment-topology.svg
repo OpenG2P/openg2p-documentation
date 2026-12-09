@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" role="img" aria-label="Reference topology: one Kubernetes cluster with three namespaces, each installed as a separate organisation with its own commons. trial: the Farmer Registry and the Agents Registry; dept1: the Crop Sown Registry and the Livestock Registry; agrix: the Exchange, with the Composite. Partners call the Composite; the Composite searches the Farmer, Crop Sown and Livestock Registries by their public hostnames, through the ingress. The Agents Registry shares nothing with partners.">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" role="img" aria-label="Example topology: one Kubernetes cluster with three namespaces, each installed as a separate organisation with its own commons. A department's namespace (trial in the example): the Farmer Registry and the Agents Registry; another department's namespace (dept1): the Crop Sown Registry and the Livestock Registry; the Exchange's namespace (agrix): the Composite. Partners call the Composite; the Composite searches the Farmer, Crop Sown and Livestock Registries by their public hostnames, through the ingress. The Agents Registry shares nothing with partners.">
 <style>
 text{font-family:'Public Sans','Helvetica Neue',Arial,sans-serif;fill:#1B231F}
 .t{font-size:14px;font-weight:600} .s{font-size:11.5px;fill:#56625B} .lbl{font-size:11.5px;fill:#3B4640}
@@ -17,13 +17,13 @@ text{font-family:'Public Sans','Helvetica Neue',Arial,sans-serif;fill:#1B231F}
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3B4640"/></marker></defs>
 <rect width="100%" height="100%" fill="#FFFFFF"/>
 <rect class="clu" x="20" y="82" width="960" height="460" rx="12"/>
-<text class="cap" x="36" y="104">KUBERNETES CLUSTER</text>
+<text class="cap" x="36" y="104">KUBERNETES CLUSTER · AN EXAMPLE TOPOLOGY</text>
 <rect class="ing" x="36" y="120" width="928" height="34" rx="6"/>
 <text class="lbl" x="500" y="142" text-anchor="middle">Ingress (Nginx, Istio): a public hostname per service, e.g. *.trial.openg2p.org, *.dept1.openg2p.org, *.agrix.openg2p.org</text>
 
 <!-- namespace trial -->
 <rect class="ns" x="36" y="186" width="296" height="340" rx="10"/>
-<text class="cap" x="52" y="208">NAMESPACE trial</text>
+<text class="cap" x="52" y="208">NAMESPACE · e.g. trial</text>
 <text class="s" x="52" y="226">Agriculture Department</text>
 <rect class="reg" x="52" y="240" width="240" height="60" rx="8"/>
 <text class="t" x="172" y="265" text-anchor="middle">Farmer Registry</text><text class="s" x="172" y="284" text-anchor="middle">release fr</text>
@@ -37,7 +37,7 @@ text{font-family:'Public Sans','Helvetica Neue',Arial,sans-serif;fill:#1B231F}
 
 <!-- namespace dept1 -->
 <rect class="ns" x="352" y="186" width="296" height="340" rx="10"/>
-<text class="cap" x="368" y="208">NAMESPACE dept1</text>
+<text class="cap" x="368" y="208">NAMESPACE · e.g. dept1</text>
 <text class="s" x="368" y="226">Crops and Livestock Departments</text>
 <rect class="reg" x="368" y="240" width="240" height="60" rx="8"/>
 <text class="t" x="488" y="265" text-anchor="middle">Crop Sown Registry</text><text class="s" x="488" y="284" text-anchor="middle">release csr</text>
@@ -51,7 +51,7 @@ text{font-family:'Public Sans','Helvetica Neue',Arial,sans-serif;fill:#1B231F}
 
 <!-- namespace agrix -->
 <rect class="ns" x="668" y="186" width="296" height="340" rx="10"/>
-<text class="cap" x="684" y="208">NAMESPACE agrix</text>
+<text class="cap" x="684" y="208">NAMESPACE · e.g. agrix</text>
 <text class="s" x="684" y="226">The Exchange · no registry</text>
 <rect class="cmp" x="684" y="240" width="264" height="60" rx="8"/>
 <text class="t" x="816" y="265" text-anchor="middle">Composite</text><text class="s" x="816" y="284" text-anchor="middle">release composite</text>

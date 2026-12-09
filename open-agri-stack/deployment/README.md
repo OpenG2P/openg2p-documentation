@@ -6,19 +6,25 @@ description: Installing Agri Stack.
 
 Agri Stack is installed from the OpenG2P Helm charts, through Rancher. These pages are the install steps. How the parts work together: [Architecture](../architecture/README.md). Managing partners and keys once it runs: [Administration](../administration/README.md).
 
-## Topology
+## Example topology
 
-The reference install runs three namespaces in one Kubernetes cluster. Each namespace is installed as a separate organisation, with its own commons, and calls the others only through their public hostnames.
+These pages follow one example install. Its names are ours: the namespaces `trial`, `dept1` and `agrix`, the domains `<namespace>.openg2p.org`, and the release names `fr`, `ar`, `csr`, `lsr` and `composite`. Every command and URL on these pages uses them; use your own instead.
 
-<figure><img src="../../.gitbook/assets/open-agri-stack-deployment-topology.svg" alt="Reference topology: one Kubernetes cluster with three namespaces, each installed as a separate organisation with its own commons. trial: the Farmer Registry and the Agents Registry; dept1: the Crop Sown Registry and the Livestock Registry; agrix: the Exchange, with the Composite. Partners call the Composite; the Composite searches the Farmer, Crop Sown and Livestock Registries by their public hostnames, through the ingress. The Agents Registry shares nothing with partners."><figcaption><p>The reference topology</p></figcaption></figure>
+The example runs three namespaces in one Kubernetes cluster. Each organisation needs its own namespace, because each has its own Commons; each is installed as a separate organisation and calls the others only through their public hostnames.
 
-| Namespace | Install | Charts |
+<figure><img src="../../.gitbook/assets/open-agri-stack-deployment-topology.svg" alt="Example topology: one Kubernetes cluster with three namespaces, each installed as a separate organisation with its own commons. A department's namespace (trial in the example): the Farmer Registry and the Agents Registry; another department's namespace (dept1): the Crop Sown Registry and the Livestock Registry; the Exchange's namespace (agrix): the Composite. Partners call the Composite; the Composite searches the Farmer, Crop Sown and Livestock Registries by their public hostnames, through the ingress. The Agents Registry shares nothing with partners."><figcaption><p>An example topology</p></figcaption></figure>
+
+| Namespace (in the example) | Run by | What is installed |
 | --- | --- | --- |
-| `trial` | The **Farmer Registry** and the **Agents Registry** (Agriculture Department) | Commons Base, Commons Services, Farmer Registry, Agents Registry |
-| `dept1` | The **Crop Sown Registry** (Crops Department) and the **Livestock Registry** (Livestock Department) | Commons Base, Commons Services, Crop Sown Registry, Livestock Registry |
-| `agrix` | The **Exchange** | Commons Base, Commons Services, Composite |
+| A department's namespace (`trial`) | Agriculture Department | Commons Base, Commons Services, Farmer Registry, and optionally the Agents Registry |
+| Another department's namespace (`dept1`) | Crops and Livestock Departments | Commons Base, Commons Services, Crop Sown Registry, and optionally the Livestock Registry |
+| The Exchange's namespace (`agrix`) | The Exchange: the Composite, which partners call, and its Consent Manager; no registry | Commons Base, Commons Services, Composite |
 
-Each namespace has its own domain on the `internal` gateway (`*.trial.openg2p.org`, `*.dept1.openg2p.org`, `*.agrix.openg2p.org`), with DNS and TLS. The names are examples: any work. Departments on their own clusters: [Separate Clusters](separate-clusters.md).
+Each namespace has its own domain on the `internal` gateway (in the example `*.trial.openg2p.org`, `*.dept1.openg2p.org`, `*.agrix.openg2p.org`), with DNS and TLS. Departments on their own clusters: [Separate Clusters](separate-clusters.md).
+
+{% hint style="info" %}
+**One name is a chart default, not only an example.** A department expects the Exchange at `agrix.<parent domain>`. If yours is elsewhere, set **Exchange Domain** in each department ([Farmer Registry](farmer-registry.md)).
+{% endhint %}
 
 ## Prerequisites
 
@@ -35,8 +41,8 @@ Each namespace has its own domain on the `internal` gateway (`*.trial.openg2p.or
 
 | # | Step | Page |
 | --- | --- | --- |
-| 1 | Install the registries: Farmer Registry and, optionally, Agents Registry in `trial`; Crop Sown Registry and, optionally, Livestock Registry in `dept1` | [Farmer Registry](farmer-registry.md), [Agents Registry](../registries/agents-registry/deployment/rancher.md), [Crop Sown Registry](crop-sown-registry.md), [Livestock Registry](livestock-registry.md) |
-| 2 | Install the Exchange in `agrix`: Commons Base, Commons Services, the Composite | [Exchange](exchange.md) |
+| 1 | Install the registries, each department in its own namespace. In the example, the Farmer Registry and optionally the Agents Registry go in `trial`; the Crop Sown Registry and optionally the Livestock Registry go in `dept1` | [Farmer Registry](farmer-registry.md), [Agents Registry](../registries/agents-registry/deployment/rancher.md), [Crop Sown Registry](crop-sown-registry.md), [Livestock Registry](livestock-registry.md) |
+| 2 | Install the Exchange in a namespace of its own (`agrix` in the example): Commons Base, Commons Services, the Composite | [Exchange](exchange.md) |
 | 3 | In each department's Partner Management, add the Composite's scope policy for its registry. Until then the registry releases nothing to the Composite | [Releasing Registry Data to the Composite](../administration/releasing-data-to-the-composite.md) |
 | 4 | Run the test | [Testing](testing.md) |
 

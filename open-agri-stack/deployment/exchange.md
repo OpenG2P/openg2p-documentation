@@ -4,9 +4,9 @@ description: Installing the Exchange.
 
 # Exchange
 
-Step 2 of the [install steps](README.md#install-steps), in the namespace `agrix`, before or after the registries. What the Exchange is made of: [The Exchange](../architecture/README.md#the-exchange).
+Step 2 of the [install steps](README.md#install-steps), in the Exchange's own namespace (`agrix` in the example), before or after the registries. Names and URLs on this page are from the [example topology](README.md#example-topology); use your own. What the Exchange is made of: [The Exchange](../architecture/README.md#the-exchange).
 
-In Rancher, **Apps → Charts**, namespace `agrix`, install in this order: [Commons Base](#commons-base), [Commons Services](#commons-services), [Composite](#composite). For each, tick **Customize Helm options before install** and set **Timeout** to `1200` seconds, keeping **Wait** on ([Installing a chart on Rancher](README.md#installing-a-chart-on-rancher)). Start each once the one before has [installed successfully](README.md#a-successful-install): **Deployed** in **Installed Apps** and every Job **1/1** in **Workloads → Jobs**.
+In Rancher, **Apps → Charts**, in the Exchange's namespace, install in this order: [Commons Base](#commons-base), [Commons Services](#commons-services), [Composite](#composite). For each, tick **Customize Helm options before install** and set **Timeout** to `1200` seconds, keeping **Wait** on ([Installing a chart on Rancher](README.md#installing-a-chart-on-rancher)). Start each once the one before has [installed successfully](README.md#a-successful-install): **Deployed** in **Installed Apps** and every Job **1/1** in **Workloads → Jobs**.
 
 ## Commons Base
 
@@ -67,7 +67,7 @@ Chart **Agri Stack Composite** (`openg2p-agri-composite`). Set or check these fi
 
 | Group | Field | Value | Notes |
 | --- | --- | --- | --- |
-| — | Namespace | `agrix` | The Exchange's namespace |
+| — | Namespace | The Exchange's namespace (`agrix` in the example) | |
 | — | Release name | `composite` | Keep it: the Exchange CM reads consent templates from `http://composite-api` (otherwise set `global.agriStackExchange.consentTemplateSourceUrl` in Commons Services, **Edit YAML**). The public hostnames and the partner ID stay `agri-composite` (below); only the in-cluster Services (`composite-api`, `composite-console`) take the release name |
 | General | Base Domain | Empty: `agrix.openg2p.org` | `<namespace>.openg2p.org` by default; set it if your domain differs |
 | General | Composite Hostname | Empty: `agri-composite-partner-api.agrix.openg2p.org` | The departments' Partner Management read the Composite's keys here |

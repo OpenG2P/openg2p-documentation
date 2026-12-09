@@ -4,7 +4,7 @@ description: Installing the Livestock Registry.
 
 # Livestock Registry
 
-Step 1 of the [install steps](README.md#install-steps), in the namespace `dept1`, beside the Crop Sown Registry. Optional: without it, the `loan-profile` use case answers without the farmer's animals (its `livestock` source is optional).
+Step 1 of the [install steps](README.md#install-steps), in the Livestock Department's namespace (in the example `dept1`, beside the Crop Sown Registry). Names and URLs on this page are from the [example topology](README.md#example-topology); use your own. Optional: without it, the `loan-profile` use case answers without the farmer's animals (its `livestock` source is optional).
 
 ## Install
 
