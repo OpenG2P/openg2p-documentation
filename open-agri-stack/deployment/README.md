@@ -29,17 +29,6 @@ Each namespace has its own domain on the `internal` gateway (`*.trial.openg2p.or
 | The OpenG2P chart repository in Rancher (**Apps → Repositories**) | [Commons Helm chart](../../deployment/openg2p-commons-helm-chart.md) |
 | For the test: `kubectl` and Python 3 on the operator's machine | [Testing](testing.md) |
 
-## What the install sets up
-
-| What | Done by |
-| --- | --- |
-| The Composite's signing key (Secret `agri-composite-signing`) and its public keys at `https://agri-composite-partner-api.<Exchange domain>/.well-known/jwks.json` | The Composite chart |
-| The Composite onboarded in each department's Partner Management, its keys read from that URL, with no policy | Commons Services (Partner Management), from **Exchange Role** |
-| Trust between the Consent Managers: the Exchange CM issues consent tokens, each department CM accepts them | Commons Services (Consent Manager), from **Exchange Role** |
-| The Partner Consent Portal's Keycloak realm, client, roles and `partner_id` attribute | Commons Services (Consent Manager), with **Partner Consent Portal?** |
-
-Because each Partner Management reads the Composite's key when needed, the departments and the Exchange can be installed in either order. Left to people, by design: what each department releases to the Composite, and which partners may use which use cases ([Administration](../administration/README.md)).
-
 ## Install steps
 
 <figure><img src="../../.gitbook/assets/open-agri-stack-install-order.svg" alt="Install steps: the registries, each in its own namespace with its commons, and the Exchange with its commons and the Composite, in either order; then each department releases its registry's data to the Composite in its Partner Management; then the test script."><figcaption><p>Install steps</p></figcaption></figure>
@@ -56,6 +45,22 @@ Because each Partner Management reads the Composite's key when needed, the depar
 * Every install loads the same country pack (Commons Services default `ETH`; it carries a [licence obligation](../../platform/platform-services/master-data-service/country-packs.md#sources-and-licence)).
 * For a test install, step 4 adds the step 3 policies itself, for the use case it tests. The test queries a sample farmer: load the [sample data](sample-data.md).
 * Before going live: [Production](production.md).
+
+## What connects the installs
+
+Each install brings up its own services: Commons Base and Commons Services (the database, Keycloak, the object store, Master Data, Partner Management, the Consent Manager and the rest), then its registries or, at the Exchange, the Composite. The pages of steps 1 and 2 list the charts and the fields to set.
+
+The installs must also know each other. The charts connect them, from fields set in steps 1 and 2:
+
+| Connection | Set up by | From the field |
+| --- | --- | --- |
+| The Composite signs its requests to the registries. Its key is in Secret `agri-composite-signing`; its public keys are at `https://agri-composite-partner-api.<Exchange domain>/.well-known/jwks.json` | The Composite chart | **Generate Signing Key** (on by default) |
+| Each department's Partner Management knows the Composite (`PARTNER_AGRI_COMPOSITE`) and reads its keys from that URL, so the registries can check its requests. It gives the Composite no policy | Commons Services, in each department | **Exchange Role** `department`; **Exchange Domain** when the Exchange is not at `agrix.<parent domain>` |
+| The Exchange's Consent Manager issues the Composite a consent token per registry; each department's Consent Manager accepts them, reading the Exchange CM's public keys | Commons Services, at the Exchange and in each department | **Exchange Role** `exchange` at the Exchange, `department` in each department |
+| The Exchange's Consent Manager reads the consent templates from the Composite, at `http://composite-api` | Commons Services, at the Exchange | **Exchange Role** `exchange`; the Composite's release name `composite` |
+| The Composite searches each registry at its public partner API | You | The Composite's registry search URLs (step 2) |
+
+Each Partner Management reads the Composite's keys when it needs them, so the departments and the Exchange can be installed in either order. Left to people, by design: what each department releases to the Composite (step 3), and which partners may use which use cases ([Administration](../administration/README.md)).
 
 ## Installing a chart on Rancher
 

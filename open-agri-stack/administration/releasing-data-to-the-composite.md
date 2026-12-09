@@ -16,7 +16,7 @@ Installing a department with **Exchange Role** `department` (in Commons Services
 * its public keys read from the Composite's JWKS URL whenever needed, so no key is entered by hand;
 * **no policy**: it releases nothing until you add one below.
 
-The install raises and approves this onboarding itself (actor `bootstrap` in the Partner Management audit). More: [what the install sets up](../deployment/README.md#what-the-install-sets-up). Check it is there:
+The install raises and approves this onboarding itself (actor `bootstrap` in the Partner Management audit). More: [what connects the installs](../deployment/README.md#what-connects-the-installs). Check it is there:
 
 ```bash
 curl -s https://partner-management-partner-api.<department domain>/keys/PARTNER_AGRI_COMPOSITE
