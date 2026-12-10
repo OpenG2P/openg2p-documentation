@@ -104,7 +104,7 @@ Every hostname is `<name>.<domain>` for the screen people open and `<name>-<api>
 | Partner Management | `partner-management` | `partner-management-staff-api`, `partner-management-partner-api` |
 | Consent Manager | `consent-manager` (the console; its staff API under `/consent/` on the same host); `partner-consent-portal` (the Partner Consent Portal; its API under `/consent/v1/partner-portal/` on the same host) | `consent-manager-partner-api` |
 | Audit Manager | — | `audit-manager-api` |
-| IAM | `iam` (the IAM console) | `staff-iam`, `agent-iam` (earlier names, below) |
+| IAM | `iam` (the IAM console), `iam-agent` (the agent screen) | `staff-iam`, `agent-iam` (earlier names, below), `iam-partner-api` |
 | Composite (the Exchange) | `agri-composite` (the Composite console) | `agri-composite-partner-api` (partners call it; it serves the Composite's keys) |
 
 Third-party services keep their own names (`keycloak`, `esignet`, `kafka`, `garage`). Two hosts keep earlier names: IAM's `staff-iam` and `agent-iam`, which the staff and agent screens of every OpenG2P product use; they will be renamed together with those products. Upgrading an install that has the earlier names: [Upgrading to the new hostnames](upgrades-and-uninstall.md#upgrading-to-the-new-hostnames).
