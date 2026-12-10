@@ -140,7 +140,8 @@ An async HTTP client singleton wrapping every AWE runtime endpoint the registry 
 | Method                                         | AWE endpoint                        | Purpose                                                                                                                                            |
 | ---------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `create_request(...)`                          | `POST /v1/awe/requests`             | Submit a new change request to AWE. Returns `request_id`.                                                                                          |
-| `list_my_open_tasks(token, ...)`               | `GET /v1/awe/tasks?assignee=me`     | Approver inbox — tasks assigned to the current user. Supports `artifact_type`, `policy_key`, `page`, `page_size` filters. Returns `PagedTasksOut`. |
+| `list_my_open_tasks(token, ...)`               | `GET /v1/awe/tasks?assignee=me`     | Approver inbox — tasks assigned to the current user. Supports `artifact_type`, `policy_key` (one or several), `page`, `page_size` filters. Returns `PagedTasksOut`. |
+| `find_task(token, task_id, policy_key=...)`    | `GET /v1/awe/tasks?task_id=...`     | The task, if it belongs to one of the given policies; otherwise `None`.                                                                            |
 | `list_all_open_tasks(token, ...)`              | `GET /v1/awe/tasks?assignee=*`      | Admin view — all open tasks. Requires `AWE_ADMIN` token.                                                                                           |
 | `submit_decision(token, task_id, action, ...)` | `POST /v1/awe/tasks/{id}/decision`  | Record `approve` / `reject` / `abstain` on behalf of an approver.                                                                                  |
 | `claim_task(token, task_id)`                   | `POST /v1/awe/tasks/{id}/claim`     | Optional intent-to-act marker.                                                                                                                     |
@@ -210,6 +211,17 @@ The staff portal exposes pass-through endpoints that forward approver interactio
 | `POST /registry/awe/tasks/{id}/claim`    | `POST /v1/awe/tasks/{id}/claim`    | Optional — marks intent to act.                                                                                                                                                                                                                                                                          |
 | `POST /registry/awe/tasks/{id}/decision` | `POST /v1/awe/tasks/{id}/decision` | Records `approve` / `reject` / `abstain`.                                                                                                                                                                                                                                                                |
 | `GET /registry/awe/requests/{id}/events` | `GET /v1/awe/requests/{id}/events` | Approval event timeline for the artifact detail page.                                                                                                                                                                                                                                                    |
+
+### Each registry sees only its own approvals
+
+One AWE serves every registry, and one person can approve for several of them: the same staff user can be an approver in the Farmer Registry and the Agents Registry. AWE assigns tasks to people, not to registries, so a plain "my tasks" query would show an approver every registry's tasks in every registry's inbox.
+
+To prevent this, each registry works only with the policy keys in its own `g2p_registry_awe_policy_configurations`:
+
+* The inbox, the task counts and a request's task list ask AWE only for tasks of those policies. A registry with no AWE policy configured shows no tasks.
+* Claiming or deciding a task of another registry's policy is refused with `AWE-ERR-007` (task not found). Opening another registry's request, or its event timeline, is refused with `AWE-ERR-009` (request not found).
+
+Give each registry its own policy keys (for example `registry.intake_form.farmer` and `registry.intake_form.agent`). If you change the policy key of a register or intake form, tasks still open under the old key no longer appear in the inbox. Finish or cancel them first.
 
 ## Configuration
 
