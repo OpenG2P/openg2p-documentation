@@ -6,13 +6,20 @@ description: Open digital public infrastructure for agriculture.
 
 Agri Stack is **open-source digital public infrastructure (DPI) for agriculture**. A country deploys it so that the services farmers need (credit, insurance, subsidies, OAN (marketplace), advisory) can draw on trusted farmer data, **with the farmer's consent**.
 
-* **Open source.** Free to deploy, adapt and extend.
-* **Digital public infrastructure.** Countries deploy it to provide essential services to farmers, on infrastructure they own and run.
-* **Consent built in.** Farmer data is shared with service providers only with the farmer's consent, checked on every request.
-* **Distributed registries.** Each department runs its own registry, on its own infrastructure, and stays in control of its data; Agri Stack queries them together and shares the result, without centralising the data.
-* **Open standards.** It follows open standards for data, consent, identity and APIs ([Standards](architecture/standards.md)).
-* **A foundation for farmer services networks.** A natural building block for networks such as the Open Agri Network (OAN), and usable on its own without one.
-* **Partners onboard once.** A bank or agritech joins once and uses one farmer consent across several registries.
+## Key features
+
+* **Distributed registries.** Each department runs its own registry and keeps its own data; Agri Stack brings them together without centralising any of it ([Registries](registries/README.md#each-registry-is-sovereign)).
+* **Four reference registries, ready to deploy:** [Farmer Registry](../products/registry/farmer-registry/README.md), [Crop Sown Registry](../products/registry/crop-sown-registry/README.md), [Livestock Registry](registries/livestock-registry/README.md) and [Agents Registry](registries/agents-registry/README.md).
+* **Consent-based data sharing.** Banks, insurers and agritechs get farmer data only with the farmer's consent, checked on every request ([Consent](architecture/consent.md)).
+* **Powerful catalogues.** One national vocabulary for crops, seeds, inputs, livestock, land and locations, shared by every registry ([Catalogue](architecture/catalogue.md)).
+* **Verifiable credentials.** Registries issue tamper-proof ID cards to farmers and agents, with a QR code that verifies offline ([VC Issuance](../platform/platform-services/vc-issuance/README.md)).
+* **Open source, open standards.** MPL 2.0; DCI registry APIs, W3C Verifiable Credentials, OpenID Connect and DEPA-style consent. No vendor lock-in ([Standards](architecture/standards.md), [licence](../license.md)).
+* **Integrate once, reach every registry.** One onboarding, one consent and one call return data from many departments ([Exchange](architecture/exchange.md), [Partner Guide](partner-integration-guide.md)).
+* **Three locks on every byte shared.** The partner's policy, the department's policy and the farmer's consent ([Data-Sharing Policies](architecture/data-sharing-policies.md)).
+* **Insights out of the box.** Ready-made dashboards and map drill-down ([Reporting and Analytics](../platform/platform-services/reporting-and-analytics/README.md)).
+* **Built to scale** ([Performance and Capacity](performance/README.md)).
+* **Production-grade deployment on Kubernetes** ([Deployment](deployment/README.md), [Production](deployment/production.md)).
+* **A foundation for farmer services networks.** A natural building block for networks such as the Open Agri Network (OAN), and usable on its own without one ([Agri Stack and OAN](#agri-stack-and-oan)).
 
 ## At a glance
 

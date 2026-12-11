@@ -77,6 +77,10 @@ Every chart of Agri Stack (Commons Base, Commons Services, each registry, the Co
 3. On the Helm options page keep **Wait** on and set **Timeout** to `1200` seconds (20 minutes). Use the same for **Upgrade**.
 4. Set the chart's fields (each install's page lists them), then **Install**.
 
+{% hint style="warning" %}
+**Pick the version; don't take Rancher's default.** Rancher preselects the highest version of a chart, and a stable release such as Commons `2.3.4` sorts above every `0.0.0-develop.N`, so the default can be an older line than the one Agri Stack needs. Install Commons Base and Commons Services at the **same** version, the one in the [release notes](../versions/1.0.0.md#agri-stack-bundle). A mismatch fails in odd places: a Commons Services of the develop line on a Commons Base `2.3.4`, for example, leaves ODK Central's backend in `CreateContainerConfigError` (`secret "commons-s3" not found`), because the older Commons Base names the object-store secret `commons-minio`. To fix it, upgrade Commons Base to the same version as Commons Services: its S3 setup Job copies the keys into `commons-s3` ([Commons Helm chart](../../deployment/openg2p-commons-helm-chart.md)).
+{% endhint %}
+
 {% hint style="info" %}
 **Why 1200 seconds.** Rancher's default timeout is 600 seconds, and it cannot be changed in Rancher itself. A first install pulls every image and runs its setup Jobs (database creation, Keycloak and IAM registration, seeding), which can take more than 10 minutes. With **Wait** on, Helm marks the release `failed` when the timeout runs out, even if everything would have come up a little later; a failed first install is then best uninstalled and installed again.
 {% endhint %}
