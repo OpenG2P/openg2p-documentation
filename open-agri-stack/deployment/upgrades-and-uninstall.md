@@ -28,6 +28,8 @@ After any upgrade, check the Composite, the CMs and the registries' partner APIs
 
 **Upgrading an install from before the generated key.** The Exchange questions of Commons Services moved under `global.agriStackExchange` (so Partner Management sees the role too). On the upgrade form, set **Exchange Role** again (and **Exchange Domain** where used): left at `none`, it overrides the earlier answer. Such an install keeps its Composite key and Partner Management entries; rotating it later: [Keys: an older install](../administration/keys.md#an-older-install).
 
+**Registries whose attachments do not open.** Registry versions on earlier Registry Platform `1.3.0` release candidates reach the object store at the in-cluster `commons-garage:3900`, and the links to documents and record images are signed for that host, which a browser cannot reach. From the next version the registries default to the store's public host. On the upgrade form, in **Infrastructure**, check that **Object Store (S3) Host** is `garage.<your domain>`, **Port** `443` and **Object Store Uses HTTPS** on: an earlier answer of `commons-garage` is kept otherwise. The same three values fix an older version without upgrading ([Object store](../../products/registry/registry/deployment/country-data-and-seeding.md)).
+
 Rotating keys: [Keys](../administration/keys.md).
 
 ### Upgrading to the new hostnames

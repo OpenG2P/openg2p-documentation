@@ -19,6 +19,7 @@ It is part of the Exchange, the install that partners onboard with: [the Composi
 * **Partial answers, reported.** Each source has a status (`ok`, `no_record`, `denied`, `unavailable`, `error`); an optional source can fail without failing the request.
 * **Stores no farmer data.** Logs, audit events and the console's call log carry IDs, statuses and timings only.
 * **Rate limited** per partner and use case, and optionally at the gateway ([rate limiting](rate-limiting.md)).
+* **About 16 queries a second from two pods,** when the services behind it are sized to keep up ([performance and capacity](../performance/README.md)).
 * **A staff console**, read-only: the use cases, the registries and their data scopes, the partners allowed each use case, and a log of calls ([console](console.md)).
 * **A partner API** to list and describe the use cases and to query one ([Composite API Reference](api.md)).
 

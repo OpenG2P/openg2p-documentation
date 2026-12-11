@@ -112,10 +112,11 @@ global:
   consentManagerUrl: ...
   aweBaseUrl: ...
   auditManagerUrl: ...
-  # S3 object store (in-cluster). Defaults match commons-base.
-  s3ServiceName: commons-garage
-  s3Port: "3900"
-  s3Secure: false
+  # S3 object store at its public host: browsers open the document
+  # links signed for it. Defaults match commons-base's garage.<baseDomain>.
+  s3ServiceName: 'garage.{{ tpl .Values.global.baseDomain $ }}'
+  s3Port: "443"
+  s3Secure: true
   s3Secret: commons-s3
 ```
 

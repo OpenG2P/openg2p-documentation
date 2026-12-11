@@ -10,6 +10,10 @@ A demo install keeps the defaults; a production install changes the items below,
 
 In production, each department and the Exchange usually run on their own clusters: [Separate Clusters](separate-clusters.md).
 
+## Capacity
+
+Size the services a query passes through together: the Composite, the Exchange's and each department's Consent Manager partner API, the registries' partner APIs and the Audit Managers. Two Composite pods serve about 16 queries a second when the rest keeps up; the settings for that, and how to size for more: [Performance and Capacity](../performance/README.md).
+
 ## Exchange Consent Manager signing key
 
 The demo key is public: anyone could sign consent tokens the departments accept. Create the Secret before installing Commons Services:
@@ -40,7 +44,7 @@ Step by step: [replacing the demo key](../../consent-management/deployment/READM
 | Image Tag, Console UI Image Tag | A released version | `develop` images move |
 | Composite Hostname, Console Hostname | Under the Exchange domain | Partners call the Composite there |
 | Allowed Browser Origins (CORS) | `https://<Partner Consent Portal hostname>` | The Partner Consent Portal reads the use-case list |
-| Enable Autoscaling, Min/Max Replicas | On, with **Min Replicas at least 2**, sized to the load (or a fixed **Replica Count** of 2 or more) | A demo install runs one pod; two or more keep partners served during an upgrade, a node drain or a pod failure |
+| Enable Autoscaling, Min/Max Replicas | On, with **Min Replicas at least 2**, [sized to the load](../performance/README.md) (or a fixed **Replica Count** of 2 or more) | A demo install runs one pod; two or more keep partners served during an upgrade, a node drain or a pod failure |
 | Pod Disruption Budget | **On** (needs at least 2 API pods) | Keeps one API pod running while nodes are drained |
 | Edge Rate Limit, Edge Limit (Requests) | On, above the expected peak of all partners together | [Edge rate limit](#edge-rate-limit) |
 
