@@ -47,7 +47,7 @@ Rendered resources per audience:
 
 * **Deployment** — a `postgres-checker` init container waits for the DB; the app container exposes `/ping` for startup/liveness/readiness probes. The partner-api additionally mounts the `.p12` signing key from a Secret.
 * **Service** (`ClusterIP`) and an Istio **VirtualService** routing `/<openapiRootPath>/` on that audience's hostname to the service — for the partner-api only the paths below.
-* **HorizontalPodAutoscaler** — opt-in (off by default; a single replica suffices). Enable it for high consent-verification load (1–10 replicas, **CPU-only** target at 80% — memory-based autoscaling is deliberately off, as a Python process's memory baseline would make it scale up and never come back down).
+* **HorizontalPodAutoscaler** — opt-in (off by default), set separately for the partner-api (`partnerApi.autoscaling`, which answers the consent checks) and the staff api (`consentManagerApi.autoscaling`). **CPU-only** target at 80% — memory-based autoscaling is deliberately off, as a Python process's memory baseline would make it scale up and never come back down. See [Horizontal scalability](./#horizontal-scalability).
 * **CronJob** — runs `python -m openg2p_consent_manager.expire` on a schedule (default every 15 min) so expiry runs once per tick regardless of replica count.
 
 Configuration is supplied through `values.yaml` as `CONSENT_MANAGER_*` env vars (database from `postgres-init`'s Secret, Keycloak issuer/JWKS, admin role, `.p12` path) — see `backend/.env.example` for the full variable list. There is no data controller chart value: each partner policy in Partner Management names its controller, and the registry names its controller on each `/validate` call (registry chart value `global.consentDataController`).
@@ -168,7 +168,7 @@ The service **validates tokens via JWKS only**. The generated `client_secret` is
 ## Partner Consent Portal and consent evidence — optional
 
 {% hint style="info" %}
-**In Rancher (commons-services):** the signing key, consent tokens (exchange and department roles), Partner Consent Portal, national-ID login and required subject identifiers are all fields in the **Consent Manager** group of the commons-services form; no Edit YAML is needed. The values below are what those fields set.
+**In Rancher (commons-services):** the signing key, consent tokens (exchange and department roles), Partner Consent Portal, national-ID login, required subject identifiers and the partner API's pods ([above](./#pods-and-workers)) are all fields in the **Consent Manager** group of the commons-services form; no Edit YAML is needed. The values below are what those fields set.
 {% endhint %}
 
 The Partner Consent Portal lets partner users (a partner's own employees) collect consent in person: create a request, upload the subject's signed form, submit it; a Consent Approver then checks it in the CM console (**Consent Approvals**) and the consent becomes active. See [consent collection](../design/consent-collection.md).
@@ -259,10 +259,26 @@ Consent-token issuing uses the **signing key** above (same `kid`, same JWKS): th
 
 The service is designed to scale out under a high rate of consent verification:
 
-* **Stateless** — no per-pod state; any replica serves any request, no session affinity. Scale by adding pods/workers behind the load balancer (HPA does this automatically).
+* **Stateless** — no per-pod state; any replica serves any request, no session affinity. Scale by adding pods, not by a bigger pod (HPA can do this automatically).
 * **Shared Postgres** with framework connection pooling. Size `max_connections ≳ pods × workers × pool_size + headroom`.
 * **No in-process scheduler** — expiry is the external CronJob above, so it fires exactly once per tick regardless of replica count; the hot path also lazily expires on read.
 * **Hot-path cache** — partner keys and policies are cached per pod, so `/validate` rarely calls Partner Management ([caching](../design/partner-management-integration.md#caching)).
+
+### Pods and workers
+
+The partner-api answers every consent check, so it carries the data-sharing load; the staff api serves the console and the Partner Consent Portal. Each pod, of either api, has a CPU limit of 1 and runs 2 gunicorn workers: the two go together, so raise one only with the other. More workers than the CPU limit can run are only throttled: in the [Agri Stack load test](../../open-agri-stack/performance/README.md), 4 workers under 1 CPU capped the partner-api.
+
+| Value                                   | Default                  | Rancher (CM chart: **Scaling** group; Commons Services: **Consent Manager** group)                                    |
+| --------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `partnerApi.replicaCount`               | `1`                      | **Partner API Replicas**. **Production: 2** per Consent Manager. With autoscaling on, the fewest pods it keeps         |
+| `partnerApi.autoscaling.enabled`        | `false`                  | **Autoscale Partner API?** — on CPU, from the replicas above up to `maxReplicas`; needs metrics-server                |
+| `partnerApi.autoscaling.maxReplicas`    | `4`                      | **Partner API Max Replicas**                                                                                          |
+| `consentManagerApi.replicaCount`        | `1`                      | Staff api pods (CM chart: **Staff API Replicas**; Commons Services: Edit YAML). One is enough                         |
+| `consentManagerApi.autoscaling.*`       | off, 1–10                | Staff api autoscaling (CM chart: **Autoscale Staff API?**; Commons Services: Edit YAML)                                |
+| `consentManagerApi.workers`             | `2`                      | Edit YAML. Gunicorn workers per pod, for every api (`CONSENT_MANAGER_NO_OF_WORKERS`; the image's own default is 4)    |
+| `consentManagerApi.resources`           | request 100m / 256Mi, limit 1 CPU / 512Mi | Edit YAML. Per pod, for every api                                                                    |
+
+Through Commons Services the values sit under `openg2p-consent-manager.`. For more throughput add partner-api pods; each pod's Postgres connections count towards `max_connections` above.
 
 ## Database
 

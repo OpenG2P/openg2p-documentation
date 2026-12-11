@@ -13,9 +13,11 @@ How many partner queries an Agri Stack install serves, what limits it, and how t
 | 1 pod of each (as installed) | about 10 | 1.5 s | The Composite's CPU limit (1 CPU) |
 | **2 Composite pods, the rest sized to keep up** (recommended) | **about 16–17** | 1.9–2.9 s | The Composite's 2 pods |
 
-Plan on 80% of these: **13 queries a second for the recommended setup**.
+The recommended setup was measured with 2 Composite pods, 2 pods of each registry's partner API, 1 pod of each Consent Manager's partner API without a CPU limit, and 8 (Exchange), 4 and 2 Audit Manager pods: [configuration of each run](load-test-2026-12.md#configuration-of-each-run).
 
-Why 16–17 and not 20: at full load a query costs the Composite about 0.12 CPU-seconds, and its 2 pods have 1 CPU each, so they top out at about 2 ÷ 0.12 ≈ 17. Requests are spread over the pods per connection, so one pod reaches its limit before the other. For 20 or more, add a third Composite pod (about 8 more queries a second) and scale the services behind it ([going beyond 2 Composite pods](#going-beyond-2-composite-pods)). One query costs about 0.8 CPU-seconds across all the services it passes through. p95 is the time 95% of queries took at most ([terms](load-test-2026-12.md#terms)).
+Plan on 80% of these: **13 queries a second for the recommended setup**. One query costs about 0.8 CPU-seconds across all the services it passes through. p95 is the time 95% of queries took at most ([terms](load-test-2026-12.md#terms)).
+
+Why 16–17 and not 20: at full load a query costs the Composite about 0.12 CPU-seconds, and its 2 pods have 1 CPU each, so they top out at about 2 ÷ 0.12 ≈ 17. Requests are spread over the pods per connection, so one pod reaches its limit before the other. For 20 or more, add a third Composite pod (about 8 more queries a second) and scale the services behind it ([going beyond 2 Composite pods](#going-beyond-2-composite-pods)).
 
 ## Recommended setup: 2 Composite pods
 
@@ -28,7 +30,7 @@ Why 16–17 and not 20: at full load a query costs the Composite about 0.12 CPU-
 | Farmer Registry partner API | 2 pods, CPU request 1000m each | 1.9 CPU at 16 queries/s |
 | Livestock Registry partner API | 2 pods, CPU request 750m each | 1.3 CPU at 16 queries/s; the second pod is for availability |
 | Audit Managers | Exchange 8 pods or more, a department's (events per second ÷ 15) pods, at least 2 | The Exchange records 6 events per query; see [Audit](#audit) |
-| Placement | Keep the Composite pods, the Crop Sown Registry's pods and the Consent Managers' partner APIs on different nodes (pod anti-affinity or topology spread) | Busy pods sharing a node cost up to a third of the throughput |
+| Placement | Keep the Composite pods, the Crop Sown Registry's pods and the Consent Managers' partner APIs on different nodes (pod anti-affinity or topology spread) | Busy pods sharing a node cost about a fifth of the throughput |
 | Postgres | No CPU limit, or one sized to the peak (about 1 CPU for a department serving two registries) | 0.06 CPU-seconds per query |
 | Nodes | About 13 CPU free across the nodes, plus headroom | 0.8 CPU-seconds per query |
 | Rate limits | Edge limit at about 16 queries a second; each partner's limit at its expected peak, with the sum below the edge limit | Overload is refused at the edge instead of slowing every partner ([rate limiting](../composite/rate-limiting.md)) |
