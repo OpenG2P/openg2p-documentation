@@ -4,7 +4,7 @@ description: The Exchange for any stack.
 
 # Generic Exchange
 
-**Status: decided, not built** ([Roadmap, Agri Stack 1.2.0](README.md#agri-stack-1.2.0)).
+**Status: decided, not built** ([Roadmap, Agri Stack 1.3.0](README.md#agri-stack-1.3.0)).
 
 ## Why
 

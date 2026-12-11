@@ -108,7 +108,7 @@ Each part of the index and its counterpart in Agri Stack. Status: **exists**, **
 | The survey itself | Outside the software: a field survey by the programme | Not software |
 | Transparency: farmers see what is recorded | Staff see records; farmers have no portal or app for their records | Missing (TODO 8) |
 | Privacy and agency | Consent through the Consent Manager, enforced at each registry with data scopes; partial consent and revoking one registry only are still to come | Partial |
-| Recourse: report an error, see it acted on | Staff can correct records by change requests; no farmer-facing grievance channel, deadlines or tracking. For consents, the SMS and "I did not give this consent" are planned | Missing (TODO 9) |
+| Recourse: report an error, see it acted on | Staff can correct records by change requests; no farmer-facing grievance channel, deadlines or tracking. For consents, "I did not give this consent" in the farmer's app is planned | Missing (TODO 9) |
 | **Operating it** | | |
 | Breakdowns by gender, location, holding size, farmer category | Gender and location are on the Farmer Registry; holding size can be derived from the parcels; farmer category (owner, tenant, cultivator) is country data | Partial (TODO 6) |
 | Publishing the factors and the score | Superset dashboards per registry; nothing combines registries or shows the four factors | Missing (TODO 6) |
@@ -133,7 +133,7 @@ The trust survey, the eligible populations and the choice of services that count
 | 9 | Corrections and grievances raised by farmers, tracked with a timeline per kind: overdue cases, rejection reasons, farmer confirms resolution | Registries (change requests in AWE), the farmer channel | 8 | Corrections and grievances with service levels |
 | 10 | Map Registry: parcels with a unique ID, surveyed polygon and accuracy tier, kept by the land or survey department; the Farmer Registry and Crop Sown Registry refer to parcels by ID | A new registry on the registry platform (as the Livestock Registry) | — | Map Registry |
 | 11 | Crop records checked against the parcel (location within the polygon) and against a satellite crop map; disagreements listed for field checks | Crop Sown Registry | 10 | Crop records checked against the parcel and imagery |
-| 12 | Ownership and tenancy as dated events with evidence, on parcels | Map Registry or Farmer Registry (activity register) | 10 (preferably) | [Land ownership as events](README.md#functional-in-order) |
+| 12 | Ownership and tenancy as dated events with evidence, on parcels | Map Registry or Farmer Registry (activity register) | 10 (preferably) | [Land ownership as events](README.md#analytics-and-land) |
 | 13 | Publish the factors and other non-personal aggregates by district, crop and season | Public catalogue | 6; public catalogue on the internet | Open aggregate data |
 
-The roadmap items are in [Agri Stack 1.1.0](README.md#agri-stack-1.1.0).
+The roadmap items are in [Agri Stack 1.2.0](README.md#agri-stack-1.2.0) (farmer access, corrections and grievances) and [Agri Stack 1.3.0](README.md#agri-stack-1.3.0) (the rest).

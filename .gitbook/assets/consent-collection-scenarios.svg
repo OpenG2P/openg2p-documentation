@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1190" viewBox="0 0 1400 1190" role="img" aria-label="Four ways a farmer gives a bank consent, each with a national-ID login. 0, assisted, operator-confirmed (built; the SMS planned): staff raise the request in the Partner Consent Portal, the farmer logs in with the national ID, then ticks one box agreeing to all the template's data, and staff upload the signed form, which nobody checks; the consent is active at once; in Phase 2 an SMS through Novu to the phone registered with the national ID carries a link and a reference, and the farmer can revoke or report that they did not give it. 1, in person with a form (built): staff raise the request in the Partner Consent Portal from a consent template, the farmer logs in with the national ID and signs a form that staff upload, Consent Manager staff check it and the Farmer ID in the Farmer Registry, the bank queries and the Exchange finds the consent (no consent ID needed), and its admin downloads the consent record. 2, in person, digital (planned): after the national-ID login the farmer approves the request on the Consent Manager's screen; the consent is active at once and the farmer gets an SMS with a way to revoke. 3, self-service (planned): the farmer logs in to a portal or app, approves or declines, and can revoke later; the bank queries and the consent is looked up.">
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1190" viewBox="0 0 1400 1190" role="img" aria-label="Four ways a farmer gives a bank consent, each with a national-ID login. 0, assisted, operator-confirmed (built; the farmer's recourse planned): staff raise the request in the Partner Consent Portal, the farmer logs in with the national ID, then ticks one box agreeing to all the template's data, and staff upload the signed form, which nobody checks; the consent is active at once; in Agri Stack 1.1.0 the farmer sees it in their own app and can revoke it or report that they did not give it. 1, in person with a form (built): staff raise the request in the Partner Consent Portal from a consent template, the farmer logs in with the national ID and signs a form that staff upload, Consent Manager staff check it and the Farmer ID in the Farmer Registry, the bank queries and the Exchange finds the consent (no consent ID needed), and its admin downloads the consent record. 2, in person, digital (not planned; scenario 3 instead): after the national-ID login the farmer approves the request on the Consent Manager's screen; the consent is active at once and the farmer gets an SMS with a way to revoke. 3, self-service (planned): the farmer logs in to a portal or app, approves or declines, and can revoke later; the bank queries and the consent is looked up.">
 <style>
 text{font-family:'Public Sans','Helvetica Neue',Arial,sans-serif;fill:#1B231F}
 .h1{font-size:22px;font-weight:700} .sub{font-size:13px;fill:#56625B}
@@ -68,19 +68,19 @@ text{font-family:'Public Sans','Helvetica Neue',Arial,sans-serif;fill:#1B231F}
   <svg x="936" y="504" width="22" height="10" viewBox="0 0 30 12" overflow="visible"><path d="M1,6 L27,6 M21,1 L28,6 L21,11" fill="none" stroke="#3B4640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <svg x="962" y="476" width="36" height="62" viewBox="0 0 30 52" overflow="visible"><rect x="1" y="1" width="28" height="50" rx="5" fill="#3B4640"/><rect x="4" y="7" width="22" height="36" rx="2" fill="#FFFFFF"/><circle cx="15" cy="47" r="2" fill="#9AA59D"/></svg>
   <path d="M1006,480 L1094,480 Q1098,480 1098,484 L1098,526 Q1098,530 1094,530 L1026,530 L1014,540 L1016,530 L1006,530 Q1002,530 1002,526 L1002,484 Q1002,480 1006,480 Z" fill="#FFFFFF" stroke="#3B4640" stroke-width="1.6"/>
-  <text x="1010" y="494" font-size="8.5" fill="#3B4640">You gave Bank A</text><text x="1010" y="506" font-size="8.5" fill="#3B4640">consent. Not you?</text><text x="1010" y="520" font-size="8.5" font-weight="700" fill="#C0463B">link · ref 7F3K</text>
-  <text class="pt" x="870" y="568">Active at once; SMS to the farmer</text>
-  <text class="pc" x="870" y="588">Phase 2, via Novu, to the phone registered</text>
-  <text class="pc" x="870" y="604">with the national ID: link and reference.</text>
+  <text x="1010" y="494" font-size="8.5" fill="#3B4640">Bank A · credit</text><text x="1010" y="506" font-size="8.5" fill="#3B4640">consent active.</text><text x="1010" y="520" font-size="8.5" font-weight="700" fill="#C0463B">Not you? Report</text>
+  <text class="pt" x="870" y="568">Active at once; in the farmer's app</text>
+  <text class="pc" x="870" y="588">No approval step. From 1.1.0 the farmer</text>
+  <text class="pc" x="870" y="604">sees it in their own app (scenario 3).</text>
   <rect class="panel" x="1128" y="455" width="232" height="180" rx="10"/>
   <circle cx="1148" cy="475" r="11" fill="#1B231F"/><text class="num" x="1148" y="479" text-anchor="middle">5</text>
   <svg x="1150" y="482" width="34" height="52" viewBox="0 0 40 60" overflow="visible"><g fill="#E39B4E"><circle cx="20" cy="11" r="9"/><path d="M4,58 C4,36 10,25 20,25 C30,25 36,36 36,58 Z"/></g></svg>
   <g transform="translate(1192,478)"><rect width="156" height="62" rx="6" fill="#FFFFFF" stroke="#3B4640"/><text x="8" y="14" font-size="8.5" font-weight="700" fill="#3B4640">Bank A · credit · active</text>
     <rect x="8" y="22" width="40" height="13" rx="3" fill="#C0463B"/><text x="28" y="32" font-size="8" font-weight="700" text-anchor="middle" fill="#FFFFFF">Revoke</text>
     <rect x="8" y="40" width="140" height="13" rx="3" fill="none" stroke="#C0463B"/><text x="78" y="50" font-size="8" font-weight="700" text-anchor="middle" fill="#C0463B">I did not give this consent</text></g>
-  <text class="pt" x="1142" y="568">Farmer's recourse (Phase 2)</text>
-  <text class="pc" x="1142" y="588">Link + national-ID login, or a helpline</text>
-  <text class="pc" x="1142" y="604">with the ref: revoked; dispute flagged.</text>
+  <text class="pt" x="1142" y="568">Farmer's recourse (1.1.0)</text>
+  <text class="pc" x="1142" y="588">In their app, or through a helpline:</text>
+  <text class="pc" x="1142" y="604">revoked; dispute flagged.</text>
 </g>
 <g><path class="chev" d="M295,535 L302,541 L295,547"/><path class="chev" d="M567,535 L574,541 L567,547"/><path class="chev" d="M839,535 L846,541 L839,547"/><path class="chev" d="M1111,535 L1118,541 L1111,547"/></g>
 </g>
@@ -178,7 +178,7 @@ text{font-family:'Public Sans','Helvetica Neue',Arial,sans-serif;fill:#1B231F}
 <rect class="lane2" x="20" y="405" width="1360" height="245" rx="14"/>
 <text class="lt" x="40" y="435">2 · In person, digital</text>
 <text class="ls" x="225" y="435">with the bank; national-ID login, then the farmer approves on the Consent Manager's screen — no form, no staff step</text>
-<rect x="1240" y="419" width="120" height="24" rx="12" fill="#8A948E"/><text class="tag" x="1300" y="435" text-anchor="middle" fill="#FFFFFF">PLANNED</text>
+<rect x="1240" y="419" width="120" height="24" rx="12" fill="#B4472F"/><text class="tag" x="1300" y="435" text-anchor="middle" fill="#FFFFFF">NOT PLANNED</text>
 <g>
   <rect class="panel" x="40" y="455" width="250" height="180" rx="10"/>
   <circle cx="60" cy="475" r="11" fill="#1B231F"/><text class="num" x="60" y="479" text-anchor="middle">1</text>
@@ -216,7 +216,7 @@ text{font-family:'Public Sans','Helvetica Neue',Arial,sans-serif;fill:#1B231F}
   <svg x="936" y="504" width="22" height="10" viewBox="0 0 30 12" overflow="visible"><path d="M1,6 L27,6 M21,1 L28,6 L21,11" fill="none" stroke="#3B4640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <svg x="962" y="476" width="36" height="62" viewBox="0 0 30 52" overflow="visible"><rect x="1" y="1" width="28" height="50" rx="5" fill="#3B4640"/><rect x="4" y="7" width="22" height="36" rx="2" fill="#FFFFFF"/><circle cx="15" cy="47" r="2" fill="#9AA59D"/></svg>
   <path d="M1006,480 L1094,480 Q1098,480 1098,484 L1098,526 Q1098,530 1094,530 L1026,530 L1014,540 L1016,530 L1006,530 Q1002,530 1002,526 L1002,484 Q1002,480 1006,480 Z" fill="#FFFFFF" stroke="#3B4640" stroke-width="1.6"/>
-  <text x="1010" y="494" font-size="8.5" fill="#3B4640">You gave Bank A</text><text x="1010" y="506" font-size="8.5" fill="#3B4640">consent until …</text><text x="1010" y="520" font-size="8.5" font-weight="700" fill="#C0463B">STOP to revoke</text>
+  <text x="1010" y="494" font-size="8.5" fill="#3B4640">Bank A · credit</text><text x="1010" y="506" font-size="8.5" fill="#3B4640">consent until …</text><text x="1010" y="520" font-size="8.5" font-weight="700" fill="#C0463B">STOP to revoke</text>
   <text class="pt" x="870" y="568">Active at once; SMS to the farmer</text>
   <text class="pc" x="870" y="588">On the phone registered with the</text>
   <text class="pc" x="870" y="604">national ID — a safeguard, not the proof.</text>

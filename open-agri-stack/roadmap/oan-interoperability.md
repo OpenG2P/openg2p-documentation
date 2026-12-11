@@ -4,7 +4,7 @@ description: Joining the Open Agri Network.
 
 # Interoperability with OAN (Beckn)
 
-**Status: proposal, not built.** Today partners call the [Composite](../composite/README.md) through its own API ([Composite API Reference](../composite/api.md)).
+**Status: proposal, not built** ([Roadmap, Agri Stack 1.3.0](README.md#agri-stack-1.3.0)). Today partners call the [Composite](../composite/README.md) through its own API ([Composite API Reference](../composite/api.md)).
 
 **Concept.** At a high level, OAN's use-case services sit on top of Agri Stack, which provides consented data sharing (the Exchange), the departments' registries and the public catalogues:
 
@@ -70,7 +70,7 @@ This fits because the Composite already works at the level of **use cases** (e.g
 | [Scenario](../architecture/consent.md) | What the partner does | Code beyond OAN? |
 | --- | --- | --- |
 | **1 · In person, with a form** (built) | Its staff use the **Partner Consent Portal** (a web app): raise the request for a use case, the farmer logs in with the national ID on the partner's device, staff upload the signed form; a Consent Approver approves | **No**: a browser |
-| **2 · In person, digital** (planned) | The same portal; the farmer approves on the Consent Manager's own screen | **No** |
+| **2 · In person, digital** (not planned) | The same portal; the farmer approves on the Consent Manager's own screen | **No** |
 | **3 · Self-service** (planned) | The farmer approves in their own app or portal. The partner still raises the request: in the portal (no code), from its own system through the Consent Manager's API (code), or through Beckn XInput in the order flow (no extra code, if built) | Only if raised from its own system |
 | **Partner-signed consent** (only if its policy allows) | The partner collects consent in its own system and signs a consent object (JWS) for each order | **Yes**: the consent format and signing, outside OAN |
 
