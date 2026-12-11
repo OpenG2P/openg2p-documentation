@@ -1,6 +1,6 @@
 ---
 description: >-
-  TODO: move issued credentials from W3C VC Data Model 1.1 to 2.0. Not started.
+  Planned for Agri Stack 1.1.0: move issued credentials from W3C VC Data Model 1.1 to 2.0. Not started.
   An implementation brief covering what to change, what to keep, and what to test.
 layout:
   width: default
@@ -20,9 +20,9 @@ layout:
     visible: true
 ---
 
-# Supporting VC 2.0 (TODO)
+# Supporting VC 2.0 (planned)
 
-> **Status: TODO. Nothing here is built.** Credentials are issued today as
+> **Status: planned for [Agri Stack 1.1.0](../../../open-agri-stack/roadmap/README.md#agri-stack-1.1.0). Nothing here is built.** Credentials are issued today as
 > [W3C VC Data Model 1.1](https://www.w3.org/TR/vc-data-model/) with an
 > `Ed25519Signature2020` proof. This page is the brief for moving to
 > [VC Data Model 2.0](https://www.w3.org/TR/vc-data-model-2.0/). The findings

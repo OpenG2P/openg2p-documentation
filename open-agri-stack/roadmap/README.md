@@ -21,6 +21,7 @@ The details of each item are in its Jira ticket.
 5. **Use cases in the Composite console** — create, try and publish use cases in the UI, checked against the departments' scope policies. ([G2P-6030](https://openg2p.atlassian.net/browse/G2P-6030))
 6. **Activity register screens from configuration** — widget-driven activity register pages, as for registers ([design](../../products/registry/registry/design/activity-register-ui-configuration.md)). ([G2P-6031](https://openg2p.atlassian.net/browse/G2P-6031))
 7. **Insights maps on the Crop Sown Registry** — map drill-down by location for area sown, crops and seasons. ([G2P-6032](https://openg2p.atlassian.net/browse/G2P-6032))
+8. **Credentials as VC 2.0** — farmer and agent credentials issued as W3C VC Data Model 2.0 (today 1.1), for paper and wallet, still verifiable in Inji Verify ([design](../../platform/platform-services/vc-issuance/supporting-vc-2-0.md)). ([G2P-6037](https://openg2p.atlassian.net/browse/G2P-6037))
 
 ### Hardening
 
