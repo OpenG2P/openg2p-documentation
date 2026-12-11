@@ -6,7 +6,7 @@ description: >-
 
 # Helm & Docker Versioning Strategy and CI
 
-This is the current, authoritative description of how OpenG2P versions and publishes Docker images and Helm charts. It supersedes the older per-repo approach (two path-filtered workflows, `GITHUB_RUN_NUMBER` suffixes, `v`-prefixed tags) for every repo that has adopted the central pipeline.
+This page describes how OpenG2P versions and publishes Docker images and Helm charts. Every service repo calls one central CI pipeline, which builds, versions and publishes them.
 
 The broader org-wide conventions (Odoo modules, Git repos in general) still live in [Versioning Conventions](../../operations/deployment/_archive/versioning.md); this page is specifically the **automated Helm + Docker** scheme.
 
@@ -21,37 +21,25 @@ Two forms of that version exist for every build:
 * an **immutable** version (e.g. `0.0.0-develop.39`) that is never overwritten — this is what deployments pin to;
 * a **moving alias** (`develop`) that always points at the newest build — a convenience for humans, never referenced by anything that needs to be stable.
 
-## Two properties, kept separate
+## Immutable versions and releases
 
-The word "frozen" used to bundle two different ideas together. Under this scheme they come apart, so keep them separate:
+Two separate properties describe any reference to an image or chart:
 
-* **Immutable vs moving.** *Every published version is immutable* — `0.0.0-develop.39`, `1.0.0-rc.5` and `1.0.0` each resolve to the same bytes forever and are never overwritten. The only thing that *moves* is an **alias**: the `develop` docker tag, meaning "the newest develop build" (i.e. `latest`). Deployments pin immutable versions; the alias is a human convenience.
-* **Release status.** Tagging `1.0.0` does **not** *make* the artifact immutable — it already was (the tag build **promotes the exact digest**, it does not rebuild). The tag adds *meaning*: "this is a supported, stable release." This matches SemVer — a bare `X.Y.Z` is a **stable release**; anything with a `-suffix` (`-develop.N`, `-rc.M`) is a **pre-release**, lower precedence, with no stability promise.
+* **Immutable or moving.** Every published version is immutable: `0.0.0-develop.39`, `1.0.0-rc.5` and `1.0.0` each resolve to the same bytes forever and are never overwritten. Only an **alias** moves: the `develop` Docker tag always points at the newest develop build (like `latest`). Deployments pin immutable versions. The alias is a convenience for people.
+* **Release status.** A bare `X.Y.Z` is a **stable release**. Anything with a suffix (`-develop.N`, `-rc.M`) is a **pre-release**: it sorts below the release and carries no stability promise. This is SemVer. Tagging `1.0.0` does not make anything immutable, because the build already was. The tag build **promotes the exact image digest** that was tested, without rebuilding it, and marks it as a supported release.
 
 | Reference | Immutable? | What it is |
 | --- | --- | --- |
-| `develop` (docker tag) | no — moving alias | pointer to the newest develop build ("latest") |
-| `0.0.0-develop.39` | **yes** | an immutable **develop build** (pre-release) |
-| `1.0.0-rc.5` | **yes** | an immutable **release candidate** |
-| `1.0.0` | **yes** | an immutable **release** — declared stable/supported |
+| `develop` (docker tag) | no, moving alias | the newest develop build ("latest") |
+| `0.0.0-develop.39` | **yes** | a **develop build** (pre-release) |
+| `1.0.0-rc.5` | **yes** | a **release candidate** |
+| `1.0.0` | **yes** | a **release**, declared stable and supported |
 
-So there is no "unfrozen version" — only **immutable versions** and **moving aliases**. What a bare `N.N.N` tag marks is a **release** (a semantic status), not the moment content stops changing.
+The images and the chart of a commit are always built together, at one version. So pinning a chart version pins everything it deploys: the chart and every image it references.
 
 {% hint style="info" %}
-Internally the pipeline still emits a flag called `frozen=true` for a bare
-`N.N.N`. Read it as **"is a release"** — it's what tells the build to *promote an
-existing digest* rather than build a new one. The name is legacy; the meaning is
-"release", not "the point at which it becomes immutable".
+Inside the pipeline, a bare `N.N.N` sets a flag called `frozen=true`. It means "is a release": it tells the build to promote an existing digest instead of building a new one.
 {% endhint %}
-
-## Why we changed
-
-The previous method had two problems that made "freezing" a release unreliable:
-
-1. **Everything on `develop` was a moving target.** Images were tagged `develop` and overwritten on every push. A chart that referenced `develop` therefore changed underneath you even after you "froze" the chart version.
-2. **Images and charts could drift apart.** The old dual workflows were _path-filtered_ — a backend change rebuilt the image but not the chart, so the newest chart kept pointing at a previous image. Freezing the chart version froze the label on the box, not its contents.
-
-The new scheme fixes both: the moving alias still exists for convenience, but every build **also** publishes an immutable version, and images + chart are always produced **together at one version** — so pinning a chart version genuinely pins the whole tree (the chart and every image it references are immutable, together).
 
 ## The versioning, with examples
 
@@ -64,7 +52,7 @@ The new scheme fixes both: the moving alias still exists for convenience, but ev
 | **tag** `1.0.0`                   | `1.0.0`                                      | **release** (stable)| yes                  |
 | any other branch, e.g. `g2p-4567` | `0.0.0-g2p-4567.44`                          | test build          | **no** (images only) |
 
-Every one of these is **immutable** once published (see [above](#two-properties-kept-separate)); the `Kind` column is *release status*, not mutability. Every value is valid [SemVer](https://semver.org) **and** a valid Docker tag. By the SemVer spec a bare `X.Y.Z` is a **stable release** and anything with a `-suffix` sorts strictly below it — so **"bare `N.N.N` means a release" is enforced by tooling, not just convention.**
+Every one of these is **immutable** once published (see [above](#immutable-versions-and-releases)); the `Kind` column is *release status*, not mutability. Every value is valid [SemVer](https://semver.org) **and** a valid Docker tag. By the SemVer spec a bare `X.Y.Z` is a **stable release** and anything with a `-suffix` sorts strictly below it — so **"bare `N.N.N` means a release" is enforced by tooling, not just convention.**
 
 {% hint style="info" %}
 **No `v` prefix.** Release tags are the bare version, `1.0.0` — **not** `v1.0.0`. The bare 3-digit form _is_ the release signal. (The `v`-prefix is reserved for the packaging repo's own workflow tags like `v1`; see [CI pipeline](ci-pipeline.md).) The pipeline rejects a `v1.0.0` tag.
@@ -153,9 +141,7 @@ monotonically across the whole branch and **does not reset** per patch. Meanwhil
 {% endhint %}
 
 {% hint style="warning" %}
-The pipeline **rejects a branch named `1.0.0`** with guidance to use branch `1.0`
-
-* tag `1.0.0`. A release may only come from an **immutable ref** (a tag), never a mutable branch.
+The pipeline **rejects a branch named `1.0.0`** and suggests branch `1.0` plus tag `1.0.0` instead. A release may only come from an **immutable ref** (a tag), never a mutable branch.
 {% endhint %}
 
 ## The version lives in git, not in the code

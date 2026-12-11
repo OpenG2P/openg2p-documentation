@@ -12,10 +12,8 @@ The longer designs are on their own pages: [Generic Exchange](generic-exchange.m
 
 The first production release. Still to do before it ships:
 
-* **Restrict the registries' partner APIs** — an Istio `AuthorizationPolicy` so only the Composite (and partners deliberately allowed direct access) can call them. *Design:* decided ([Networking and Gateway](../architecture/networking-and-gateway.md)).
 * **Registry Connector signing** — the connector is installed with every registry, but the partner API checks a detached signature inside each ingested message against the sender's Partner Management key, while the connector signs with a JWT in an `X-Signature` header (and signing is off by default); so its records are refused while **Verify Partner Signature** is on. The connector to sign as the partner API expects, with its key registered in the department's Partner Management. *Design:* not designed yet.
 * **Load test of the Composite** — measure a pod's throughput and latency with the registries and the Exchange CM in the loop, to size replicas, workers and the rate limits in [Production](../deployment/production.md#composite). Not done yet. *Design:* not needed.
-* **Composite on a fastapi-common release** — its image builds openg2p-fastapi-common and iam-core from `develop`; pin released versions instead (fastapi-common's 1.2.x releases now have the same `crypto` layout as `develop`). *Design:* decided as stated.
 
 ## Agri Stack 1.1.0
 
@@ -130,5 +128,6 @@ Many departments, other stacks, conveniences.
 
 ## Build and tooling
 
+* **Composite on fastapi-common and iam-core releases** — the Composite's image builds openg2p-fastapi-common and iam-core from `develop`; each build records the exact commits it used. Pin released versions once those are frozen. *Design:* decided as stated.
 * **SQLAlchemy at the root** — declare `sqlalchemy[asyncio]` in [openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common) (and test with 2.1) instead of each service pinning it. *Depends on:* openg2p-fastapi-common changes, frozen for now.
 * **Changelog for one path (CI)** — an option in the shared [openg2p-packaging](https://github.com/openg2p/openg2p-packaging) workflow to build a changelog from one path's commits (here `composite/`). *Design:* not designed yet.

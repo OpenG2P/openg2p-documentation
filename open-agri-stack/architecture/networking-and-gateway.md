@@ -12,7 +12,7 @@ The functions of an API gateway are fulfilled by the ingress of the [OpenG2P dep
 | --- | --- |
 | Single public entry point, TLS, routing | Nginx and the Istio ingress gateway, a VirtualService per service |
 | Partner authentication | Each service verifies the partner's signature over the request body against [Partner Management](../../platform/platform-services/partner-management/README.md) |
-| Access control | Each partner's use-case policies (one per use case) in the Exchange's Partner Management, checked by the Composite on every call; Istio `AuthorizationPolicy` to limit registries' partner APIs to the Composite (to do) |
+| Access control | At the Exchange, each partner's use-case policies (one per use case) in its Partner Management, checked by the Composite on every call. At a department, each registry's partner API checks every caller the same way, whether it is the Composite or a partner the department onboarded directly: a signature against the department's Partner Management, and the consent the caller presents, with only the data scopes that consent grants returned. The partner APIs are not limited to the Composite by network rules, so a department can serve its own partners directly; a department may still add an IP allow-list or a WAF in front of them |
 | Rate limits and quotas | A per-partner, per-use-case limit in the Composite, set in each use case and counted across pods in Redis; optionally an edge limit on the Composite's route at the Istio ingress gateway (off by default); daily quotas to do ([rate limiting](../composite/rate-limiting.md)) |
 | Usage reports | Audit events from every hop, in the Audit Manager |
 | mTLS between services, timeouts, retries, circuit breaking | Istio |
