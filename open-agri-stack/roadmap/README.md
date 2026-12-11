@@ -62,6 +62,7 @@ Farmers and partners, many departments, conveniences.
 * **Farmer access to their own records** — a farmer portal or app and beneficiary APIs for the Farmer Registry and Crop Sown Registry, to see their records and consents and ask for corrections (the Consent Manager's farmer routes are a start). *Design:* not designed yet.
 * **Corrections and grievances with service levels** — a farmer's correction request or grievance (from the farmer app, or assisted at an office) tracked to closure: a timeline per kind, overdue cases, rejection reasons, and whether the farmer confirms it was resolved. Registries already take changes as change requests (AWE); what is missing is the farmer-facing channel, the timelines and these figures. *Design:* not designed yet. *Depends on:* farmer access to their own records.
 * **Farmer-readable consent form** — generated from the request: the purpose, the period and, per registry, each data scope in plain language and the farmer's language, instead of a form the partner prepares. *Design:* not designed yet.
+* **API metering and billing** — counting each partner's billable calls at the Composite so partners can be charged per call, and departments paid by how often their registry answered: a usage outbox in the Composite, a queue (Kafka), metering (OpenMeter), billing (Lago), quotas from the same meter, a partner usage page and a daily reconciliation against the Audit Manager. The audit records alone are not enough: they can drop events and do not say what was billable. *Design:* [API Metering and Billing](api-metering.md); what is billable is still to be decided.
 * **Partner-level limits and daily quotas** — `limits.daily_quota_per_partner` in use cases, and the policy's `max_fetch_frequency` and `data_life` enforced (today recorded only), counted in the Redis that holds the rate-limit buckets. *Design:* [rate limiting](../composite/rate-limiting.md#later).
 * **A published schema per use case** — an endpoint serving each use case's JSON Schema (`response.schema`), and responses checked against it. *Design:* decided as stated.
 * **Catalogue: registries on its API only** —
@@ -95,7 +96,7 @@ Farmers and partners, many departments, conveniences.
 
 ## Agri Stack 1.3.0
 
-Not needed in Agri Stack right away: the Open Agri Network and other stacks, analytics and land, finer consent and trust, billing.
+Not needed in Agri Stack right away: the Open Agri Network and other stacks, analytics and land, finer consent and trust.
 
 ### The Open Agri Network and other stacks
 
@@ -121,7 +122,6 @@ Not needed in Agri Stack right away: the Open Agri Network and other stacks, ana
 
 ### Other
 
-* **API metering and billing** — counting each partner's billable calls at the Composite so partners can be charged per call, and departments paid by how often their registry answered: a usage outbox in the Composite, a queue (Kafka), metering (OpenMeter), billing (Lago), quotas from the same meter, a partner usage page and a daily reconciliation against the Audit Manager. The audit records alone are not enough: they can drop events and do not say what was billable. *Design:* [API Metering and Billing](api-metering.md); what is billable is still to be decided.
 * **Credentials after a change** — decide whether changing or correcting a record suspends or revokes credentials already issued from it (Inji Certify's status list) and prompts reissue. *Design:* not designed yet.
 * **Central catalogue** — the Exchange's catalogue as the authoritative copy, read by departments through its API (cached, pinned to a release) or mirrored; department-only datasets in it under their own publisher. Today each department has its own catalogue, loaded from the same country pack version. *Depends on:* authorised access and edit rights per publisher.
 * **Registry endpoints in Partner Management** — instead of the Composite's `composite.registries`. *Design:* not designed yet.
