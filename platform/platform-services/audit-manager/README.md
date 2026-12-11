@@ -20,6 +20,7 @@ It is built with **FastAPI**, uses **Kafka** as a durable buffer, and **PostgreS
 * **Horizontally scalable** — every replica runs both ingest and consumer, coordinated automatically via Kafka consumer groups.
 * **No runtime coupling** — if Kafka is slow or Postgres is down, callers still get `202`. Events pile up in Kafka's durable log and drain when downstream recovers.
 * **At-least-once delivery + idempotent inserts** — replays are safe; no duplicate rows.
+* **Nothing queued is lost when a pod stops** — on scale-down, upgrade or node drain, a pod refuses new events, sends its queue to Kafka and commits what it has read before it exits.
 * **Long retention made cheap** — `audit_events` is range-partitioned by month. Dropping retired partitions is effectively instant.
 
 ## Design at a glance

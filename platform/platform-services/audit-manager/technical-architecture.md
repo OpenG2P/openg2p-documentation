@@ -137,15 +137,31 @@ accurate scaling, consider adding a custom metric on **Kafka consumer
 lag** via KEDA or a custom metrics adapter — CPU alone can lag behind a
 traffic spike if the ingest path is very fast (which it is, by design).
 
-### Capacity envelope (rough numbers)
+### Capacity envelope
 
-With default settings on modest hardware (2 CPU / 512 MiB per pod):
+Measured on 11 December 2026 with Kafka and Postgres in Docker on a laptop,
+one Audit Manager container limited to 1 CPU, 1 uvicorn worker, default
+settings, events of about 0.7 KB:
 
-* **HTTP ingest:** ~5–10k events/sec per pod before queuing becomes
-  significant (the endpoint is doing nothing but pydantic validation and a
-  queue put).
-* **Consumer → Postgres:** ~2–5k rows/sec per partition consumer with
-  batched inserts, dominated by Postgres write throughput.
+| What | Events a second |
+| --- | --- |
+| One pod, end to end (HTTP → Kafka → Postgres) | **about 1,000**, every event recorded within a second, no 503 |
+| Its sender alone (queue → Kafka) | about 8,000 |
+| Audit Manager 1.2.0 and develop builds up to `0.0.0-develop.26` | **about 19** (see below) |
+
+Up to `0.0.0-develop.26` (and in 1.2.0), the sender sent one event and waited
+for Kafka's acknowledgement before the next; with `linger_ms` at 50, a pod
+sent at most about 19 events a second, whatever its CPU. Above that, events
+waited in the queue until it was full, then callers got `503`. The
+[load test of December 2026](../../../open-agri-stack/performance/load-test-2026-12.md)
+found this (Finding 1). The sender now takes up to
+`kafka.producer.send_batch_size` (500) queued events, hands them all to the
+Kafka client, which packs them into one request per broker, and waits for
+the acknowledgements together. At 1 CPU, the pod's CPU (HTTP handling and
+the consumer in the same process) is now the limit; add pods for more.
+
+* **Consumer → Postgres:** batched inserts of up to 500 rows; dominated by
+  Postgres write throughput.
 * **Ceiling:** determined by Postgres, not by this service. A single
   Postgres instance with appropriate hardware handles tens of thousands of
   audit-event inserts per second sustained.
@@ -169,29 +185,64 @@ TimescaleDB compression — the service design doesn't change.
 ### What we do *not* promise
 
 * **Durability across an ingest-pod crash between HTTP accept and Kafka
-  produce.** The in-process queue is in memory. If a pod crashes with
-  events still in its queue, those events are lost. Mitigations:
+  produce.** The in-process queue is in memory. If a pod is killed (crash,
+  out of memory, node failure) with events still in its queue, those events
+  are lost. A pod that is *stopped* (scale-down, upgrade, node drain,
+  restart) loses nothing queued: see [Stopping a pod](#stopping-a-pod).
+  Mitigations:
   * Run ≥2 replicas; a random crash affects only one pod's in-flight events.
   * For workloads where this tradeoff is unacceptable, replace the
     `asyncio.Queue` in `kafka/producer.py` with a local durable spool
     (SQLite WAL, BoltDB, or similar). The interface is unchanged — only
     the queue implementation swaps.
+* **Events Kafka keeps refusing.** An event that cannot be sent is sent
+  again up to `kafka.producer.send_retries` (5) times, waiting 0.5 s, then
+  twice as long each time (up to 10 s); one that is too large is not sent
+  again. Then it is dropped, and its id, source and type are logged at
+  ERROR: `Audit event dropped, not sent to Kafka`. The rest of its batch is
+  not affected.
 * **Strong delivery order across partitions.** Events are keyed by
   `subject` (falling back to `actor.id`), so all events for a given entity
   land on the same partition and are ordered. Cross-partition ordering is
   not guaranteed — which is correct for audits (each entity's timeline is
-  consistent; global ordering is not meaningful).
+  consistent; global ordering is not meaningful). An event sent again after
+  a Kafka error can land after a later event of the same entity; the store
+  orders by `occurred_at`, so queries are not affected.
+
+### Stopping a pod
+
+When Kubernetes stops a pod (scale-down, upgrade, node drain, restart):
+
+1. The `preStop` hook sleeps 5 s while the pod is taken out of the Service,
+   so callers stop being sent to it. The pod still accepts events meanwhile.
+2. On `SIGTERM`, uvicorn stops taking connections and finishes the requests
+   in flight. New events get `503` `AUD-005`; callers retry on another pod.
+3. The pod sends its queued events to Kafka, for up to
+   `ingest.drain_timeout_seconds` (30 s); a full queue of 10,000 takes a
+   few seconds. Anything still unsent then is logged by id as dropped.
+4. Its consumer writes and commits what it has read, then leaves the
+   consumer group, so Kafka hands its partitions to the other pods at once,
+   from the committed offsets.
+
+The chart sets `terminationGracePeriodSeconds: 60` to cover this
+(5 + 30 + up to 15 s to close). Raise it if you raise the drain timeout.
+
+Before December 2026, stopping cancelled the sender without sending the
+queue: in the load test, 1.5–2% of a run's events were lost when pods were
+scaled down.
 
 ### Failure modes
 
 | Failure                                         | Behaviour                                                                                    |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Kafka broker unreachable                        | Queue fills → 503 to callers; service alerts                                                 |
-| Postgres down                                   | Consumer stops committing offsets; events stay in Kafka; consumer catches up when DB returns |
+| Kafka broker unreachable                        | Each event sent again up to 5 times; queue fills → 503 to callers; events still unsent are dropped, ids logged |
+| Postgres down                                   | Consumer commits nothing and reads the same records again (waiting 1 s, doubling to 30 s); catches up when DB returns |
 | Malformed event arrives                         | Rejected at HTTP layer with `400`                                                            |
 | Malformed event already in Kafka (schema drift) | Logged, skipped, forwarded to `openg2p.audit.dlq`                                            |
+| Pod stopped (scale-down, upgrade, node drain)   | Queue sent to Kafka (up to 30 s); consumer commits what it read and leaves the group         |
+| Rebalance (a pod joins or leaves)               | Each consumer writes and commits what it has read before its partitions move                 |
 | Consumer pod crash                              | Kafka rebalances partitions; uncommitted offsets redelivered                                 |
-| HTTP pod crash mid-queue                        | In-memory events in that pod's queue are lost                                                |
+| Pod killed (crash, out of memory, node failure) | In-memory events in that pod's queue are lost                                                |
 
 ## Retention & partitioning
 

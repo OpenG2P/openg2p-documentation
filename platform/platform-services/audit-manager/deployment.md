@@ -208,6 +208,9 @@ All configuration is layered, highest priority first:
 | `AUDIT_MANAGER__KAFKA__BOOTSTRAP_SERVERS`             | Kafka brokers           | `kafka:9092`                 |
 | `AUDIT_MANAGER__KAFKA__TOPIC`                         | Audit events topic      | `openg2p.audit.events`       |
 | `AUDIT_MANAGER__INGEST__QUEUE_MAX_SIZE`               | In-process queue bound  | `10000`                      |
+| `AUDIT_MANAGER__INGEST__DRAIN_TIMEOUT_SECONDS`        | On stop, time to send the queue to Kafka | `30`        |
+| `AUDIT_MANAGER__KAFKA__PRODUCER__SEND_BATCH_SIZE`     | Events sent to Kafka together | `500`                  |
+| `AUDIT_MANAGER__KAFKA__PRODUCER__SEND_RETRIES`        | Resends after a Kafka error before an event is dropped | `5` |
 | `AUDIT_MANAGER__DATABASE__PARTITION_RETENTION_MONTHS` | Retention in months     | `84` (7 years)               |
 | `CONFIG_PATH`                                         | YAML config path        | `config/default.yaml`        |
 | `UVICORN_HOST` / `UVICORN_PORT` / `UVICORN_WORKERS`   | Uvicorn server settings | 0.0.0.0 / 8000 / 1           |
@@ -218,7 +221,7 @@ All configuration is layered, highest priority first:
 See [`config/default.yaml`](https://github.com/OpenG2P/audit-manager/blob/develop/config/default.yaml)
 for the full reference. Top-level keys:
 
-* `audit_manager.ingest.*` — queue size, batch limits
+* `audit_manager.ingest.*` — queue size, batch limits, drain time on stop
 * `audit_manager.kafka.*` — topic, DLQ, producer/consumer tuning
 * `audit_manager.database.*` — partition maintenance knobs
 
@@ -228,6 +231,13 @@ See [`helm/openg2p-audit-manager/values.yaml`](https://github.com/OpenG2P/audit-
 [`helm/openg2p-audit-manager/questions.yaml`](https://github.com/OpenG2P/audit-manager/blob/develop/helm/openg2p-audit-manager/questions.yaml)
 for the full schema of user-facing values and their Rancher UI groupings.
 
+The chart sets `auditManager.terminationGracePeriodSeconds: 60` and a 5 s
+`preStop` sleep (`auditManager.lifecycleHooks`), so a stopping pod has time to
+send its queued events to Kafka (`appConfig.ingest.drainTimeoutSeconds`, 30)
+and commit what its consumer read (`appConfig.kafka.consumer.stopTimeoutSeconds`,
+10). If you raise either, raise the grace period too. See
+[Stopping a pod](technical-architecture.md#stopping-a-pod).
+
 ## Operational runbook
 
 ### "Audit events are being rejected with 503"
@@ -236,13 +246,30 @@ Check in order:
 
 1. `GET /v1/auditmanager/health` — if it returns 503, the service itself
    is unhealthy (startup incomplete or DB unreachable).
-2. Pod logs for `Audit ingest queue full — backpressure` — indicates the
-   in-process queue is full. Root causes, in order of likelihood:
-   * Kafka is slow or unreachable. Check broker health.
-   * Consumer is lagging, causing producer back-pressure (rare here —
-     producer and consumer are independent).
+2. `AUD-005` with `Service stopping`: the pod is stopping (scale-down,
+   upgrade, node drain). Expected for a few seconds; callers should retry.
+3. `AUD-004` (`Audit ingest queue full — backpressure`): the in-process
+   queue is full. Root causes, in order of likelihood:
+   * Kafka is slow or unreachable. Check broker health, and pod logs for
+     `not sent to Kafka ... sending again`.
+   * More events than the pods can take: one pod at 1 CPU records about
+     1,000 a second. Check the pods' CPU; scale replicas.
    * Instantaneous traffic spike. Scale replicas or raise
      `ingest.queue_max_size`.
+
+### "Were audit events lost?"
+
+The Audit Manager logs every event it accepted (`202`) but could not send
+to Kafka, at ERROR, with its id, source and type (never its payload):
+
+```
+kubectl logs <pod> | grep "Audit event dropped, not sent to Kafka"
+```
+
+This happens only if Kafka kept refusing an event through all its resends,
+or a stopping pod ran out of `drainTimeoutSeconds`. A pod that is killed
+(crash, out of memory) loses its queue without logging it: check
+`kubectl get pods` for restarts with reason `OOMKilled` or `Error`.
 
 ### "Consumer lag is growing"
 

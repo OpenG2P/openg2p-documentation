@@ -1,8 +1,8 @@
 ---
 description: >-
-  Test plan for the Audit Manager — unit tests (pydantic schema), end-to-end
-  smoke test against docker compose, concurrent load test, and the Postman
-  collection.
+  Test plan for the Audit Manager — unit tests (schema, sending to Kafka,
+  writing to Postgres), end-to-end smoke test against docker compose,
+  concurrent load test, and the Postman collection.
 ---
 
 # Testing
@@ -10,15 +10,26 @@ description: >-
 Three layers, each proving a different thing. Full details in
 [`tests/README.md`](https://github.com/OpenG2P/audit-manager/blob/develop/tests/README.md).
 
-## 1. Unit tests — schema validation (no infra needed)
+## 1. Unit tests (no infra needed)
 
-Sub-second, pure pydantic. Validates every sample event, enforces required
-fields, covers enum constraints and the Postgres column mapping.
+About a second; fake Kafka and Postgres clients, no Docker.
+
+* **Schema** (`test_cloud_event_schema.py`) — every sample event, required
+  fields, enum constraints and the Postgres column mapping.
+* **Sending to Kafka** (`test_producer.py`) — events are sent in batches,
+  not one at a time; key per entity; a full queue answers `503` `AUD-004`;
+  failed sends are sent again without resending the rest of the batch; an
+  event that cannot be sent is dropped and logged; on stop, new events get
+  `503` `AUD-005`, the queue is sent, and the stop is bounded.
+* **Writing to Postgres** (`test_consumer.py`) — a failed write is read
+  again, not skipped; a failed commit does not stop the consumer; before a
+  rebalance and on stop, what was read is written and committed (then the
+  consumer leaves the group).
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[test]"
-pytest tests/unit/ -v                # 30 tests
+pytest tests/unit/ -v                # 48 tests
 ```
 
 ## 2. Smoke test — end-to-end against `docker compose`
