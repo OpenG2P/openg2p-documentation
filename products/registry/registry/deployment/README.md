@@ -103,7 +103,7 @@ A Job whose name ends in the release revision (`-<revision>`, and a short hash f
 | --- | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
 | `<r>-postgres-init-<r>` | At once | Creates the registry's database and its user, the password in a Secret | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `<r>-idgen-pg-init-<r>-idgenerator` | At once | Database of the ID generator, which issues the functional IDs (e.g. `FR-0007`) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `<r>-connector-postgres-init-<r>-connector` | At once | Database of the Registry Connector, which pushes records to subscribers | ✓ | ✓ | ✓ | ✓ | — | — |
+| `<r>-connector-postgres-init-<r>-connector` | At once | Database of the Registry Connector, which brings records from other systems into the registry | ✓ | ✓ | ✓ | ✓ | — | — |
 | `<r>-keycloak-init-…` | At once | The registry's Keycloak clients, roles and demo users; the client secrets in Secrets | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `<r>-registry-iam-register-<revision>` | At once (NSR, DR: hook 5) | Registers the staff portal's tile, roles and permissions in IAM. A failure does not fail the release, but staff get no tile or permissions | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `<r>-db-seed` | Hook 10 | Registers, forms and other metadata, data scopes, approval policies in AWE, the sample data (**Load Sample Data**), and the registry's upgrade scripts. Waits for the database, the APIs and, when on, AWE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

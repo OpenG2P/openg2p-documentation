@@ -243,7 +243,7 @@ Results come newest first (activities by `occurred_at`, current state by last ac
 
 Under consent enforcement:
 
-* The searched subject must be the consent's subject, or be linked to it by the register's own data: an activity with that `subject_id` whose `subject_id_fields` hold the consent's subject.
+* The searched subject must be the consent's subject, or be linked to it by the register's own data: an activity with that `subject_id` whose `subject_id_fields` hold the consent's subject. A subject with no records in the register at all (e.g. a farmer who sowed nothing) gets no record, not a refusal: there is nothing to return. A subject whose records are another person's is refused.
 * Each record is filtered to the consented scopes before it is shaped. Activities use `<Register>.activity.<field>`, current state uses `<Register>.context.<field>`, aggregates use `<Register>.aggregate.<field>`. The fields are table columns, so a payload field is reachable by name only if it is a promoted column; otherwise only the whole `payload` column can be granted. See [Data Scopes](data-scopes.md).
 
 ### Bulk aggregate searches

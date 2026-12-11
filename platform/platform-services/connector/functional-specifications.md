@@ -60,6 +60,10 @@ Trust runs in both directions: the connector must know that a push really came f
 **Identifying the connector on the way out.** When the connector delivers a batch to the registry, it signs the request with the connector's own private key. The matching public key is what the registry uses to confirm the delivery came from this connector. Signing is a connector responsibility; whether a given registry deployment enforces that check is a registry-side policy.
 
 {% hint style="warning" %}
+**Signing deliveries is not finished.** Today the connector sends a placeholder signature with each batch (and, if signing is turned on, a JWT in an `X-Signature` header that the registry does not read). So a registry with **Verify Partner Signature** on (the default) refuses its batches. Planned for [Agri Stack 1.1.0](../../../open-agri-stack/roadmap/README.md#agri-stack-1.1.0): the connector signs each batch the way the Partner API expects, with its key registered as a partner in the department's Partner Management.
+{% endhint %}
+
+{% hint style="warning" %}
 Secrets are write-only. Once saved they are used but never displayed again, and leaving a secret field empty while editing a pipeline keeps the stored value rather than clearing it.
 {% endhint %}
 

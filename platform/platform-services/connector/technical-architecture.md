@@ -15,7 +15,7 @@ description: >-
 | Connector Admin UI | Web application where operators create pipelines, adjust configuration, and monitor activity.                                                   |
 | Service API        | Receives pushed payloads after partner key validation, serves the Admin UI, and exposes pipeline and monitoring endpoints.                      |
 | Fetch worker       | Reads from sources that have to be asked, and writes what it collects to the database.                                                          |
-| Push worker        | Reads records waiting in the database, signs each batch with the connector key, and sends it to the registry.                                   |
+| Push worker        | Reads records waiting in the database, signs each batch with the connector key, and sends it to the registry ([signing is not finished](functional-specifications.md#authentication-and-partner-trust)).                                   |
 | Job scheduler      | Starts both workers at their configured intervals.                                                                                              |
 | Connector database | Holds pipeline configuration, received payloads, records and their state, and run history.                                                      |
 | Task queue         | Holds short job messages such as "fetch this pipeline now" or "send the next batch". A worker takes the next job whenever it is free.            |

@@ -21,6 +21,10 @@ Each integration is set up as a **pipeline**. A pipeline describes one source: h
 
 Data reaches the connector by push or by fetch. Partner signatures are validated on the way in, and anything that fails is rejected at the edge. Everything received is written to the connector database. The push worker reads from that database, signs each batch with the connector key, and delivers it to the registry, where the connector signature is validated before the Partner API accepts it.
 
+{% hint style="warning" %}
+**Signing deliveries is not finished.** Today the connector sends a placeholder signature with each batch (and, if signing is turned on, a JWT in an `X-Signature` header that the registry does not read). So a registry with **Verify Partner Signature** on (the default) refuses its batches. Planned for [Agri Stack 1.1.0](../../../open-agri-stack/roadmap/README.md#agri-stack-1.1.0): the connector signs each batch the way the Partner API expects, with its key registered as a partner in the department's Partner Management.
+{% endhint %}
+
 ## Scope
 
 The connector is responsible for:

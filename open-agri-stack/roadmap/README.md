@@ -12,7 +12,6 @@ The longer designs are on their own pages: [Generic Exchange](generic-exchange.m
 
 The first production release. Still to do before it ships:
 
-* **Registry Connector signing** — the connector is installed with every registry, but the partner API checks a detached signature inside each ingested message against the sender's Partner Management key, while the connector signs with a JWT in an `X-Signature` header (and signing is off by default); so its records are refused while **Verify Partner Signature** is on. The connector to sign as the partner API expects, with its key registered in the department's Partner Management. *Design:* not designed yet.
 * **Load test of the Composite** — measure a pod's throughput and latency with the registries and the Exchange CM in the loop, to size replicas, workers and the rate limits in [Production](../deployment/production.md#composite). Not done yet. *Design:* not needed.
 
 ## Agri Stack 1.1.0
@@ -35,6 +34,7 @@ The first production release. Still to do before it ships:
 
 ### Hardening
 
+* **Registry Connector signing** — the connector is installed with every registry, but the Partner API checks a detached signature inside each ingested message against the sender's Partner Management key, while the connector signs with a JWT in an `X-Signature` header (and signing is off by default); so its records are refused while **Verify Partner Signature** is on. The connector to sign as the partner API expects, with its key registered in the department's Partner Management. *Design:* not designed yet.
 * **Finding consents** — a **Consents** search in the CM console: by the farmer's ID (national ID or Farmer ID), consent ID or partner, with filters (status, how it was given, consent template), paged, each opening the consent's page (revoke there); for Consent Approvers and admins. Today a consent is reached only from an approval, from the **Access Log** once used, or by its ID, so revoking at a farmer's request needs the consent ID. And the Partner Consent Portal's **Consents** listing the partner's own signed consents too, marked as signed by the partner (today only consents collected through the CM). No database change. *Design:* decided as stated.
 * **Authorised access to the catalogue API** — non-public reads already need a staff or service token; partners still need requests signed with their Partner Management key and per-partner grants, as on the registries' partner APIs, so data that is not fully public can be shared with them. `/public` stays anonymous. *Design:* decided as stated.
 * **Publish checks** — a use case is published only if its purpose, each source's scopes and its subject ID types are within the Composite's scope policy in each department it reads, every mapping path reads only fields its scopes cover, and its response schema validates the output. Today only the templates are checked, when the file loads. *Design:* decided as stated.
