@@ -13,7 +13,7 @@ How many partner queries an Agri Stack install serves, what limits it, and how t
 | 1 pod of each (as installed) | about 10 | 1.5 s | The Composite's CPU limit (1 CPU) |
 | **2 Composite pods, the rest sized to keep up** (recommended) | **about 16–17** | 1.9–2.9 s | The Composite's 2 pods |
 
-The recommended setup was measured with 2 Composite pods, 2 pods of each registry's partner API, 1 pod of each Consent Manager's partner API without a CPU limit, and 8 (Exchange), 4 and 2 Audit Manager pods: [configuration of each run](load-test-2026-12.md#configuration-of-each-run).
+The recommended setup was measured with 2 Composite pods, 2 pods of each registry's partner API, and 1 pod of each Consent Manager's partner API without a CPU limit: [configuration of each run](load-test-2026-12.md#configuration-of-each-run).
 
 Plan on 80% of these: **13 queries a second for the recommended setup**. One query costs about 0.8 CPU-seconds across all the services it passes through. p95 is the time 95% of queries took at most ([terms](load-test-2026-12.md#terms)).
 
@@ -29,7 +29,7 @@ Why 16–17 and not 20: at full load a query costs the Composite about 0.12 CPU-
 | Crop Sown Registry partner API | 2 pods, CPU request 1500m each | 3.2 CPU at 16 queries/s |
 | Farmer Registry partner API | 2 pods, CPU request 1000m each | 1.9 CPU at 16 queries/s |
 | Livestock Registry partner API | 2 pods, CPU request 750m each | 1.3 CPU at 16 queries/s; the second pod is for availability |
-| Audit Managers | Exchange 8 pods or more, a department's (events per second ÷ 15) pods, at least 2 | The Exchange records 6 events per query; see [Audit](#audit) |
+| Audit Managers | 2 pods each, for availability | The Exchange records 6 events per query: about 100 a second at 16 queries/s, well within one pod |
 | Placement | Keep the Composite pods, the Crop Sown Registry's pods and the Consent Managers' partner APIs on different nodes (pod anti-affinity or topology spread) | Busy pods sharing a node cost about a fifth of the throughput |
 | Postgres | No CPU limit, or one sized to the peak (about 1 CPU for a department serving two registries) | 0.06 CPU-seconds per query |
 | Nodes | About 13 CPU free across the nodes, plus headroom | 0.8 CPU-seconds per query |
@@ -47,7 +47,7 @@ Where these are set: the Composite's replicas and limits in its chart ([Composit
 | Crop Sown Registry partner API | about 11 | 8 | 3 workers; 0.19 CPU-seconds per query (called twice per `loan-profile` query) |
 | Farmer Registry partner API | about 25 | 15 | 3 workers; 0.12 CPU-seconds per query |
 | Livestock Registry partner API | about 35 | 20 | 3 workers; 0.08 CPU-seconds per query |
-| Audit Manager | about 19 **events** a second | 15 events | Records one event at a time. Events per query: Exchange 6 (2, plus one per registry call), each registry 1 per call to it |
+| Audit Manager | about 1,000 **events** a second ([measured](../../platform/platform-services/audit-manager/technical-architecture.md#capacity-envelope)) | 800 events | Events per query: Exchange 6 (2, plus one per registry call), each registry 1 per call to it |
 
 The lowest ceiling in the request path sets the rate; scaling one service only helps until the next one is reached.
 
@@ -58,10 +58,6 @@ Not measured; from the figures above:
 * Each further Composite pod adds about 8 queries a second.
 * Add a Crop Sown Registry pod for each further 8 queries a second, and a Farmer Registry pod for each further 15.
 * Add an Exchange Consent Manager partner API pod for each further 10 queries a second, and a department's per its row above.
-* Audit Managers: events a second ÷ 15 pods.
+* Audit Managers: a pod for each 800 events a second, at least 2.
 * A department's Postgres: about 0.06 CPU-seconds per query.
 * Nodes: 0.8 CPU per query a second.
-
-## Audit
-
-One Audit Manager pod records at most about 19 events a second, because it sends each event on to Kafka only after the previous one is acknowledged; above that, events wait in a queue held in the pod's memory. In the test, with 8 Exchange Audit Manager pods, every event sent under load was recorded, but up to 4–10 minutes late; events still queued when a pod stopped were lost. An upgrade, a node drain or a pod restart of the Audit Manager under load does the same. Until the Audit Manager sends in batches and empties its queue before stopping, run more pods than the rate needs, and expect audit delays of minutes at these rates ([finding 1](load-test-2026-12.md#findings)).

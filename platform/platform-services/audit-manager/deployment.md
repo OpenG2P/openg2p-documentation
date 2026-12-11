@@ -259,16 +259,18 @@ Check in order:
 
 ### "Were audit events lost?"
 
-The Audit Manager logs every event it accepted (`202`) but could not send
-to Kafka, at ERROR, with its id, source and type (never its payload):
+The Audit Manager logs every event it accepted (`202`) but could not
+record, at ERROR, with its id (never its payload):
 
 ```
-kubectl logs <pod> | grep "Audit event dropped, not sent to Kafka"
+kubectl logs <pod> | grep "Audit event dropped"
 ```
 
-This happens only if Kafka kept refusing an event through all its resends,
-or a stopping pod ran out of `drainTimeoutSeconds`. A pod that is killed
-(crash, out of memory) loses its queue without logging it: check
+`not sent to Kafka`: Kafka kept refusing the event through all its resends,
+or a stopping pod ran out of `drainTimeoutSeconds`. `Postgres refused it`:
+Postgres refused that row even after its month's partition was created; the
+rest of its batch was written. A pod that is killed (crash, out of memory)
+loses its queue without logging it: check
 `kubectl get pods` for restarts with reason `OOMKilled` or `Error`.
 
 ### "Consumer lag is growing"

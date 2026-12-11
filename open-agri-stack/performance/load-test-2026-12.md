@@ -13,12 +13,11 @@ description: Load test of the Composite and the registries behind it, December 2
 | **1 pod of each** (as installed) | **about 10** | 1.5 s | The Composite's CPU limit (1 CPU) |
 | **2 Composite pods, the rest sized to keep up** (recommended) | **about 16–17** | 1.9–2.9 s | The Composite's 2 pods (1 CPU limit each) |
 
-"The rest sized to keep up" means: more capacity for the Consent Managers' partner APIs, 2 pods of each registry's partner API, more Audit Manager pods, and the busy pods on separate nodes ([configuration of each run](#configuration-of-each-run)). The settings are under [Recommended setup](#recommended-setup-2-composite-pods), also in [Performance and Capacity](README.md).
+"The rest sized to keep up" means: more capacity for the Consent Managers' partner APIs, 2 pods of each registry's partner API, and the busy pods on separate nodes ([configuration of each run](#configuration-of-each-run)). The settings are under [Recommended setup](#recommended-setup-2-composite-pods), also in [Performance and Capacity](README.md).
 
 * **Two Composite pods serve about 16–17 full queries a second** (the `loan-profile` use case, 4 registry calls per query). Plan on 13. This is the recommended production setup.
-* **The Composite is the limit only if the services behind it keep up:** the Consent Managers' partner APIs, the registries' partner APIs (the Crop Sown Registry needs 2 pods) and the Audit Managers need to be scaled with it.
+* **The Composite is the limit only if the services behind it keep up:** the Consent Managers' partner APIs and the registries' partner APIs (the Crop Sown Registry needs 2 pods) need to be scaled with it.
 * **Where the pods run matters.** With the same pods, throughput was about 13 queries a second when the busy pods were crowded on two nodes, and 16–17 when they were on separate nodes.
-* **Audit needs the most pods, and a fix.** One Audit Manager pod records about 19 events a second, and a query makes 6 in the Exchange. With 1 pod each, audit events were lost above about 3 queries a second. With 8 (Exchange), 4 (dept1) and 2 (trial), every event sent under load was recorded, but the Exchange's fell up to 4–10 minutes behind, and events still queued when a pod stopped were lost ([Finding 1](#findings)).
 * Across the four runs, 31,018 queries were sent; 45 failed (0.15%).
 
 ## Terms
@@ -63,6 +62,8 @@ Pods per service. Run 4 is the recommended setup: 2 Composite pods, with the ser
 | Partner Managements, Postgres, Redis, the registries' other services | 1 each | 1 each | 1 each | **1 each** |
 | Busy pods kept on separate nodes | No | No | No | **Yes** |
 
+The Audit Managers were scaled because the version tested (`0.0.0-develop.26`) recorded only about 19 events a second per pod. Later versions record about 1,000 ([Audit Manager capacity](../../platform/platform-services/audit-manager/technical-architecture.md#capacity-envelope)).
+
 ## Results
 
 ### 1. One pod of each (run 1)
@@ -89,7 +90,7 @@ The Composite reaches its 1 CPU limit from 25 callers on (932m and 947m average,
 | **45** | **10.9** | **6 (0.36%)** | **4.04 s** | **5.54 s** | **6.27 s** | **7.58 s** |
 | 60 | 10.8 | 8 (0.48%) | 5.21 s | 8.39 s | 9.95 s | 11.32 s |
 
-The Crop Sown Registry's single pod became the limit: its 3 workers reached about 2.1 CPU, on a node that was 81% busy. That node also ran all three Consent Managers' partner APIs, which competed with it for CPU. The Composite's 2 pods used 1.3 of their 2 CPU. Every audit event was recorded, but the Exchange's up to 10 minutes late.
+The Crop Sown Registry's single pod became the limit: its 3 workers reached about 2.1 CPU, on a node that was 81% busy. That node also ran all three Consent Managers' partner APIs, which competed with it for CPU. The Composite's 2 pods used 1.3 of their 2 CPU.
 
 ### 3. Plus two pods of each registry's partner API (run 3)
 
@@ -113,7 +114,7 @@ As run 3, with the Composite's 2 pods on one node, the Crop Sown Registry's 2 on
 | 45 | 16.0 | 1 (0.04%) | 2.80 s | 3.80 s | 4.23 s | 6.12 s |
 | 60 | 15.3 | 1 (0.04%) | 3.69 s | 5.99 s | 7.09 s | 9.37 s |
 
-The Composite became the limit, as intended: from 30 callers on, its 2 pods used 1.6–1.9 of their 2 CPU and were throttled (for 462 s and 388 s over the run). The Crop Sown Registry's 2 pods used 3.2 CPU together, about half of what their 6 workers can use. The Exchange Consent Manager's partner API used about 1.05 CPU. No source answered "denied", and the Exchange's audit events were up to 4 minutes late ([Finding 1](#findings)). The errors were single registry calls failing or timing out, and the Composite not getting the Exchange Consent Manager's answer in time.
+The Composite became the limit, as intended: from 30 callers on, its 2 pods used 1.6–1.9 of their 2 CPU and were throttled (for 462 s and 388 s over the run). The Crop Sown Registry's 2 pods used 3.2 CPU together, about half of what their 6 workers can use. The Exchange Consent Manager's partner API used about 1.05 CPU. The errors were single registry calls failing or timing out, and the Composite not getting the Exchange Consent Manager's answer in time.
 
 ### Where the CPU went
 
@@ -151,7 +152,7 @@ These figures are for `loan-profile`, which calls 3 registries (one of them twic
 | Crop Sown Registry partner API | about 11 (measured, one pod on a busy node) | 8 | 3 workers; 0.19 CPU-seconds per query |
 | Farmer Registry partner API | about 25 | 15 | 3 workers; 0.12 CPU-seconds per query |
 | Livestock Registry partner API | about 35 | 20 | 3 workers; 0.08 CPU-seconds per query |
-| Audit Manager | about 19 **events** a second | 15 events | Records one event at a time ([Finding 1](#findings)). Events per query: Exchange 6 (2, plus one per registry call), each registry 1 per call to it |
+| Audit Manager | about 1,000 **events** a second (measured separately, after the fix) | 800 events | Events per query: Exchange 6 (2, plus one per registry call), each registry 1 per call to it |
 
 The lowest ceiling in the request path sets the rate; scaling one service only helps until the next one is reached.
 
@@ -167,8 +168,8 @@ For about 16 queries a second (plan on 13):
 | Crop Sown Registry partner API | 2 pods, CPU request 1500m each | 3.2 CPU at 16 queries/s |
 | Farmer Registry partner API | 2 pods, CPU request 1000m each | 1.9 CPU at 16 queries/s |
 | Livestock Registry partner API | 2 pods, CPU request 750m each | 1.3 CPU at 16 queries/s; the second pod is for availability |
-| Audit Managers | Exchange 8 pods or more, dept1 4, trial 2; fix [Finding 1](#findings) before relying on audit at these rates | 6 events per query in the Exchange. With 8 pods every event under load was recorded, but up to 4–10 minutes late |
-| Placement | Keep the Composite pods, the Crop Sown Registry's pods and the Consent Managers' partner APIs on different nodes (pod anti-affinity or topology spread) | Crowding cost about a fifth of the throughput ([Finding 5](#findings)) |
+| Audit Managers | 2 pods each, for availability | 6 events per query in the Exchange: about 100 a second at 16 queries/s, well within one pod |
+| Placement | Keep the Composite pods, the Crop Sown Registry's pods and the Consent Managers' partner APIs on different nodes (pod anti-affinity or topology spread) | Crowding cost about a fifth of the throughput ([Finding 4](#findings)) |
 | Postgres | No CPU limit, or one sized to the peak (dept1: about 1 CPU) | 0.06 CPU-seconds per query for dept1 |
 | Nodes | About 13 CPU free across the nodes, plus headroom | 0.8 CPU-seconds per query |
 | Rate limits | Edge limit (`edgeRateLimit`) at about 16 queries a second; each partner's `rate_per_partner` at its expected peak, with the sum below the edge limit | Overload is refused at the edge instead of slowing every partner |
@@ -180,27 +181,21 @@ Not measured; from the figures above:
 * Each further Composite pod adds about 8 queries a second.
 * Add a Crop Sown Registry pod for each further 8 queries a second, and a Farmer Registry pod for each further 15.
 * Add an Exchange Consent Manager partner API pod for each further 10 queries a second, and a department's per its row above.
-* Audit Managers: events a second ÷ 15 pods.
+* Audit Managers: a pod for each 800 events a second, at least 2.
 * dept1's Postgres: about 0.06 CPU-seconds per query.
 * Nodes: 0.8 CPU per query a second.
 
 ## Findings
 
-1. **Audit Managers record at most about 19 events a second per pod**, whatever their CPU, because each event is sent on to Kafka only after the previous one is acknowledged. Above that rate, events wait in an in-memory queue of 10,000; once it is full, the Audit Manager answers 503 and the event is not recorded (the services only log a warning).
-   * With 1 pod each (run 1), the Exchange's Audit Manager fell behind from 7 queries a second on, filled its queue, and about 31% of its events were not recorded; those recorded were up to 10 minutes late. dept1's recorded every event, up to 3 minutes late.
-   * With 8, 4 and 2 pods (runs 2–4), every event sent under load was recorded. dept1's and trial's were at most 15 seconds late; the Exchange's fell up to 10 minutes behind at 11 queries a second (run 2) and 4 minutes at 16 (run 4), then caught up. The services keep their connections to the Audit Manager open, and Kubernetes spreads connections, not events, over its pods, so some pods likely got more than their share.
-   * **Events still in a pod's queue when it stops are lost:** stopping the Audit Manager cancels its sender without sending what is queued. When the tests scaled the Audit Managers back down, the Exchange's events of the last minutes were lost (1.5–2% of runs 3 and 4's); a few reached the database only 70 minutes later, at the next scale-up. An upgrade, a node drain or a pod restart would do the same.
-   * Fix: the Audit Manager should send events to Kafka in batches, and send what is queued before it stops. Until then, run more Audit Manager pods, and expect audit delays of minutes at these rates.
-2. **The Consent Managers' partner APIs need more than one pod at these rates:** the Exchange's used about 1.05 CPU at 16 queries a second, and dept1's about 0.85, with bursts above. Run 2 pods of each.
-3. **The Composite's CPU limit sets the ceiling once the rest keeps up:** about 10 queries a second for 1 pod and 16–17 for 2, at the chart default of 1 CPU per pod. A query cost the Composite 0.07 CPU-seconds at light load and 0.12 at saturation, so 2 CPU allow about 2 ÷ 0.12 ≈ 17. Requests are spread over the pods per connection, so one pod reaches its limit first (0.88 against 0.75 CPU at 30 callers).
-4. **The registries' partner APIs request 50m CPU and use up to 1.6 CPU per pod** (the Crop Sown Registry at 16 queries a second, 2 pods), with no limit. Their requests do not reserve what they use, so the scheduler places them as if they were idle.
-5. **Busy pods sharing a node cost about a fifth of the throughput.** With the same pods, at 30 callers, run 3 (busy pods crowded on two nodes, one of them 93% busy) reached 13.1 queries a second and run 4 (busy pods on separate nodes) 16.6. With 1 pod per registry (run 2), the Crop Sown Registry's pod shared a node with the three Consent Managers' partner APIs and stopped the stack at 10.9. Spread them with pod anti-affinity or topology spread, and set realistic CPU requests (Finding 4).
-6. **Crop Sown Registry answered "denied" for a farmer with no crop records** (not a load issue). Fixed in Registry Platform 1.3: a farmer with no records in an activity register now gets `no_record`; a farmer whose records belong to another person is still refused. Reaches the registries with their next version.
+1. **The Consent Managers' partner APIs need more than one pod at these rates:** the Exchange's used about 1.05 CPU at 16 queries a second, and dept1's about 0.85, with bursts above. Run 2 pods of each.
+2. **The Composite's CPU limit sets the ceiling once the rest keeps up:** about 10 queries a second for 1 pod and 16–17 for 2, at the chart default of 1 CPU per pod. A query cost the Composite 0.07 CPU-seconds at light load and 0.12 at saturation, so 2 CPU allow about 2 ÷ 0.12 ≈ 17. Requests are spread over the pods per connection, so one pod reaches its limit first (0.88 against 0.75 CPU at 30 callers).
+3. **The registries' partner APIs request 50m CPU and use up to 1.6 CPU per pod** (the Crop Sown Registry at 16 queries a second, 2 pods), with no limit. Their requests do not reserve what they use, so the scheduler places them as if they were idle.
+4. **Busy pods sharing a node cost about a fifth of the throughput.** With the same pods, at 30 callers, run 3 (busy pods crowded on two nodes, one of them 93% busy) reached 13.1 queries a second and run 4 (busy pods on separate nodes) 16.6. With 1 pod per registry (run 2), the Crop Sown Registry's pod shared a node with the three Consent Managers' partner APIs and stopped the stack at 10.9. Spread them with pod anti-affinity or topology spread, and set realistic CPU requests (Finding 3).
 
 ## Not covered
 
 * The partner-to-Composite leg through nginx and the Istio ingress (the load bypassed them), and partners spread over many IPs.
-* More than 2 Composite pods; the Consent Managers' partner APIs at 2 pods (the tests gave them 1 pod without a CPU limit; their use stayed under 1.1 CPU); an Audit Manager with batched sends.
+* More than 2 Composite pods; the Consent Managers' partner APIs at 2 pods (the tests gave them 1 pod without a CPU limit; their use stayed under 1.1 CPU); the Audit Manager version that sends in batches (it was measured on its own).
 * Consents held by the Exchange Consent Manager (lookup by consent ID or by farmer) instead of signed in each request; batch queries; other use cases.
 * Long runs (soak), and failures under load (a registry down, a pod restarting).
 

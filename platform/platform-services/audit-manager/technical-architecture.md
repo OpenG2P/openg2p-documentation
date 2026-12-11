@@ -154,7 +154,7 @@ for Kafka's acknowledgement before the next; with `linger_ms` at 50, a pod
 sent at most about 19 events a second, whatever its CPU. Above that, events
 waited in the queue until it was full, then callers got `503`. The
 [load test of December 2026](../../../open-agri-stack/performance/load-test-2026-12.md)
-found this (Finding 1). The sender now takes up to
+found this. The sender now takes up to
 `kafka.producer.send_batch_size` (500) queued events, hands them all to the
 Kafka client, which packs them into one request per broker, and waits for
 the acknowledgements together. At 1 CPU, the pod's CPU (HTTP handling and
@@ -237,6 +237,8 @@ scaled down.
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Kafka broker unreachable                        | Each event sent again up to 5 times; queue fills → 503 to callers; events still unsent are dropped, ids logged |
 | Postgres down                                   | Consumer commits nothing and reads the same records again (waiting 1 s, doubling to 30 s); catches up when DB returns |
+| Event dated in a month with no partition        | Consumer creates that month's partition and writes it (late, replayed or clock-skewed events) |
+| Row Postgres refuses (other than the above)     | Batch written row by row; only that row is dropped, its id logged; the rest are not held up |
 | Malformed event arrives                         | Rejected at HTTP layer with `400`                                                            |
 | Malformed event already in Kafka (schema drift) | Logged, skipped, forwarded to `openg2p.audit.dlq`                                            |
 | Pod stopped (scale-down, upgrade, node drain)   | Queue sent to Kafka (up to 30 s); consumer commits what it read and leaves the group         |
@@ -287,6 +289,12 @@ We deliberately don't store a full copy of the CloudEvents envelope. The
 promoted columns already capture every envelope field; `details` holds
 what they don't. Kafka still carries the full CloudEvent, so forensic
 replay is possible from the topic if ever needed.
+
+**Partitions** for the current month and the next two are created at
+startup and every hour (`database.partition_pre_create_months`). An event
+dated outside them (sent late, replayed, or from a skewed clock) gets its
+month's partition created when the consumer first writes it. Retention still
+applies: months older than `database.partition_retention_months` are dropped.
 
 **Indexes** are defined on the parent table and propagated automatically
 to every monthly child partition by Postgres:

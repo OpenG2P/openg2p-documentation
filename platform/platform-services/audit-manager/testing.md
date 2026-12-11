@@ -22,14 +22,17 @@ About a second; fake Kafka and Postgres clients, no Docker.
   event that cannot be sent is dropped and logged; on stop, new events get
   `503` `AUD-005`, the queue is sent, and the stop is bounded.
 * **Writing to Postgres** (`test_consumer.py`) — a failed write is read
-  again, not skipped; a failed commit does not stop the consumer; before a
-  rebalance and on stop, what was read is written and committed (then the
-  consumer leaves the group).
+  again, not skipped; an event in a month with no partition gets one; a row
+  Postgres refuses is dropped and logged without holding up the rest; a
+  failed commit does not stop the consumer; before a rebalance and on stop,
+  what was read is written and committed (then the consumer leaves the
+  group); it subscribes before starting, so its first join gets the topic's
+  partitions.
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[test]"
-pytest tests/unit/ -v                # 48 tests
+pytest tests/unit/ -v                # 51 tests
 ```
 
 ## 2. Smoke test — end-to-end against `docker compose`
