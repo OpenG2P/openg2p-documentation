@@ -104,7 +104,7 @@ call operations the API does not have, or miss fields it requires.
 
 To find the ref for the version you run, take the tag of the catalogue API image
 in your release (the version pinned in `commons-services`; see
-[Software Versions](versions.md)):
+[Versions](versions.md)):
 
 * **A release (`1.2.0`):** the ref is the git tag of the same name.
 * **A development or release-candidate version (`0.0.0-develop.144`,
@@ -226,7 +226,9 @@ scripts/ui.sh build
 
 ### 5. Build and publish the image
 
-**With the included CI.** Every push builds and publishes the image. The
+**With the included CI.** Every push builds and publishes the image, once
+`ui-overrides/` holds at least one file. While it is empty (as in OpenG2P's own
+copy), CI builds nothing: the image would just repeat the standard UI. The
 catalogue ref is read from `ui-source.json`, resolved to a commit, and recorded
 on the image as the label `org.openg2p.pin.catalogue-ui-ref`. The workflow uses
 OpenG2P's shared packaging pipeline, which also needs registry credentials as
@@ -261,14 +263,18 @@ masterData:
 ```
 
 Then apply it to the `commons-services` release: with Helm, add
-`-f helm/commons-services-values.yaml` to the upgrade; in Rancher, add the same
-keys in the app's YAML. Only the UI image changes: the catalogue API, its data
-and every other setting stay as they are.
+`-f helm/commons-services-values.yaml` to the upgrade; in Rancher, fill in
+**Master Data Console Image** and **Master Data Console Image Tag** in the
+**Master Data** group of the form. Only the UI image changes: the catalogue API,
+its data and every other setting stay as they are.
 
 If you install the `openg2p-master-data` chart on its own, use the same keys
-without the `masterData:` level.
+without the `masterData:` level; its Rancher form has the same two fields in the
+**General** group.
 
-To go back to the standard UI, remove these values.
+To go back to the standard UI, remove these values. In the `commons-services`
+form, leave both fields empty for the standard UI; once you have typed in a
+field, do not just clear it, as an empty value replaces the chart's own image.
 
 ### 7. Upgrade to a newer catalogue version
 

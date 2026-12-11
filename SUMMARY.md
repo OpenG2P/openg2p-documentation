@@ -722,7 +722,7 @@
     * [UI Customisations](platform/platform-services/master-data-service/ui-customisations.md)
     * [API Reference](platform/platform-services/master-data-service/api-reference.md)
     * [Standards](platform/platform-services/master-data-service/standards.md)
-    * [Software Versions](platform/platform-services/master-data-service/versions.md)
+    * [Versions](platform/platform-services/master-data-service/versions.md)
   * [Approval Workflow Engine (AWE)](platform/platform-services/approval-workflow-engine/README.md)
     * [Versions](platform/platform-services/approval-workflow-engine/versions.md)
     * [Releases](platform/platform-services/approval-workflow-engine/releases/README.md)

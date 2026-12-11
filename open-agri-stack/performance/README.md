@@ -11,18 +11,19 @@ How many partner queries an Agri Stack install serves, what limits it, and how t
 | Setup | Queries/s | p95 latency at that rate | What limits it |
 | --- | --- | --- | --- |
 | 1 pod of each (as installed) | about 10 | 1.5 s | The Composite's CPU limit (1 CPU) |
-| 2 Composite pods, the rest as installed | about 13 | 2.4–3.7 s | The Consent Managers' partner APIs (1 CPU limit) |
 | **2 Composite pods, the rest sized to keep up** (recommended) | **about 16–17** | 1.9–2.9 s | The Composite's 2 pods |
 
-Plan on 80% of these: **13 queries a second for the recommended setup**. One query costs about 0.8 CPU-seconds across all the services it passes through. p95 is the time 95% of queries took at most ([terms](load-test-2026-12.md#terms)).
+Plan on 80% of these: **13 queries a second for the recommended setup**.
+
+Why 16–17 and not 20: at full load a query costs the Composite about 0.12 CPU-seconds, and its 2 pods have 1 CPU each, so they top out at about 2 ÷ 0.12 ≈ 17. Requests are spread over the pods per connection, so one pod reaches its limit before the other. For 20 or more, add a third Composite pod (about 8 more queries a second) and scale the services behind it ([going beyond 2 Composite pods](#going-beyond-2-composite-pods)). One query costs about 0.8 CPU-seconds across all the services it passes through. p95 is the time 95% of queries took at most ([terms](load-test-2026-12.md#terms)).
 
 ## Recommended setup: 2 Composite pods
 
 | Service | Setting | Why |
 | --- | --- | --- |
 | Composite | 2 pods (Min Replicas 2), CPU limit 1 (chart default) | 16–17 queries/s; also keeps partners served through an upgrade or node drain |
-| Exchange Consent Manager partner API | CPU limit 2 (instead of 1) | Needs about 1.1 CPU at 16 queries/s |
-| Each department's Consent Manager partner API | CPU limit 2 | A department serving two registries needs about 0.85 CPU at 16 queries/s, and bursts above it |
+| Exchange Consent Manager partner API | 2 pods | Needs about 1.1 CPU at 16 queries/s |
+| Each department's Consent Manager partner API | 2 pods | A department serving two registries needs about 0.85 CPU at 16 queries/s, and bursts above it |
 | Crop Sown Registry partner API | 2 pods, CPU request 1500m each | 3.2 CPU at 16 queries/s |
 | Farmer Registry partner API | 2 pods, CPU request 1000m each | 1.9 CPU at 16 queries/s |
 | Livestock Registry partner API | 2 pods, CPU request 750m each | 1.3 CPU at 16 queries/s; the second pod is for availability |
@@ -39,8 +40,8 @@ Where these are set: the Composite's replicas and limits in its chart ([Composit
 | Service | Ceiling | Plan on | Why |
 | --- | --- | --- | --- |
 | Composite | about 10 queries/s for 1 pod; 16–17 for 2 | 8 for 1 pod; 13 for 2 | CPU limit 1 per pod, 0.10–0.12 CPU-seconds per query |
-| Exchange Consent Manager partner API | about 13 at a 1 CPU limit; about 30 at 2 CPU | 10 at 1 CPU; 20 at 2 CPU | 4 workers; 0.06 CPU-seconds per query |
-| A department's Consent Manager partner API | at 1 CPU, about 15 (2 consent checks per query) to 40 (1) | 70% of the ceiling | 4 workers; 0.02–0.05 CPU-seconds per query |
+| Exchange Consent Manager partner API | about 13 | 10 | 0.06 CPU-seconds per query |
+| A department's Consent Manager partner API | about 15 (2 consent checks per query) to 40 (1) | 70% of the ceiling | 0.02–0.05 CPU-seconds per query |
 | Crop Sown Registry partner API | about 11 | 8 | 3 workers; 0.19 CPU-seconds per query (called twice per `loan-profile` query) |
 | Farmer Registry partner API | about 25 | 15 | 3 workers; 0.12 CPU-seconds per query |
 | Livestock Registry partner API | about 35 | 20 | 3 workers; 0.08 CPU-seconds per query |
@@ -54,7 +55,7 @@ Not measured; from the figures above:
 
 * Each further Composite pod adds about 8 queries a second.
 * Add a Crop Sown Registry pod for each further 8 queries a second, and a Farmer Registry pod for each further 15.
-* At 2 CPU, the Exchange Consent Manager's partner API reaches its ceiling at about 30 queries a second: then add a pod.
+* Add an Exchange Consent Manager partner API pod for each further 10 queries a second, and a department's per its row above.
 * Audit Managers: events a second ÷ 15 pods.
 * A department's Postgres: about 0.06 CPU-seconds per query.
 * Nodes: 0.8 CPU per query a second.

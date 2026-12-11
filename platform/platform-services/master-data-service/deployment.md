@@ -18,7 +18,7 @@ MDS is **not installed on its own**. It ships as part of the
 {% hint style="warning" %}
 **Version bumps must be made in `commons-services`.** Publishing a new MDS chart
 or image does not change any deployment by itself: the version pinned in
-`commons-services` is what an install gets. See [Software Versions](versions.md).
+`commons-services` is what an install gets. See [Versions](versions.md).
 {% endhint %}
 
 ## One deployment serves one country
@@ -59,6 +59,7 @@ shows the first four in the **Country Pack** group.
 | `masterDataAPI.catalogue.auditManagerUrl` | — | The Audit Manager; by default the one in `commons-services`. Empty turns audit off |
 | `masterDataAPI.catalogue.websubHubUrl` | — | The WebSub hub for version notifications. `commons-services` points it at its own hub (`http://<release>-websub/hub`; installed by default). The MDS chart alone leaves it empty, which turns notifications off |
 | `masterDataAPI.catalogue.public.*` | Public catalogue (MDS chart form only) | Off by default. See [Public catalogue host](#public-catalogue-host) |
+| `masterDataUi.image.repository`, `masterDataUi.image.tag` | Master Data Console Image, Master Data Console Image Tag | The admin UI's image. Empty in the `commons-services` form: the standard `openg2p/master-data-ui` at the chart's version. Set both to run a customised UI; see [UI Customisations](ui-customisations.md) |
 | `iamRegister.runAsHook` | — | MDS chart default `true` (a Helm hook); `commons-services` sets `false`, because an umbrella chart chains or skips hooks |
 
 Each `geoSeed` setting also has a loader command-line flag and environment

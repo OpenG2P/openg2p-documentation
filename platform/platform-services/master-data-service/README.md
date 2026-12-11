@@ -55,7 +55,7 @@ admin UI; see the [Admin Guide](admin-guide.md).
 
 MDS ships inside the **`commons-services`** Helm chart; see
 [Deployment](deployment.md). Code, images and the changelog:
-[Software Versions](versions.md).
+[Versions](versions.md).
 
 To change the admin UI for one deployment without forking MDS, see
 [UI Customisations](ui-customisations.md).
