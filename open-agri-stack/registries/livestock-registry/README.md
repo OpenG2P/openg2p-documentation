@@ -144,6 +144,7 @@ The events are the history. Each animal's **current state** is worked out from t
 ### Verification and corrections
 
 * **Vaccinations and treatments are verified** by a supervisor (the platform's verification); births, sales and deaths are not. An event can be stored before it is verified, and verification never changes it.
+* **Who can verify:** staff with the `activity:verify` permission, which comes with the **Intake Validator**, **Data Validator**, **Data Supervisor** and **Technical Administrator** roles (table below). They verify or reject an event in the staff portal.
 * Verification by a **trusted source** (a vet's authenticated system) is part of the platform's [Verification and Correction proposal](../../../products/registry/registry/design/verification-and-correction.md), not built yet.
 * An event is never edited: it is **superseded** (a wrong vaccine, batch, dose or date) or **voided** (it did not happen), with a reason; the original stays for audit. A partner corrects only the events it sent. A wrong identity, sex or owner is a change request on the Animal register.
 
@@ -155,6 +156,18 @@ The events are the history. Each animal's **current state** is worked out from t
 | A sale was wrongly recorded | Supersede or void the Sold event, and correct the owner through the Animal register's change request |
 | Wrong birth details | Supersede the Born event. The animal stays |
 | A death was wrongly recorded | Void the death |
+
+**Who can do what.** The event permissions come with the platform's staff roles. Each role is a Keycloak client role on the registry's staff client (`<release>-staff-portal`, in the `staff` realm), registered by the chart's IAM registration and given to users in IAM:
+
+| Permission | Lets a user | Roles that have it |
+| --- | --- | --- |
+| `activity:view` | See events | Intake Officer, Intake Validator, Data Editor, Data Validator, Data Supervisor, Operations Administrator, Technical Administrator |
+| `activity:create` | Record events | Intake Officer, Data Editor, Data Supervisor, Technical Administrator |
+| `activity:correct` | Supersede or void an event | Data Editor, Data Supervisor, Technical Administrator |
+| `activity:verify` | Verify or reject a vaccination or treatment | Intake Validator, Data Validator, Data Supervisor, Technical Administrator |
+| `activity:configure` | Lock periods | Operations Administrator, Technical Administrator |
+
+Registrations and changes of animals and vets are approved in AWE instead, by the approvers its policies name ([Customisation: Approvals](customisation.md#approvals)).
 
 ### Approval
 
