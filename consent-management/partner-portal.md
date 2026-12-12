@@ -35,6 +35,14 @@ At an Exchange CM (a CM in the [exchange role](design/exchange-consent-tokens.md
 | Use | The Composite presents the consent for any use case with the same purpose. The partner need not keep the consent ID: a request to the Composite may carry no consent, and the Exchange CM finds the partner's most recent active consent for the subject and purpose ([consent by lookup](design/verification-and-enforcement.md#caller-terms-mode)). |
 | Source down | No request can be raised or approved (`503`, fail closed). |
 
+## At an Agri Stack department
+
+A department's CM (exchange role `department`) can run the portal too: the role is additive, and the CM still checks the consents stored in it, besides the Exchange's consent tokens. A consent collected there serves only partners that call that department's registries directly, by consent ID; the Composite never uses it, because the Composite asks the Exchange's CM. So the portal is off by default in a department, and turned on only where partners call a registry directly. When it is on there:
+
+* Turn on the national-ID login as well (`partnerPortal.subjectAuth.enabled`; it needs eSignet in that install). It is always on at an Exchange and off by default elsewhere, and without it the portal records consents without the subject proving who they are.
+* Requests follow the partner's scope policies in that install's Partner Management (the **Data access** tab), not consent templates.
+* Partner users are added in that install's `partner` realm ([Users and sign-in](#users-and-sign-in)).
+
 ## Purposes and subject ID types
 
 The portal offers purposes and subject ID types from the country's **Master Data** datasets (by default `CONSENT_PURPOSE` and `SUBJECT_ID_TYPE`), the lists Partner Management uses in policies, so a request and its policy use the same codes. The CM reads them with its own service account and caches them; the portal gets them from `GET /consent/v1/partner-portal/request-settings`. Settings: [Deployment](deployment/README.md#master-data-datasets).
