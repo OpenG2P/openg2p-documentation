@@ -21,7 +21,7 @@ OpenG2P platform services provide shared, cross-cutting capabilities that every 
 | [Connector](../platform/platform-services/connector/README.md) | Brings records from other systems into a registry, as signed batches | [OpenG2P/registry-connector](https://github.com/OpenG2P/registry-connector) |
 | [Verifiable Credentials](../platform/platform-services/vc-issuance/README.md) | Issues and verifies credentials (Inji Certify and Inji Verify, with OpenG2P's plugins and configuration) | [OpenG2P/verifiable-credentials](https://github.com/OpenG2P/verifiable-credentials) |
 | [Reporting & Analytics](../platform/platform-services/reporting-and-analytics/README.md) | Dashboards and map drill-down (G2P Insights) | [OpenG2P/g2p-insights](https://github.com/OpenG2P/g2p-insights) |
-| Keycloak themes | OpenG2P's Keycloak login pages | [OpenG2P/keycloak-themes](https://github.com/OpenG2P/keycloak-themes) |
+| Keycloak Themes | OpenG2P's Keycloak login pages | [OpenG2P/keycloak-themes](https://github.com/OpenG2P/keycloak-themes) |
 | Mock Identity System | A national-ID system for testing | [OpenG2P/mock-id-system](https://github.com/OpenG2P/mock-id-system) |
 
 Cross-cutting topics without a service of their own: [Privacy & Security](../privacy-and-security/README.md) and [System Monitoring](../platform/platform-services/system-monitoring/README.md).
@@ -30,19 +30,19 @@ Cross-cutting topics without a service of their own: [Privacy & Security](../pri
 
 Code that the services and products build with, rather than run.
 
-| Library | Repository | Used by |
-| --- | --- | --- |
-| `openg2p-fastapi-common` | [OpenG2P/openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common) | Most Python services: IAM, Consent Manager, Partner Management, Master Data, G2P Insights, the Registry Platform and its registries, PBMS, G2P Bridge, SPAR, the Agri Stack Composite |
-| `iam-core` | [OpenG2P/iam](https://github.com/OpenG2P/iam) (`iam-core`) | Registry Platform and its registries, Master Data, G2P Bridge, the Agri Stack Composite |
-| Notification connector | [OpenG2P/notifications](https://github.com/OpenG2P/notifications) (`connector`) | Registry Platform, AWE |
-| `@openg2p/notification` (client package, npm) | [OpenG2P/notifications](https://github.com/OpenG2P/notifications) | Registry Platform staff UI |
-| `@openg2p/registry-widgets` (npm) | [OpenG2P/registry-platform](https://github.com/OpenG2P/registry-platform) (`ui/ui-widgets`) | Registry Platform staff UI |
-| G2P Bridge connectors | [OpenG2P/g2p-bridge-connectors](https://github.com/OpenG2P/g2p-bridge-connectors) | G2P Bridge |
-| SPAR models | [OpenG2P/spar](https://github.com/OpenG2P/spar) (`core/models`) | G2P Bridge |
-| G2P Bridge models | [OpenG2P/g2p-bridge](https://github.com/OpenG2P/g2p-bridge) (`core/models`) | PBMS |
-| `postgres-init` (Helm chart) | [OpenG2P/postgres-init](https://github.com/OpenG2P/postgres-init) | Almost every chart: creates each service's database |
-| `keycloak-init` (Helm chart) | [OpenG2P/keycloak-init](https://github.com/OpenG2P/keycloak-init) | Commons, IAM, Consent Manager, Partner Management, Master Data, AWE, Registry Platform |
-| `openg2p-data` (reference data) | [OpenG2P/openg2p-data](https://github.com/OpenG2P/openg2p-data) | Registry Platform and its registries, Master Data, G2P Insights |
+| Library | Technical name | Repository | Used by |
+| --- | --- | --- | --- |
+| FastAPI Common | `openg2p-fastapi-common` | [OpenG2P/openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common) | Most Python services: IAM, Consent Manager, Partner Management, Master Data, G2P Insights, the Registry Platform and its registries, PBMS, G2P Bridge, SPAR, the Agri Stack Composite |
+| IAM Core | `iam-core` | [OpenG2P/iam](https://github.com/OpenG2P/iam) (`iam-core`) | Registry Platform and its registries, Master Data, G2P Bridge, the Agri Stack Composite |
+| Notification Connector | `openg2p-notification` | [OpenG2P/notifications](https://github.com/OpenG2P/notifications) (`connector`) | Registry Platform, AWE |
+| Notification Client | `@openg2p/notification` | [OpenG2P/notifications](https://github.com/OpenG2P/notifications) (`client`) | Registry Platform staff UI |
+| Registry Widgets | `@openg2p/registry-widgets` | [OpenG2P/registry-platform](https://github.com/OpenG2P/registry-platform) (`ui/ui-widgets`) | Registry Platform staff UI |
+| G2P Bridge Connectors | `openg2p-g2p-bridge-bank-connectors`, `-mapper-connectors`, `-notification-connectors`, `-agency-allocator`, `-warehouse-allocator`, `-geo-resolver` | [OpenG2P/g2p-bridge-connectors](https://github.com/OpenG2P/g2p-bridge-connectors) | G2P Bridge |
+| SPAR Models | `openg2p-spar-models` | [OpenG2P/spar](https://github.com/OpenG2P/spar) (`core/models`) | G2P Bridge |
+| G2P Bridge Models | `openg2p-g2p-bridge-models` | [OpenG2P/g2p-bridge](https://github.com/OpenG2P/g2p-bridge) (`core/models`) | PBMS |
+| Postgres Init | `postgres-init` | [OpenG2P/postgres-init](https://github.com/OpenG2P/postgres-init) | Almost every service |
+| Keycloak Init | `keycloak-init` | [OpenG2P/keycloak-init](https://github.com/OpenG2P/keycloak-init) | Commons, IAM, Consent Manager, Partner Management, Master Data, AWE, Registry Platform |
+| OpenG2P Data | `openg2p-data` | [OpenG2P/openg2p-data](https://github.com/OpenG2P/openg2p-data) | Registry Platform and its registries, Master Data, G2P Insights |
 
 ## Third-party services
 
