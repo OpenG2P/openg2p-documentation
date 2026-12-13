@@ -8,6 +8,10 @@ This page is **instructions only**. For *why* it works this way — immutable ve
 promote-don't-rebuild, release lines — see
 [Helm & Docker Versioning Strategy and CI](README.md).
 
+Releasing a product that spans many repositories (libraries first, then every service
+that pins them)? See [Creating a Release - Skills for AI](creating-a-release-skills-for-ai.md)
+for the order and the checks; each repository is still tagged as on this page.
+
 ## The rules, in one box
 
 {% hint style="warning" %}
@@ -17,6 +21,7 @@ promote-don't-rebuild, release lines — see
 4. Tag **the exact commit** whose pipeline just went green.
 5. First release on a line ends in **`.0`** (`1.1.0`); then `1.1.1`, `1.1.2` — no gaps.
 6. Never create a **branch** named `1.1.0` — the branch is `1.1`, the tag is `1.1.0`.
+7. Never **move** a tag once its pipeline has published. A fix is the next patch (`1.1.1`).
 {% endhint %}
 
 ## A. Standard release (from a release line)
@@ -50,8 +55,11 @@ Highlights:
 **Step 4 — push the tag**
 
 ```bash
-git push origin 1.1.0
+git push origin refs/tags/1.1.0
 ```
+
+Pushing `refs/tags/1.1.0` rather than `1.1.0` pushes the tag even in a repository that
+has a branch of the same name (some older repositories do).
 
 **Step 5 — check the tag pipeline is green.** It does **not** rebuild: it promotes the
 already-tested `1.1.0-rc.<n>` image digest to `1.1.0` and publishes the chart at `1.1.0`.
@@ -68,7 +76,7 @@ No maintenance line needed? Tag `develop` directly.
 git checkout develop
 git pull
 git tag -a 1.1.0 -m "Release notes here"
-git push origin 1.1.0
+git push origin refs/tags/1.1.0
 ```
 
 Create a `1.1` branch later only when you need to cut `1.1.1` while develop moves on.
@@ -85,8 +93,16 @@ git pull
 git push origin 1.1
 # wait for the pipeline to go GREEN (publishes 1.1.1-rc.<n>)
 git tag -a 1.1.1 -m "Fix X"
-git push origin 1.1.1
+git push origin refs/tags/1.1.1
 ```
+
+**A patch straight from develop.** If `1.1.0` was tagged on `develop` and develop holds
+only what the patch should ship, commit the fix there, wait for green and tag `1.1.1` on
+develop, as in B. This works only while the last tag of the line is in develop's history:
+the no-gaps rule counts only tags merged into the branch being tagged. If the last
+release (say `1.1.4`) was tagged on a `1.1` branch never merged back, develop still sees
+`1.1.3`, so `1.1.5` on develop "skips a patch". Cut the patch on the `1.1` branch, or
+release from develop as `1.2.0`.
 
 ## Verify the release
 
@@ -94,7 +110,8 @@ git push origin 1.1.1
 * The **image** exists at `…:1.1.0` (Container Registry / Docker Hub).
 * The **chart** `1.1.0` appears in the Helm repository.
 * The **changelog** shows a `1.1.0` page with your **Release notes**, at
-  [openg2p.github.io/versions](https://openg2p.github.io/versions/) (GitLab repos).
+  [openg2p.github.io/versions](https://openg2p.github.io/versions/). It appears a few
+  minutes after the pipeline ([Changelogs](changelogs.md)).
 
 ## Do not do this
 
@@ -107,6 +124,7 @@ git push origin 1.1.1
 | Create a branch named `1.1.0` | Pipeline stops: use branch `1.1` + tag `1.1.0`. |
 | Skip a patch number (e.g. `1.1.3` after `1.1.1`) | Pipeline stops: _"tag … skips a patch"_. |
 | Use a lightweight tag (`git tag 1.1.0`) | Release publishes fine, but the page has **no Release notes** section. |
+| Move a tag to another commit after its pipeline published | Pipeline stops: the version already exists from a different commit, and it never overwrites. Charts that already include the version keep their copy of it. Release the fix as the next patch (`1.1.1`) instead. |
 
 ## Libraries
 
@@ -136,6 +154,13 @@ A failed tag pipeline publishes **nothing** — no image, no chart, and no chang
 entry. There is no half-released state to clean up.
 {% endhint %}
 
+**The chart job failed while publishing to the Helm repository**
+
+Every repository publishes its chart to the same `gh-pages` branch, so pipelines that
+publish at the same moment race; the job retries five times and can still lose. Nothing
+is half-published: re-run the failed job (`gh run rerun <run-id> --failed`). When tagging
+several repositories, push the tags about 90 seconds apart.
+
 **Tag pushed with the wrong notes?** Don't re-tag. Edit the Release description and
 re-run the pipeline — see
 [Editing release notes later](changelogs.md#editing-release-notes-later-without-moving-the-tag-gitlab).
@@ -146,3 +171,5 @@ re-run the pipeline — see
   versions, promote vs rebuild, release lines).
 * [Changelogs](changelogs.md) — release notes, what each page shows.
 * [CI pipeline](ci-pipeline.md) — what each job does.
+* [Creating a Release - Skills for AI](creating-a-release-skills-for-ai.md) — releasing
+  across many repositories: the order, and the checks at each step.
