@@ -208,6 +208,10 @@ The site root — [`openg2p.github.io/versions`](https://openg2p.github.io/versi
 each publish). Pages are rendered by Jekyll, so link the `.html` (or drop the
 extension: `…/<repo>/CHANGELOG`); the raw markdown is in the `openg2p/versions` repo.
 
+{% hint style="info" %}
+**A new version shows up a few minutes after its build.** The pipeline's last job commits the page to `openg2p/versions`, then GitHub Pages deploys the site (about 2 minutes, under the repo's Actions tab), and pages are cached for up to 10 minutes. If the build is green but the version is missing, wait for that Pages run to finish, then hard-refresh.
+{% endhint %}
+
 ## What triggers an entry
 
 **Changelog follows the chart.** Anything deployable — anything that publishes a
@@ -261,6 +265,12 @@ How a develop/RC page picks its baseline:
    develop build, because develop keeps moving after the line is cut;
 3. otherwise the **last release tag**, else the start of history.
 
+"RC" means the RCs of one patch version (`1.3.1-rc.*`), so the first RC of the **next
+patch** on a release line, such as `1.3.1-rc.920` after `1.3.0`, has no previous RC page
+and takes rule 2. It reads _"since 0.0.0-develop.881"_, the develop build where the
+`1.3` line was cut, not _"since 1.3.0"_. Nothing is wrong with the build; only that
+page's range is longer. The release page (`1.3.1`) is right: _"since release 1.3.0"_.
+
 **Releases are the durable trace.** Every release `N.N.N` gets a permanent page whose
 header names its baseline — _"changes since release 1.0.0"_ — and `CHANGELOG.md`
 lists them newest-first.
@@ -279,6 +289,12 @@ _"since v1.2.0"_) and follows the new scheme forward. Resolution order:
    that release version. This avoids dumping the entire history.
 3. **No release tags at all** → _"the start"_ (full history) until the first release
    is tagged. Self-corrects, or anchor it with a baseline tag.
+
+Step 2 applies only when **no** release tag is an ancestor. So when the latest release
+was tagged on a release line that was never merged back (say `1.4.4` on branch `1.4`)
+but an older one is in develop's history (`1.4.3`), the next release page reads
+_"since release 1.4.3"_, not 1.4.4. Nothing is missing: the page also lists the fixes
+that 1.4.4 already shipped, because they reached develop by merge.
 
 A `1.0` *branch* is not a release; only a tag anchors the baseline.
 {% endhint %}
