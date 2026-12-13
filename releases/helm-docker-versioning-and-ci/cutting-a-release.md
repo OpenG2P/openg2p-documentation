@@ -102,10 +102,17 @@ git push origin 1.1.1
 | --- | --- |
 | Push the branch **and** the tag together | Two pipelines race. The tag's promote step usually runs before the RC image is built and **fails** with _"nothing to promote"_. |
 | Tag a commit CI never built | Same failure — a release **promotes** an existing digest, it never builds one. |
+| Tag a commit whose push built nothing: a `[skip ci]` commit, or a push the workflow's path filter skipped (e.g. `agri-stack` builds only when `composite/` changes, so an empty "trigger" commit builds nothing) | Same failure. First run **Build & Publish** on the branch by hand (Actions → Build & Publish → Run workflow, or `gh workflow run build-publish.yml --ref develop`), wait for green, then tag. |
 | Tag with a `v` prefix (`v1.1.0`) | Pipeline stops: _"tag 'v1.1.0' is not N.N.N"_. |
 | Create a branch named `1.1.0` | Pipeline stops: use branch `1.1` + tag `1.1.0`. |
 | Skip a patch number (e.g. `1.1.3` after `1.1.1`) | Pipeline stops: _"tag … skips a patch"_. |
 | Use a lightweight tag (`git tag 1.1.0`) | Release publishes fine, but the page has **no Release notes** section. |
+
+## Libraries
+
+Libraries (code that services build with, such as `openg2p-fastapi-common`, `notifications` and `openg2p-data`) are tagged the same way, straight on `develop`, with no branch. Nothing is built: the tag only publishes a release page under **Libraries** in [OpenG2P Versions](https://openg2p.github.io/versions/index.html). Their workflow runs on tags only, so pushes to `develop` add nothing to the catalogue. A library tag may be `1.3.0` or, where the repo already uses them, `v1.3.0`.
+
+A library tag does not change any service by itself: services pick a library up by the git ref in their Dockerfile, at build time. To release services on a frozen library, tag the library, pin the services to that tag, let `develop` build, and only then tag the services.
 
 ## If something goes wrong
 

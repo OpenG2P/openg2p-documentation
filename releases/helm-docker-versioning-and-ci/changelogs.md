@@ -131,13 +131,10 @@ first — then the next run falls back to the tag message.
 
 Some repos are **libraries** — code consumed **directly by git reference** (a branch,
 tag, or commit), with **no Docker image and no Helm chart** to build. Examples:
-`openg2p-fastapi-commons`, `registry-platform`, `g2p-bridge-connectors`. They still
-need change tracking, so they use the **same catalogue** in a **library mode**:
+`openg2p-fastapi-common`, `notifications`, `openg2p-data`. They still
+need change tracking, so they use the **same catalogue** in a **library mode**.
+OpenG2P's libraries run it **on tags only**, so the catalogue lists their releases, not every push:
 
-- **A moving branch** (e.g. `develop`) gets **one rolling page** — its current tip, the
-  **last 5 commits**, and an AI summary of changes **since the last tag**. The identity
-  of "what you get" from a branch is the **commit SHA** (that's what you pin), so there
-  is no synthetic `0.0.0-develop.N` version here.
 - **A tag** gets a **durable release page**, summarised since the previous tag — exactly
   like a service release (annotated-tag release notes and auto-created Releases apply too).
 - On the catalogue's landing page these repos appear under a **Libraries** heading,
@@ -161,35 +158,39 @@ variables:
 On **GitHub**:
 
 ```yaml
-# .github/workflows/publish.yml in the library repo
+# .github/workflows/version-history.yml in the library repo
 on:
   push:
-    branches: [develop]
-    tags: ['[0-9]+.[0-9]+.[0-9]+']
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
 jobs:
   publish:
     uses: openg2p/openg2p-packaging/.github/workflows/build-publish.yml@v1
+    permissions:
+      contents: read
+      packages: write
     with:
       changelog_kind: library
-      changelog-repo: openg2p/openg2p-packaging
-      changelog-branch: gh-pages
+      packaging-ref: v1
     secrets:
       OPENG2P_BOT_GITHUB_PAT: ${{ secrets.OPENG2P_BOT_GITHUB_PAT }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
 ```
 
 That's the whole setup — `build`/`promote`/`chart` are skipped automatically; only the
-version + changelog run. Out of the box this tracks the **default branch** (`develop`)
-and **tags**. On **GitHub**, track more branches by adding them under `branches:`. On
-**GitLab**, `develop`, release-line branches (`1.0`, `2.1`, …) and tags are tracked.
+version + changelog run. Add `branches:` under `push:` only if a library should also
+get a rolling page for a moving branch (its tip, last 5 commits and a summary since the
+last tag). On **GitLab**, `develop`, release-line branches (`1.0`, `2.1`, …) and tags are tracked.
 
 ## Where they are published
 
 Not into the service repo (that would bump the commit-count version and loop).
-They go to the **`openg2p-packaging` `gh-pages`** branch, one folder per repo:
+They go to the **`openg2p/versions`** repo (branch `develop`, served by GitHub Pages), one folder per repo:
 
 ```
-gh-pages (openg2p-packaging)
+openg2p/versions (develop)
   <repo>/
     CHANGELOG.md          ← the page to link; Unreleased first, releases newest-first
     versions/
@@ -197,16 +198,15 @@ gh-pages (openg2p-packaging)
       unreleased.md       ← rolling; regenerated each build, never grows
 ```
 
-**Link to:** `https://openg2p.github.io/openg2p-packaging/<repo>/CHANGELOG.md`
+**Link to:** `https://openg2p.github.io/versions/<repo>/CHANGELOG.html`
 
 This is the single URL to reference from GitBook or anywhere else — always current,
 no diffing, no command line.
 
-The site root — [`openg2p.github.io/openg2p-packaging`](https://openg2p.github.io/openg2p-packaging/)
+The site root — [`openg2p.github.io/versions`](https://openg2p.github.io/versions/index.html)
 — lists every repo that has a published changelog (a landing page regenerated on
-each publish). The Jekyll-rendered view of a repo's changelog is at
-`…/<repo>/CHANGELOG` (drop the `.md`); the raw markdown for GitBook is the `.md`
-URL above.
+each publish). Pages are rendered by Jekyll, so link the `.html` (or drop the
+extension: `…/<repo>/CHANGELOG`); the raw markdown is in the `openg2p/versions` repo.
 
 ## What triggers an entry
 
