@@ -263,38 +263,36 @@ How a develop/RC page picks its baseline:
 2. for the **first RC on a new line**, the newest develop build that is an
    **ancestor** — the branch point. It must be an ancestor, not merely the newest
    develop build, because develop keeps moving after the line is cut;
-3. otherwise the **last release tag**, else the start of history.
+3. otherwise the **previous release**, else the start of history.
 
 "RC" means the RCs of one patch version (`1.3.1-rc.*`), so the first RC of the **next
-patch** on a release line, such as `1.3.1-rc.920` after `1.3.0`, has no previous RC page
-and takes rule 2. It reads _"since 0.0.0-develop.881"_, the develop build where the
-`1.3` line was cut, not _"since 1.3.0"_. Nothing is wrong with the build; only that
-page's range is longer. The release page (`1.3.1`) is right: _"since release 1.3.0"_.
+patch** on a release line, such as `1.3.1-rc.920` after `1.3.0`, has no previous RC page.
+It has the previous release in its history, newer than the branch point, so it takes
+rule 3: _"since 1.3.0"_.
 
 **Releases are the durable trace.** Every release `N.N.N` gets a permanent page whose
 header names its baseline — _"changes since release 1.0.0"_ — and `CHANGELOG.md`
 lists them newest-first.
 
 {% hint style="info" %}
-**Migrating a repo with old releases.** The baseline is the last release **tag**,
-and both the new bare `N.N.N` **and** the legacy `vN.N.N` tags are recognised, so a
-repo moving off the old convention baselines against its last old release (e.g.
-_"since v1.2.0"_) and follows the new scheme forward. Resolution order:
+**Which release is the previous one.** It is the previous release **by version**:
+for a release or an RC, the highest release tag below its version; for a develop
+build, the highest release tag. Both the new bare `N.N.N` **and** the legacy `vN.N.N`
+tags are recognised, so a repo moving off the old convention baselines against its
+last old release (e.g. _"since v1.2.0"_) and follows the new scheme forward.
 
-1. **Nearest release tag that is an ancestor of `HEAD`** (the clean case — the
-   release is in develop's history).
-2. **Diverged release line:** if the release tag lives only on a separate line (a
-   `1.2` branch never merged back into develop), the baseline is the **merge-base**
-   — i.e. "develop changes since it branched from the release line" — labelled with
-   that release version. This avoids dumping the entire history.
+1. **The previous release is in the history of `HEAD`** (the clean case): the range
+   starts at its tag. This holds even when a nearer tag is in the history: a release
+   line that merged develop carries a higher release (`1.3.0` inside `1.2.1`), yet
+   `1.2.1` reads _"since release 1.2.0"_, and `1.4.0` reads _"since release 1.3.0"_
+   though `1.2.1` is nearer.
+2. **Diverged release line:** if the previous release lives only on a separate line
+   (`1.4.4` on a `1.4` branch never merged back into develop), the range starts at
+   the **merge-base** with it — "changes since it branched from that release line" —
+   labelled with that release, _"since release 1.4.4"_. This avoids both an older
+   baseline (`1.4.3`) and dumping the entire history.
 3. **No release tags at all** → _"the start"_ (full history) until the first release
    is tagged. Self-corrects, or anchor it with a baseline tag.
-
-Step 2 applies only when **no** release tag is an ancestor. So when the latest release
-was tagged on a release line that was never merged back (say `1.4.4` on branch `1.4`)
-but an older one is in develop's history (`1.4.3`), the next release page reads
-_"since release 1.4.3"_, not 1.4.4. Nothing is missing: the page also lists the fixes
-that 1.4.4 already shipped, because they reached develop by merge.
 
 A `1.0` *branch* is not a release; only a tag anchors the baseline.
 {% endhint %}
