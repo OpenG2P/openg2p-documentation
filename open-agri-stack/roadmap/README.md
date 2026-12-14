@@ -38,7 +38,7 @@ Farmers and partners, many departments, conveniences.
 
 * **Cross-registry figures** — figures that combine registries (e.g. area sown by farmer gender): a consented copy of farmer attributes on activities, or an analytics layer joining the registries. *Design:* not designed yet.
 * **Attestation on records** — who verified a record, when and with what evidence, visible to partners: one verification model for entity and activity registers, corrections marked as such, disputes, verification reset on change. Programme approval stays in PBMS. *Design:* [Verification and Correction](../../products/registry/registry/design/verification-and-correction.md#phase-2).
-* **Livestock Registry, the rest** — built in 1.0.0 ([Livestock Registry](../registries/livestock-registry/README.md)): an Animal register, a Veterinarian register and a livestock events register, shared with consent, and a source of the Exchange's `loan-profile` use case. Still to do: reduce the Farmer Registry's per-herd Livestock section, and verify vaccinations from a vet's trusted system. *Design:* decided as listed.
+* **Livestock Registry, the rest** — built in 1.0.0 ([Livestock Registry](../../products/registry/livestock-registry/README.md)): an Animal register, a Veterinarian register and a livestock events register, shared with consent, and a source of the Exchange's `loan-profile` use case. Still to do: reduce the Farmer Registry's per-herd Livestock section, and verify vaccinations from a vet's trusted system. *Design:* decided as listed.
 
 ### Hardening
 

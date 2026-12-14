@@ -9,7 +9,7 @@ A registry joins Agri Stack by becoming a [data source](../architecture/use-case
 It connects a registry that is already built and installed in its department. To build one on the registry platform, see [Build Your Registry](../../products/registry/registry/developer-zone/building-a-registry/build-your-registry.md).
 
 {% hint style="info" %}
-The [Livestock Registry](livestock-registry/README.md) was added to `loan-profile` this way (its source `livestock`, in version 1.1.0): the examples below are its own. Use the record type, scopes and query of the registry you add.
+The [Livestock Registry](../../products/registry/livestock-registry/README.md) was added to `loan-profile` this way (its source `livestock`, in version 1.1.0): the examples below are its own. Use the record type, scopes and query of the registry you add.
 {% endhint %}
 
 ## Step 1 — Registry prerequisites

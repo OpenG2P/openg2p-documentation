@@ -17,7 +17,7 @@ No other registry is needed, and the Exchange is not involved: the Agents Regist
 
 ## What happens on install
 
-The install runs the platform's Kubernetes Jobs. Which run, in what order and why: [Kubernetes Jobs](../../../../products/registry/registry/deployment/README.md#kubernetes-jobs) (column **AR**). What is particular to the Agents Registry:
+The install runs the platform's Kubernetes Jobs. Which run, in what order and why: [Kubernetes Jobs](../../registry/deployment/README.md#kubernetes-jobs) (column **AR**). What is particular to the Agents Registry:
 
 * **`db-seed`** loads the registers, the Agent screens, search and intake form, the training activity types and indicators, and the reporting views. With **Load Sample Data**, also the country pack's sample agents, the sample Agent approval policies and the demo staff users they name.
 * **`activity-samples`**, only with **Load sample trainings**, records the sample trainings and certifications.

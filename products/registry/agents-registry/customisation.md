@@ -71,7 +71,7 @@ The assigned area is a unit of the country's geography, at **any level**. The fo
               idLength: 8
   ```
 
-* **Generated, never typed:** not when the form is opened or submitted, but after the last approval stage: the record is created, and a Celery worker gets the ID from the ID generator within seconds, as for the Farmer ID ([Functional ID generation](../../../products/registry/registry/design/functional-id-generation.md)). The form shows it read-only. In a section's metadata, `section-editable: true` makes every field of the section editable and overrides a field's `widget-readonly`, so a section that holds the Agent ID leaves that flag out.
+* **Generated, never typed:** not when the form is opened or submitted, but after the last approval stage: the record is created, and a Celery worker gets the ID from the ID generator within seconds, as for the Farmer ID ([Functional ID generation](../registry/design/functional-id-generation.md)). The form shows it read-only. In a section's metadata, `section-editable: true` makes every field of the section editable and overrides a field's `widget-readonly`, so a section that holds the Agent ID leaves that flag out.
 * **Prefix:** none ships. A prefix (e.g. `DA-`) is set in `register_domain/id_generator/g2p_id_generator_service.py`, a code change.
 
 ## Forms and fields
@@ -88,7 +88,7 @@ Commit both. A new **field** also needs a column on the model (`register_domain/
 
 ## Approvals
 
-Registrations and changes are approved in AWE under the policy keys `registry.intake_form.agent` and `registry.change_request.agent`. The shipped policies (`awe_meta_data/`) are sample data: two stages with the demo approvers `alex.carter` and `nina.patel`, loaded only with **Load Sample Data**. In production, set the policies up in AWE's admin portal under those keys, with the country's approvers, for example by role and location: the district office, then the regional office ([Approval policies and demo staff](../../../products/registry/registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
+Registrations and changes are approved in AWE under the policy keys `registry.intake_form.agent` and `registry.change_request.agent`. The shipped policies (`awe_meta_data/`) are sample data: two stages with the demo approvers `alex.carter` and `nina.patel`, loaded only with **Load Sample Data**. In production, set the policies up in AWE's admin portal under those keys, with the country's approvers, for example by role and location: the district office, then the regional office ([Approval policies and demo staff](../registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
 
 ## Trainings
 

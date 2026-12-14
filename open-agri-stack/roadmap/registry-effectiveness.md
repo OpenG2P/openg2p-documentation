@@ -76,7 +76,7 @@ India's AgriStack has three foundational registries: the **Farmer Registry**, th
 | Farmer Registry | [Farmer Registry](../deployment/farmer-registry.md): farmers, and their land parcels with shapes (GeoJSON) |
 | Crop Sown Registry | [Crop Sown Registry](../deployment/crop-sown-registry.md): crops sown per season, as activities |
 | Map Registry | None: parcels and their shapes live in the Farmer Registry |
-| — | [Livestock Registry](../registries/livestock-registry/README.md), [Agents Registry](../registries/agents-registry/README.md) |
+| — | [Livestock Registry](../../products/registry/livestock-registry/README.md), [Agents Registry](../../products/registry/agents-registry/README.md) |
 
 Keeping parcels inside the Farmer Registry is simpler for a first deployment, but it ties a parcel to whoever registered it: a parcel owned by two farmers, or cultivated by a tenant, is recorded twice or not at all, and the land or survey department, which is the authority for boundaries, has no registry of its own. A separate Map Registry, kept by that department, gives every parcel one ID that the Farmer Registry (ownership, tenancy) and the Crop Sown Registry (crops) refer to. It is on the roadmap as **Map Registry**.
 

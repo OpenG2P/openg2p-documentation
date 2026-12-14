@@ -4,15 +4,15 @@ description: The department registries.
 
 # Registries in Agri Stack
 
-Each registry in Agri Stack belongs to a department and is its own install there. Two are sources of the Exchange's use cases today; what each holds, its registers and its data scopes are documented with the product. A registry joins Agri Stack by becoming a data source of a use case ([Adding a Registry](adding-a-registry.md)); the [Livestock Registry](livestock-registry/README.md) is built and shares with consent, and is the next to be added.
+Each registry in Agri Stack belongs to a department and is its own install there. Two are sources of the Exchange's use cases today; what each holds, its registers and its data scopes are documented with the product. A registry joins Agri Stack by becoming a data source of a use case ([Adding a Registry](adding-a-registry.md)); the [Livestock Registry](../../products/registry/livestock-registry/README.md) is built and shares with consent, and is the next to be added.
 
 | Registry | Department (example) | Holds |
 | --- | --- | --- |
 | [Farmer Registry](../../products/registry/farmer-registry/README.md) | Agriculture | Farmers, their land, households and declared main crops |
 | [Crop Sown Registry](../../products/registry/crop-sown-registry/README.md) | Crops | Crop seasons, plot by plot and season by season |
-| [Livestock Registry](livestock-registry/README.md) | Livestock | Animals and their owners, the vets who serve them, and each animal's births, vaccinations, treatments, sales and deaths. Not yet a source of a use case |
+| [Livestock Registry](../../products/registry/livestock-registry/README.md) | Livestock | Animals and their owners, the vets who serve them, and each animal's births, vaccinations, treatments, sales and deaths. Not yet a source of a use case |
 
-The [Agents Registry](agents-registry/README.md) is also part of Agri Stack, but is not a data source: it holds the agents who serve farmers (extension agents, development agents), their assignments, qualifications and trainings, for the staff who manage them, and shares nothing with partners.
+The [Agents Registry](../../products/registry/agents-registry/README.md) is also part of Agri Stack, but is not a data source: it holds the agents who serve farmers (extension agents, development agents), their assignments, qualifications and trainings, for the staff who manage them, and shares nothing with partners.
 
 **One registry per fact.** Crop seasons are held only in the Crop Sown Registry, land in the Farmer Registry (until a land administration registry exists), and livestock per animal in the Livestock Registry (the Farmer Registry's per-herd Livestock section is to be reduced where it is installed). Two registries holding the same fact would disagree, and count it twice.
 

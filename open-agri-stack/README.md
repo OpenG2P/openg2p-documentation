@@ -9,7 +9,7 @@ Agri Stack is **open-source digital public infrastructure (DPI) for agriculture*
 ## Key features
 
 * **Distributed registries.** Each department runs its own registry and keeps its own data; Agri Stack brings them together without centralising any of it ([Registries](registries/README.md#each-registry-is-sovereign)).
-* **Four reference registries, ready to deploy:** [Farmer Registry](../products/registry/farmer-registry/README.md), [Crop Sown Registry](../products/registry/crop-sown-registry/README.md), [Livestock Registry](registries/livestock-registry/README.md) and [Agents Registry](registries/agents-registry/README.md).
+* **Four reference registries, ready to deploy:** [Farmer Registry](../products/registry/farmer-registry/README.md), [Crop Sown Registry](../products/registry/crop-sown-registry/README.md), [Livestock Registry](../products/registry/livestock-registry/README.md) and [Agents Registry](../products/registry/agents-registry/README.md).
 * **Consent-based data sharing.** Banks, insurers and agritechs get farmer data only with the farmer's consent, checked on every request ([Consent](architecture/consent.md)).
 * **Powerful catalogues.** One national vocabulary for crops, seeds, inputs, livestock, land and locations, shared by every registry ([Catalogue](architecture/catalogue.md)).
 * **Verifiable credentials.** Registries issue tamper-proof ID cards to farmers and agents, with a QR code that verifies offline ([VC Issuance](../platform/platform-services/vc-issuance/README.md)).
@@ -45,8 +45,8 @@ The **registries** are the systems of record, each run by its own department. Re
 
 * **[Farmer Registry](../products/registry/farmer-registry/README.md):** who the farmers are, their households and holdings.
 * **[Crop Sown Registry](../products/registry/crop-sown-registry/README.md):** what each farmer grows, plot by plot and season by season.
-* **[Livestock Registry](registries/livestock-registry/README.md):** animals, their owners and the vets who serve them, and each animal's births, vaccinations, treatments, sales and deaths; shared with the farmer's consent.
-* **[Agents Registry](registries/agents-registry/README.md):** the agents who serve farmers (e.g. extension agents), their assignments and trainings; for managing agents, not shared with partners.
+* **[Livestock Registry](../products/registry/livestock-registry/README.md):** animals, their owners and the vets who serve them, and each animal's births, vaccinations, treatments, sales and deaths; shared with the farmer's consent.
+* **[Agents Registry](../products/registry/agents-registry/README.md):** the agents who serve farmers (e.g. extension agents), their assignments and trainings; for managing agents, not shared with partners.
 * **Land Registry:** parcels, holdings and tenure.
 
 More can be added as a country needs them. All registries identify the farmer by the **Farmer ID** the Farmer Registry issues; the national ID is used to authenticate the farmer. Each registry also issues verifiable credentials to farmers. More: [Registries](registries/README.md).

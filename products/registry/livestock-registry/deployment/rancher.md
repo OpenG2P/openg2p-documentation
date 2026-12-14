@@ -34,10 +34,10 @@ Without the **agriculture** domain in Master Data, the install succeeds but the 
 2. Under **Apps → Charts**, refresh the repositories and select **OpenG2P Livestock Registry**.
 3. Choose the version. Tick **Show pre-release versions** to see `0.0.0-develop.N` versions.
 4. Name the release, e.g. `lsr`. The release name is part of the hostnames and the database name.
-5. Tick **Customize Helm options before install**, then **Next**. On the Helm options page keep **Wait** on and set **Timeout** to `1200` seconds; Rancher's default, 600, is often too short for a first install ([why](../../../deployment/README.md#installing-a-chart-on-rancher)).
+5. Tick **Customize Helm options before install**, then **Next**. On the Helm options page keep **Wait** on and set **Timeout** to `1200` seconds; Rancher's default, 600, is often too short for a first install ([why](../../../../open-agri-stack/deployment/README.md#installing-a-chart-on-rancher)).
 6. Make the choices below, then **Install**.
 
-The install has succeeded when the app shows **Deployed** in **Apps → Installed Apps** and every Job of the release shows **1/1** in **Workloads → Jobs**. **Deployed** alone is not enough: Helm does not wait for the seed, registration and sanity Jobs ([a successful install](../../../deployment/README.md#a-successful-install)).
+The install has succeeded when the app shows **Deployed** in **Apps → Installed Apps** and every Job of the release shows **1/1** in **Workloads → Jobs**. **Deployed** alone is not enough: Helm does not wait for the seed, registration and sanity Jobs ([a successful install](../../../../open-agri-stack/deployment/README.md#a-successful-install)).
 
 The form is the platform chart's form plus a **Livestock Registry** group. In a values file, platform settings sit under `registry.*` and shared settings under `global.*`.
 
@@ -50,7 +50,7 @@ The defaults suit a production-like install. Change only these.
 | **Base Domain** | Your environment's domain | Every hostname derives from it. Default `<namespace>.openg2p.org`; the staff portal is then at `<release>.<Base Domain>` |
 | **Load Sample Data** | On for a demo only | Loads the sample vets and animals, the sample approval policies and the demo staff users they name. See [Sample data](#sample-data) |
 | **Load sample events** | On for a demo only | Shown when Load Sample Data is on. See [Sample data](#sample-data) |
-| **AWE Approver User Password** | Your own | The initial password of the demo staff users, among them the approvers `alex.carter` and `nina.patel` (default `pass`, changed at first login). Only with Load Sample Data ([details](../../../../products/registry/registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)) |
+| **AWE Approver User Password** | Your own | The initial password of the demo staff users, among them the approvers `alex.carter` and `nina.patel` (default `pass`, changed at first login). Only with Load Sample Data ([details](../../registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)) |
 
 **Leave as they are:**
 
@@ -60,7 +60,7 @@ The defaults suit a production-like install. Change only these.
 * **Verify Partner Signature** and **Enforce Consent** on: partners read animals only with the farmer's consent.
 * **Install Beneficiary Portal API?** and the Agent Portal off: farmers do not use this registry directly, and it issues no credentials.
 * **Install Registry Connector?** on (the default): the platform's ingestion gateway (ODK Central, webhooks, event buses into the partner API). Keep the defaults of **Registry Connector Hostname** (`<release>-connector.<domain>`) and **Partner API Service** (`<release>-partner-api`). It queues its work in the registry's own Redis (`<release>-redis-master`, database 1; the registry's own tasks use database 0), so the connectors of different registries never share a queue. Records it pushes are refused while **Verify Partner Signature** is on: the connector does not yet sign them the way the partner API checks.
-* **ODK Central**: nothing to set. The registry pulls ODK submissions only for forms mapped to an activity register, and none ships for events: they come from staff and from vets' systems through the partner API. To collect events (e.g. vaccinations in the field) with ODK, add a mapping and follow [pulling activities from ODK Central](../../../../products/registry/registry/features/activity-register.md#pulling-activities-from-odk-central).
+* **ODK Central**: nothing to set. The registry pulls ODK submissions only for forms mapped to an activity register, and none ships for events: they come from staff and from vets' systems through the partner API. To collect events (e.g. vaccinations in the field) with ODK, add a mapping and follow [pulling activities from ODK Central](../../registry/features/activity-register.md#pulling-activities-from-odk-central).
 * **Load Sample Images** and **Optional Seeds**: this registry ships none.
 
 The IDs' lengths and the DCI search fields are YAML settings ([Customisation](../customisation.md)).
@@ -115,7 +115,7 @@ kubectl -n <ns> logs job/<release>-db-seed
 | iam-register | Complete |
 | `<release>-dashboards` | Complete. Its log says the dashboards were imported, or that Superset was not reachable and the import was skipped (upgrade the release once Superset is up) |
 
-The release serves these hostnames, named the way every registry's are ([Hostnames](../../../../products/registry/registry/deployment/README.md#hostnames)). With the release `lsr` and Base Domain `trial.openg2p.org`:
+The release serves these hostnames, named the way every registry's are ([Hostnames](../../registry/deployment/README.md#hostnames)). With the release `lsr` and Base Domain `trial.openg2p.org`:
 
 | Hostname | Serves | Who uses it |
 | --- | --- | --- |

@@ -46,7 +46,7 @@ The registries' samples describe the same people:
 * The sample agents are posted in the areas of the sample farmers.
 * The Livestock Registry's sample animals belong to the same farmers (`FR-0007`, with the person's national ID), and its sample vets serve their woredas. They are the pack's `animals.json`, which the Farmer Registry reads too: its herds count the same animals (farmer `FR-0007`'s herd of 2 local sheep is the Livestock Registry's two sheep of `FR-0007`), with the same Master Data codes.
 
-They match by convention (`FR-<n>`, `LAND-<n>-<k>`) and, for livestock, by reading the same file: neither registry reads the other, and a change to either registry's sample IDs must be made in both. Details: [Farmer Registry](../../products/registry/farmer-registry/deployment/data-seeding.md#sample-data), [Crop Sown Registry](../../products/registry/crop-sown-registry/deployment/rancher.md#sample-data), [Agents Registry](../registries/agents-registry/deployment/rancher.md#sample-data), [Livestock Registry](../registries/livestock-registry/deployment/rancher.md#sample-data).
+They match by convention (`FR-<n>`, `LAND-<n>-<k>`) and, for livestock, by reading the same file: neither registry reads the other, and a change to either registry's sample IDs must be made in both. Details: [Farmer Registry](../../products/registry/farmer-registry/deployment/data-seeding.md#sample-data), [Crop Sown Registry](../../products/registry/crop-sown-registry/deployment/rancher.md#sample-data), [Agents Registry](../../products/registry/agents-registry/deployment/rancher.md#sample-data), [Livestock Registry](../../products/registry/livestock-registry/deployment/rancher.md#sample-data).
 
 ## When samples cannot be loaded
 

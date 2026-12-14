@@ -41,7 +41,7 @@ Each namespace has its own domain on the `internal` gateway (in the example `*.t
 
 | # | Step | Page |
 | --- | --- | --- |
-| 1 | Install the registries, each department in its own namespace. In the example, the Farmer Registry and optionally the Agents Registry go in `trial`; the Crop Sown Registry and optionally the Livestock Registry go in `dept1` | [Farmer Registry](farmer-registry.md), [Agents Registry](../registries/agents-registry/deployment/rancher.md), [Crop Sown Registry](crop-sown-registry.md), [Livestock Registry](livestock-registry.md) |
+| 1 | Install the registries, each department in its own namespace. In the example, the Farmer Registry and optionally the Agents Registry go in `trial`; the Crop Sown Registry and optionally the Livestock Registry go in `dept1` | [Farmer Registry](farmer-registry.md), [Agents Registry](../../products/registry/agents-registry/deployment/rancher.md), [Crop Sown Registry](crop-sown-registry.md), [Livestock Registry](livestock-registry.md) |
 | 2 | Install the Exchange in a namespace of its own (`agrix` in the example): Commons Base, Commons Services, the Composite | [Exchange](exchange.md) |
 | 3 | In each department's Partner Management, add the Composite's scope policy for its registry. Until then the registry releases nothing to the Composite | [Releasing Registry Data to the Composite](../administration/releasing-data-to-the-composite.md) |
 | 4 | Run the test | [Testing](testing.md) |
