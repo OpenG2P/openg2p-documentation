@@ -29,6 +29,7 @@ The details of each item are in its Jira ticket.
 * **Composite key rotation without a gap** — no refused registry calls after a key rotation. ([G2P-6034](https://openg2p.atlassian.net/browse/G2P-6034))
 * **Consent Manager decisions in the Audit Manager** — the consent check becomes part of a query's audit trail. ([G2P-6035](https://openg2p.atlassian.net/browse/G2P-6035))
 * **Request ID end to end** — one ID recorded at every hop of a query. ([G2P-6036](https://openg2p.atlassian.net/browse/G2P-6036))
+* **Registry Platform pin in one move** — the version bump script and the CI pin check also cover each registry's Staff Portal UI source, so the three pins cannot disagree. ([G2P-6041](https://openg2p.atlassian.net/browse/G2P-6041))
 
 ## Agri Stack 1.2.0
 
@@ -134,6 +135,5 @@ Not needed in Agri Stack right away: the Open Agri Network and other stacks, ana
 
 ## Build and tooling
 
-* **Composite on fastapi-common and iam-core releases** — the Composite's image builds openg2p-fastapi-common and iam-core from `develop`; each build records the exact commits it used. Pin released versions once those are frozen. *Design:* decided as stated.
 * **SQLAlchemy at the root** — declare `sqlalchemy[asyncio]` in [openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common) (and test with 2.1) instead of each service pinning it. *Depends on:* openg2p-fastapi-common changes, frozen for now.
 * **Changelog for one path (CI)** — an option in the shared [openg2p-packaging](https://github.com/openg2p/openg2p-packaging) workflow to build a changelog from one path's commits (here `composite/`). *Design:* not designed yet.
