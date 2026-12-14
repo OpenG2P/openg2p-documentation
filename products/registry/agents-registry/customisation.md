@@ -114,6 +114,8 @@ Dates are entered in the Gregorian calendar. A country calendar (for example the
 
 The registry's name, logo and theme are in `meta_data/registry-configurations/`. Labels are plain English and shown as written; a translation for another language goes in the languages file.
 
+**Screen labels.** The register list's column headers, and the tab and section a change request names, are looked up in the registry's translations by field name, tab id and section mnemonic; a key with no translation shows as it is. `scripts/build_seed_sql.py` writes these translations into `g2p_registry_languages_tab_labels.sql`, with the tab texts and the intake form's name. It takes them from the search results' labels and the section titles in `scripts/agents_definitions.py`. One translation serves every register, so the generator stops if two registers label the same field differently.
+
 **Theme.** The registry ships its own theme, **Agents Registry Theme**: a teal background (`#3FA7A0`) with a deep teal accent (`#0B5563`), and as the home page's illustration (the theme's **Dashboard Image**) extension agents at work: an agent riding to the field, a training under a tree, a farm visit with a tablet. The illustration's source is `assets/dashboard_image.svg` at the repository's root; the seed carries it base64-encoded in `g2p_registry_theme_values.sql`. To change it, edit the SVG and regenerate that value.
 
 * **An administrator** can switch to another theme (e.g. the factory **OpenG2P-Theme**), edit this one or create one in the staff portal, under **Configuration → Registry**, with the Technical Administrator role. Upgrades keep those choices: the seed inserts the theme only when it is missing, and sets the registry's theme on the first install only.
