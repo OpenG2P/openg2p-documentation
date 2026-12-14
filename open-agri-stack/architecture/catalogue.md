@@ -7,23 +7,23 @@ description: >-
 
 # Catalogue
 
-The **catalogue** is Agri Stack's common vocabulary: the codes every registry and service uses for crops, seed varieties, farm inputs, livestock, land and locations. A crop recorded as `CROP_TEFF` in the Crop Sown Registry means the same crop in the Farmer Registry, in a report and to a partner.
+The **catalogue** is the platform's [Master Data Service](../../platform/platform-services/master-data-service/README.md) (MDS), under its new name; these pages call it the catalogue. In Agri Stack it is the common vocabulary: the codes every registry and service uses for crops, seed varieties, farm inputs, livestock and land, and for the geography. A crop recorded as `CROP_TEFF` in the Crop Sown Registry means the same crop in the Farmer Registry, in a report and to a partner.
 
-It is served by the platform's [Master Data Service](../../platform/platform-services/master-data-service/README.md) (MDS), which holds reference data as **datasets** (lists such as crops or seed types, whose entries each have a code that records store and a label that people see) and the **geography** (the country's administrative units with their P-codes and boundaries). These and the rest of MDS (versions, approvals, the public API) are explained in its [Concepts](../../platform/platform-services/master-data-service/concepts.md); this page says how Agri Stack uses them.
+The catalogue holds reference data as **datasets** (lists such as crops or seed types, whose entries each have a code that records store and a label that people see) and the **geography** (the country's levels, such as region, zone and woreda, and their units, each with its P-code and boundaries). These, and versions, approvals and the public API, are explained in the catalogue's [Concepts](../../platform/platform-services/master-data-service/concepts.md); this page says how Agri Stack uses them.
 
 In Agri Stack the catalogue holds:
 
 * **Agricultural datasets:** crops and seasons, seeds, farm inputs, pests, land, livestock, farmers and agents;
-* **The geography:** regions, zones and woredas;
-* **Data-sharing datasets:** the consent purposes and subject ID types a policy may name.
+* **Core datasets,** used by every sector: gender, marital status and education level, and the consent purposes and subject ID types that consents and partner policies use;
+* **The geography:** regions, zones and woredas.
 
 {% hint style="info" %}
-**Three different "catalogues".** This page is about **reference data** (codes and their labels). A registry's [data scope catalogue](../../products/registry/registry/design/data-scopes.md) (the groups of fields a consent can grant) is the registry's own, not in MDS. Partner Management's [catalogue sources](../../platform/platform-services/partner-management/functional-specifications.md#catalogue-sources) (the use cases a policy can grant) come from the Composite.
+**Not to be confused with** a registry's [data scope catalogue](../../products/registry/registry/design/data-scopes.md) (the groups of fields a consent can grant) or Partner Management's [catalogue sources](../../platform/platform-services/partner-management/functional-specifications.md#catalogue-sources) (the use cases a policy can grant). They also use the word "catalogue", but hold no reference data and are not part of the catalogue.
 {% endhint %}
 
 ## What it holds for agriculture
 
-A country pack has core datasets and **themes**; the agriculture theme holds the farming datasets ([Country Packs](../../platform/platform-services/master-data-service/country-packs.md)). Examples from the Ethiopia pack (the full lists are in the pack):
+A country pack has core datasets and **themes**: the agriculture theme holds the farming datasets ([Country Packs](../../platform/platform-services/master-data-service/country-packs.md)). Examples from the Ethiopia pack (the full lists are in the pack):
 
 | Area | Datasets (examples) |
 | --- | --- |
@@ -36,7 +36,7 @@ A country pack has core datasets and **themes**; the agriculture theme holds the
 | **Farmers** | `FARMING_TYPE`, `FARMER_CLUSTER_ROLE`, `SOURCE_OF_INCOME` |
 | **Agents** | `AGENT_POSITION`, `AGENT_SPECIALIZATION`, `AGENT_QUALIFICATION_LEVEL`, `AGENT_TRAINING_TOPIC` |
 | **Geography** | Regions, zones and woredas with their P-codes and boundaries |
-| **Data sharing** | `CONSENT_PURPOSE`, `SUBJECT_ID_TYPE` (core datasets): the purposes and subject ID types a policy may name |
+| **Core** (every sector) | `GENDER`, `MARITAL_STATUS`, `EDUCATION_LEVEL`; `CONSENT_PURPOSE` and `SUBJECT_ID_TYPE`, the purposes and subject ID types consents and partner policies use |
 
 A new dataset is a pack change, not a code change.
 
@@ -44,7 +44,7 @@ A new dataset is a pack change, not a code change.
 
 ## Where it runs
 
-**Today, one catalogue per install.** The Exchange and each department each run their own MDS, in Commons Services, loaded from the **same country pack version**. The codes agree because the pack is the same, not because one catalogue is read by all ([Architecture](README.md)).
+**Today, one catalogue per install.** The Exchange and each department each run their own catalogue, in Commons Services, loaded from the **same country pack version**. The codes agree because the pack is the same, not because one catalogue is read by all ([Architecture](README.md)).
 
 * A code added in one install's admin UI exists only there until the pack is updated and reloaded everywhere. Add shared codes **in the pack**.
 * A department may add datasets only it uses.
@@ -62,9 +62,9 @@ A new dataset is a pack change, not a code change.
 | **Composite** | Nothing | It passes the registries' codes through unchanged |
 | **Partners, OAN, agritechs** | The codes in the answers they get, and their labels | The [public catalogue](#public-catalogue), or the lists shared with them |
 
-How any service reads MDS: [For Consumers](../../platform/platform-services/master-data-service/consumers.md).
+How any service reads the catalogue: [For Consumers](../../platform/platform-services/master-data-service/consumers.md).
 
-## Dataset versions
+## Dataset version control
 
 Every dataset has numbered versions; a consumer reads the latest, pins a version, or reads as of a date. A code is never deleted: a retired code stays valid on the records that hold it and is no longer offered for new ones ([versions](../../platform/platform-services/master-data-service/concepts.md#versions), [which version a read returns](../../platform/platform-services/master-data-service/concepts.md#which-version-a-read-returns)). In Agri Stack:
 
@@ -84,4 +84,4 @@ Datasets marked public can be read anonymously, with downloads, DCAT and SKOS, s
 
 ## Standards
 
-The codes are the **country's own** (`CROP_TEFF`, `SEASON_MEHER`); geography uses OCHA P-codes. International classifications (AGROVOC, FAO crop classifications, EPPO, …) are optional **mappings** on a dataset, not its codes. Beckn is not used for reference data ([design decision 7](../design-decisions.md#7-reference-data-in-mds-beckn-only-at-the-network-layer)). Details and open choices: [Standards](standards.md#catalogues-and-reference-data).
+The catalogue follows several open standards, for its codes, the geography and the public catalogue. Which ones, and the open choices: [Standards](standards.md#catalogues-and-reference-data).
