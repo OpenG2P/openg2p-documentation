@@ -2,11 +2,11 @@
 
 IAM serves three groups of users. Each group signs in through its own client and sees its own set of application tiles.
 
-| User group | Client | Pages |
-| ---------- | ------ | ----- |
+| User group  | Client                | Pages                                       |
+| ----------- | --------------------- | ------------------------------------------- |
 | Staff Users | Web UI (Staff Portal) | [Staff Portal Users](staff-portal-users.md) |
-| Agent Users | Agent App | [Agent Portal Users](agent-portal-users.md) |
-| Bene Users | Web UI (Bene Portal) | [Bene Portal Users](bene-portal-users.md) |
+| Agent Users | Agent App             | [Agent Portal Users](agent-portal-users.md) |
+| Bene Users  | Web UI (Bene Portal)  | [Bene Portal Users](bene-portal-users.md)   |
 
 ## Application tiles
 
@@ -14,10 +14,10 @@ After sign-in, Staff Users and Agent Users land on a page of application tiles. 
 
 Every application is a row in the IAM `applications` table. Two attributes decide where its tile appears:
 
-| Attribute | Values | What it decides |
-| --------- | ------ | --------------- |
-| `user-type` | `staff`, `agent`, `bene` | Which user group's landing page lists the application. |
-| `application-type` | `SPA-Registry`, `IB-Registry`, `Domain-Registry`, `PBMS`, `Bridge` | What kind of application it is. |
+| Attribute          | Values                                                             | What it decides                                        |
+| ------------------ | ------------------------------------------------------------------ | ------------------------------------------------------ |
+| `user-type`        | `staff`, `agent`, `bene`                                           | Which user group's landing page lists the application. |
+| `application-type` | `SPA-Registry`, `IB-Registry`, `Domain-Registry`, `PBMS`, `Bridge` | What kind of application it is.                        |
 
 Two rules apply to the Staff Portal and the Agent App:
 
@@ -37,6 +37,12 @@ For each listed tile:
 
 Greyed-out tiles stay visible on purpose: the user can see which applications exist and ask an administrator for access.
 
+<figure><img src="../../.gitbook/assets/IAM-Applications-001.png" alt=""><figcaption><p>The Applications Table - in IAM</p></figcaption></figure>
+
+
+
+<figure><img src="../../.gitbook/assets/IAM-Applications-002.png" alt=""><figcaption><p>Staff and Agent Users - Application Tiles</p></figcaption></figure>
+
 ### Bene Users
 
 Bene Users also use the `applications` table, with `user-type = bene`, but the two tile rules above do not apply to them:
@@ -46,3 +52,5 @@ Bene Users also use the `applications` table, with `user-type = bene`, but the t
 * **Application discovery.** The Bene Portal reads the `user-type = bene` applications to find all the registries and other applications, and the URLs it connects to in order to fetch data.
 
 See [Bene Portal Users](bene-portal-users.md).
+
+<figure><img src="../../.gitbook/assets/IAM-Applications-003.png" alt=""><figcaption><p>Bene Portal - uses data in Applications as a pointer to all the applications</p></figcaption></figure>

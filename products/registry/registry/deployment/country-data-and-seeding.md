@@ -2,7 +2,7 @@
 description: >-
   How a registry gets its country's geography and datasets from Master Data,
   which data is configuration and which is sample data, every switch from
-  commons-services to the registry, and the two kinds of demonstration data.
+  commons-services to the registry, and the two kinds o
 ---
 
 # Country data & seeding
@@ -116,7 +116,7 @@ The reference registry is deliberately minimal. The platform's `db-seed` image c
 | --------------------- | ------------------------------------------------------------------------------------------ |
 | `entrypoint.sh`       | Runs the ordered steps, entirely from environment variables                                |
 | `mds_client.py`       | Small client for the Master Data API, used by seed scripts that need geography or datasets |
-| `upload_templates.py` | Jinja templates → S3 object store. Always run; an image without templates skips it   |
+| `upload_templates.py` | Jinja templates → S3 object store. Always run; an image without templates skips it         |
 
 There is deliberately **no `load_sample_data.py` and no bulk generator in the platform**. The platform owns the _hook_ and the _order_; each registry variant ships its own loader, because sample and bulk data write that variant's own tables. A bare platform install therefore has no sample data at all.
 
@@ -216,7 +216,7 @@ A register's geo field is a `geo-hierarchy` widget with no levels of its own: wh
 
 ## Configuring from Rancher
 
-A domain registry's Rancher form is generated from the platform chart's questions, with platform paths prefixed `registry.`. How that works: [Domain registry charts](README.md#domain-registry-charts).
+A domain registry's Rancher form is generated from the platform chart's questions, with platform paths prefixed `registry.`. How that works: [Domain registry charts](./#domain-registry-charts).
 
 {% hint style="info" %}
 **Object store.** Registries store documents, images and templates in the commons **S3 object store** (it replaced MinIO), reached through its public hostname. From registry platform 1.3 the values are `global.s3ServiceName` (the S3 host, default `garage.<baseDomain>`), `global.s3Port` (`443`), `global.s3Secure` (`true`) and `global.s3Secret` (`commons-s3`, the Secret the commons S3 init job writes); the services get them as `*_S3_*` settings and the seed job as `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` and `S3_SECURE`. Earlier versions named them `global.minioHost`, `global.minioSecure` and `global.minioSecret`, whose default `commons-minio` a new commons no longer has; set `global.minioSecret: commons-s3` there. The buckets `default`, `templates`, `documents`, `import-files` and `export-files` must exist (the commons S3 init job creates them). Pre-signed document URLs are signed for this host, and the staff, agent and partner screens open them in the browser. So the host must be one a browser can reach: with the in-cluster `commons-garage:3900` (the default in earlier versions), attachments and record images do not open. The commons publishes the store at `garage.<baseDomain>`.

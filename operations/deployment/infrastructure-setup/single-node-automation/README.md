@@ -4,44 +4,46 @@ description: Sandbox (single-node) deployment automation
 
 # Sandbox — Single-Node
 
+## Sandbox — Single-Node
+
 Brings up a complete OpenG2P sandbox on **one Ubuntu VM** — Kubernetes, Rancher, Istio, monitoring, logging, Wireguard, Nginx, DNS and real TLS certificates — from a laptop, over SSH.
 
 <figure><img src="../../../../.gitbook/assets/Deployment Architecture - Single Node.jpg" alt=""><figcaption><p>Single-node architecture — all services on one VM</p></figcaption></figure>
 
 {% hint style="success" %}
-**Just want to run it?** Skip to [Part 2 — Guide](#part-2--guide). Part 1 explains how the pieces fit together and is worth reading once.
+**Just want to run it?** Skip to [Part 2 — Guide](./#part-2--guide). Part 1 explains how the pieces fit together and is worth reading once.
 {% endhint %}
 
 {% hint style="info" %}
 Source: [`openg2p-deployment`](https://github.com/OpenG2P/openg2p-deployment) under `automation/sandbox/`.
 {% endhint %}
 
----
+***
 
-# Part 1 — Concepts
+## Part 1 — Concepts
 
-## What the sandbox is
+### What the sandbox is
 
-A sandbox is **one VM running everything**.  It is intended for evaluation, development, QA, demos and small pilots — not for production, where compute, storage and the reverse proxy are separated across nodes.
+A sandbox is **one VM running everything**. It is intended for evaluation, development, QA, demos and small pilots — not for production, where compute, storage and the reverse proxy are separated across nodes.
 
 The install has two distinct layers, and the distinction matters throughout:
 
-| Layer | What it is | How often |
-|---|---|---|
-| **Infrastructure** | The machine and the cluster platform: RKE2, Istio, Rancher, monitoring, logging, Wireguard, NFS, Nginx, DNS records, TLS certificate | **Once** per VM |
-| **Environment** | A namespace with its own sub-domain, certificate, Nginx routing, Rancher Project and Istio Gateway — ready for you to deploy applications into | **Many** per sandbox (`dev`, `qa`, `trial`…) |
+| Layer              | What it is                                                                                                                                     | How often                                    |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| **Infrastructure** | The machine and the cluster platform: RKE2, Istio, Rancher, monitoring, logging, Wireguard, NFS, Nginx, DNS records, TLS certificate           | **Once** per VM                              |
+| **Environment**    | A namespace with its own sub-domain, certificate, Nginx routing, Rancher Project and Istio Gateway — ready for you to deploy applications into | **Many** per sandbox (`dev`, `qa`, `trial`…) |
 
 Each layer has its own configuration file. Infrastructure is installed once; environments are added whenever you need one.
 
-## Authentication — Rancher uses local accounts
+### Authentication — Rancher uses local accounts
 
 There is **no Keycloak at the infrastructure level** and no SSO for Rancher. Rancher authenticates against its own local user database.
 
-Create additional Rancher users directly in the UI: **☰ → Users & Authentication → Users**. See [User access & roles](#user-access--roles).
+Create additional Rancher users directly in the UI: **☰ → Users & Authentication → Users**. See [User access & roles](./#user-access--roles).
 
-Keycloak *is* part of OpenG2P — but as an application deployed **inside an environment**, serving the OpenG2P services. It is unrelated to Rancher login.
+Keycloak _is_ part of OpenG2P — but as an application deployed **inside an environment**, serving the OpenG2P services. It is unrelated to Rancher login.
 
-## DNS and TLS — the model
+### DNS and TLS — the model
 
 This is the part most worth understanding, because it drives the prerequisites.
 
@@ -66,7 +68,7 @@ The installer also publishes **A records** pointing at the VM, so hostnames reso
 The A records normally point at a **private** address (e.g. `172.29.14.170`). Publishing a private IP in public DNS grants nobody access — the address is unroutable from the internet — but it does disclose your hostname and internal IP layout to anyone who queries the zone. Set `tls.publish_a_records: false` if that is unacceptable and manage those records yourself.
 {% endhint %}
 
-## Two options for DNS
+### Two options for DNS
 
 **Which one applies to you depends on whether you already own a domain.**
 
@@ -80,27 +82,27 @@ Both produce identical, publicly-trusted certificates. Option A is not "lesser" 
 Bringing your **own certificate file** is not currently supported — certificates are always obtained via ACME. If you have an existing wildcard certificate you must use, that path is not yet automated.
 {% endhint %}
 
-## Access model — private by default
+### Access model — private by default
 
 The sandbox is **not reachable from the public internet by default, even if the VM has a public IP.**
 
-| Reachable over | Ports |
-|---|---|
+| Reachable over                        | Ports                                              |
+| ------------------------------------- | -------------------------------------------------- |
 | Wireguard VPN, or from inside the VPC | `80`, `443` (Rancher and all environment services) |
-| The public internet | `22` (SSH) and the Wireguard UDP port only |
+| The public internet                   | `22` (SSH) and the Wireguard UDP port only         |
 
 Administrative and data-plane ports — the Kubernetes API, NodePorts, etcd, kubelet, NFS — are always restricted to the VPC and Wireguard, so `kubectl` and `helm` require the VPN.
 
-### Public access — how it is controlled
+#### Public access — how it is controlled
 
 Sometimes you want a sandbox reachable **without** the VPN — a demo, a partner integration, a mobile app test. That should not mean exposing Rancher.
 
 Access is therefore controlled by **two independent layers**:
 
-| Layer | Scope | Setting |
-|---|---|---|
-| **Firewall** (`ufw`, cloud SG) | the whole host — cannot distinguish environments | `public_access` in `sandbox-config.yaml` |
-| **Nginx allow/deny** | **per hostname** — this is what separates environments | `public` in each `environment-config.yaml` |
+| Layer                          | Scope                                                  | Setting                                    |
+| ------------------------------ | ------------------------------------------------------ | ------------------------------------------ |
+| **Firewall** (`ufw`, cloud SG) | the whole host — cannot distinguish environments       | `public_access` in `sandbox-config.yaml`   |
+| **Nginx allow/deny**           | **per hostname** — this is what separates environments | `public` in each `environment-config.yaml` |
 
 The firewall is all-or-nothing, so it alone cannot open `dev` while keeping `qa` and Rancher private. Nginx routes by hostname, so a source-IP allowlist on each server block provides that separation.
 
@@ -116,28 +118,28 @@ Both are required for public access: `public_access: true` opens the port, `publ
 A public environment is reachable by anyone on the internet, protected only by each application's own authentication. A valid TLS certificate encrypts the connection — it does **not** restrict who may connect. Prefer restricting source IPs at the firewall or cloud security group to the addresses that actually need access.
 {% endhint %}
 
-## How you reach it over the VPN
+### How you reach it over the VPN
 
 DNS resolution and packet routing are independent. Your laptop resolves `rancher.<domain>` through its normal resolver (public DNS returns the private IP); Wireguard then routes traffic to that address through the tunnel. No DNS configuration is needed on the client.
 
----
+***
 
-# Part 2 — Guide
+## Part 2 — Guide
 
-## Prerequisites
+### Prerequisites
 
-| Requirement | Detail |
-|---|---|
-| **VM** | Ubuntu 24.04 LTS — 16 vCPU, 64 GB RAM, 128 GB SSD |
-| **Access** | SSH from your laptop, passwordless `sudo` for the SSH user |
-| **Internet** | Outbound only, from the VM (packages, Helm charts, ACME). **No inbound required.** |
-| **Domain** | A real registered domain — see [Step 1](#step-1-set-up-dns) |
-| **DNS API token** | For the provider hosting that domain |
-| **Laptop** | `bash`, `ssh`, `rsync`, `curl`. Wireguard client for access afterwards. |
+| Requirement       | Detail                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| **VM**            | Ubuntu 24.04 LTS — 16 vCPU, 64 GB RAM, 128 GB SSD                                  |
+| **Access**        | SSH from your laptop, passwordless `sudo` for the SSH user                         |
+| **Internet**      | Outbound only, from the VM (packages, Helm charts, ACME). **No inbound required.** |
+| **Domain**        | A real registered domain — see [Step 1](./#step-1-set-up-dns)                      |
+| **DNS API token** | For the provider hosting that domain                                               |
+| **Laptop**        | `bash`, `ssh`, `rsync`, `curl`. Wireguard client for access afterwards.            |
 
-## Step 1: Set up DNS
+### Step 1: Set up DNS
 
-### Option A — free domain with deSEC (dedyn.io)
+#### Option A — free domain with deSEC (dedyn.io)
 
 Do this once, takes about two minutes.
 
@@ -145,7 +147,7 @@ Do this once, takes about two minutes.
 2. **Create a domain.** Go to [https://desec.io/domains](https://desec.io/domains) → **Add Domain** → enter a name under `dedyn.io`, for example `mydept.dedyn.io`. This registers the whole **zone** — you control every name beneath it (`rancher.mydept.dedyn.io`, `*.dev.mydept.dedyn.io`, …). You do **not** register subdomains separately.
 3. **Create an API token** at [https://desec.io/tokens](https://desec.io/tokens) → **Create token**.
    * Give it a name, e.g. `openg2p-sandbox`.
-   * **Leave it unrestricted** — do not attach token policies. The ACME client detects the zone by *listing* your domains, and a policy-restricted token can read a domain but fail to list it, which surfaces later as a confusing `invalid domain` error.
+   * **Leave it unrestricted** — do not attach token policies. The ACME client detects the zone by _listing_ your domains, and a policy-restricted token can read a domain but fail to list it, which surfaces later as a confusing `invalid domain` error.
    * **Copy the token now** — deSEC shows it only once.
 4. Put the domain and token into `sandbox-config.yaml` (Step 3).
 
@@ -153,25 +155,25 @@ Do this once, takes about two minutes.
 Nothing else is needed. The installer creates every DNS record itself — A records for the hostnames and the temporary `_acme-challenge` TXT records used to obtain certificates.
 {% endhint %}
 
-### Option B — your own domain
+#### Option B — your own domain
 
 Use the domain you already own. Set `tls.dns_provider` to match where its DNS is hosted and supply a credential scoped to that zone:
 
-| Provider | `dns_provider` | Credentials |
-|---|---|---|
-| Cloudflare | `cloudflare` | `tls.api_token` (API token with **DNS\:Edit** on the zone), `tls.cf_account_id` |
-| AWS Route 53 | `route53` | `tls.aws_access_key_id` + `tls.aws_secret_access_key`, or leave both blank to use the EC2 instance role |
-| Self-hosted acme-dns | `acmedns` | `tls.acmedns_*` fields |
+| Provider             | `dns_provider` | Credentials                                                                                             |
+| -------------------- | -------------- | ------------------------------------------------------------------------------------------------------- |
+| Cloudflare           | `cloudflare`   | `tls.api_token` (API token with **DNS:Edit** on the zone), `tls.cf_account_id`                          |
+| AWS Route 53         | `route53`      | `tls.aws_access_key_id` + `tls.aws_secret_access_key`, or leave both blank to use the EC2 instance role |
+| Self-hosted acme-dns | `acmedns`      | `tls.acmedns_*` fields                                                                                  |
 
 {% hint style="info" %}
 For `cloudflare` and `route53`, A-record publishing is not automated — the installer prints the exact records to create. Certificate issuance (DNS-01) is fully automated for all providers.
 {% endhint %}
 
-## Step 2: Provision the VM
+### Step 2: Provision the VM
 
 Use any Ubuntu 24.04 machine you already have, or provision one on AWS — see [AWS Provisioning](aws-provisioning.md), which writes a `provision-output.yaml` that fills in `node_ip`, `ssh_*` and `wireguard.endpoint` automatically.
 
-## Step 3: Configure
+### Step 3: Configure
 
 ```bash
 git clone https://github.com/OpenG2P/openg2p-deployment.git
@@ -202,10 +204,10 @@ ssh_key:  "./aws/keys/sandbox.pem"
 `environment-config.yaml` already contains `environment: "dev"` — no edit needed for a default install.
 
 {% hint style="warning" %}
-**Use `staging: true` for your first run.** It obtains certificates from the Let's Encrypt *staging* CA — untrusted by browsers, but with very generous rate limits. Production allows only **50 certificates per week** per registered domain and **5 failed validations per hostname per hour**, so a config problem discovered on production limits can lock you out for an hour. Once a run succeeds end-to-end, set `staging: false` and re-run with `--force`.
+**Use `staging: true` for your first run.** It obtains certificates from the Let's Encrypt _staging_ CA — untrusted by browsers, but with very generous rate limits. Production allows only **50 certificates per week** per registered domain and **5 failed validations per hostname per hour**, so a config problem discovered on production limits can lock you out for an hour. Once a run succeeds end-to-end, set `staging: false` and re-run with `--force`.
 {% endhint %}
 
-## Step 4: Check before you install
+### Step 4: Check before you install
 
 ```bash
 ./openg2p-sandbox.sh --config sandbox-config.yaml --check
@@ -215,7 +217,7 @@ This validates the configuration and calls your DNS provider's API to confirm th
 
 Exit code `0` means you are ready.
 
-## Step 5: Install
+### Step 5: Install
 
 ```bash
 ./openg2p-sandbox.sh --config sandbox-config.yaml
@@ -225,18 +227,18 @@ The installer prints what it is about to do, verifies the DNS/TLS prerequisites 
 
 By default this installs the infrastructure **and** the `dev` environment (`install_environment: true`).
 
-### What runs
+#### What runs
 
-| Stage | Phase | What happens |
-|---|---|---|
-| **Infra** | 1 | Tools, firewall (private by default), RKE2, Wireguard, NFS, **public A records**, **Let's Encrypt certificate**, Nginx |
-| | 2 | Helmfile — Istio, Rancher, monitoring (Prometheus/Grafana), logging (Loki + OpenTelemetry) |
-| | 3 | Rancher — admin password, cluster name, custom RBAC roles, OpenG2P chart repo, prerelease charts enabled |
-| **Environment** | 1 | DNS records `*.dev.<domain>`, Let's Encrypt wildcard, Nginx server block, namespace, Rancher Project, Istio Gateway |
+| Stage           | Phase | What happens                                                                                                           |
+| --------------- | ----- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Infra**       | 1     | Tools, firewall (private by default), RKE2, Wireguard, NFS, **public A records**, **Let's Encrypt certificate**, Nginx |
+|                 | 2     | Helmfile — Istio, Rancher, monitoring (Prometheus/Grafana), logging (Loki + OpenTelemetry)                             |
+|                 | 3     | Rancher — admin password, cluster name, custom RBAC roles, OpenG2P chart repo, prerelease charts enabled               |
+| **Environment** | 1     | DNS records `*.dev.<domain>`, Let's Encrypt wildcard, Nginx server block, namespace, Rancher Project, Istio Gateway    |
 
 The run is **idempotent** — re-run it after a failure and completed steps are skipped.
 
-## Step 6: Connect and log in
+### Step 6: Connect and log in
 
 **1. Wireguard.** The installer pulls `artifacts/peer1.conf` to your laptop. Import it into the [Wireguard client](https://www.wireguard.com/install/) and activate the tunnel.
 
@@ -266,108 +268,108 @@ kubectl get nodes
 If `nslookup` returns nothing, your resolver is stripping private addresses from public DNS answers — "DNS rebinding protection", on by default in pfSense/OPNsense, Fritz!Box and OpenDNS. Confirm with `dig <name> @1.1.1.1`, and either add an exception or point that client at a public resolver.
 {% endhint %}
 
-## Configuration reference
+### Configuration reference
 
-### `sandbox-config.yaml`
+#### `sandbox-config.yaml`
 
-#### Node and cluster
+**Node and cluster**
 
-| Key | Default | Description |
-|---|---|---|
-| `node_ip` | — | The VM's **private** IP. Used for NFS, Nginx, Kubernetes and the published A records. Auto-filled by AWS provisioning. |
-| `node_name` | `node1` | Kubernetes node name, visible in `kubectl get nodes`. |
-| `cluster_name` | `openg2p` | Display name in the Rancher UI; also the NFS export path prefix. |
+| Key            | Default   | Description                                                                                                            |
+| -------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `node_ip`      | —         | The VM's **private** IP. Used for NFS, Nginx, Kubernetes and the published A records. Auto-filled by AWS provisioning. |
+| `node_name`    | `node1`   | Kubernetes node name, visible in `kubectl get nodes`.                                                                  |
+| `cluster_name` | `openg2p` | Display name in the Rancher UI; also the NFS export path prefix.                                                       |
 
-#### Domain and TLS
+**Domain and TLS**
 
-| Key | Default | Description |
-|---|---|---|
-| `domain` | — | **Required.** Your real registered domain, e.g. `mydept.dedyn.io`. Hostnames derive from it: `rancher.<domain>`, `<env>.<domain>`. Reserved TLDs are rejected. |
-| `tls.email` | — | **Required.** Contact address registered with Let's Encrypt (expiry and problem notices). |
-| `tls.dns_provider` | `desec` | Where `domain`'s DNS is hosted: `desec`, `cloudflare`, `route53`, `acmedns`. |
-| `tls.api_token` | — | deSEC API token, or Cloudflare API token. Must be **unrestricted** for deSEC. |
-| `tls.cf_account_id` | — | Cloudflare only. |
-| `tls.aws_access_key_id` / `tls.aws_secret_access_key` | — | Route 53 only. Blank uses the EC2 instance role. |
-| `tls.acmedns_*` | — | acme-dns only (`base_url`, `username`, `password`, `subdomain`). |
-| `tls.publish_a_records` | `true` | Publish A records for the hostnames. Set `false` to manage DNS yourself. |
-| `tls.dns_propagation_seconds` | `120` | Wait after writing the ACME challenge record before validation. Raise to `300` if validation fails with "No TXT record found". `0` uses the ACME client's adaptive check. |
-| `tls.staging` | `false` | Use the Let's Encrypt staging CA — untrusted certificates, generous limits. **Set `true` for first runs.** |
+| Key                                                   | Default | Description                                                                                                                                                               |
+| ----------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `domain`                                              | —       | **Required.** Your real registered domain, e.g. `mydept.dedyn.io`. Hostnames derive from it: `rancher.<domain>`, `<env>.<domain>`. Reserved TLDs are rejected.            |
+| `tls.email`                                           | —       | **Required.** Contact address registered with Let's Encrypt (expiry and problem notices).                                                                                 |
+| `tls.dns_provider`                                    | `desec` | Where `domain`'s DNS is hosted: `desec`, `cloudflare`, `route53`, `acmedns`.                                                                                              |
+| `tls.api_token`                                       | —       | deSEC API token, or Cloudflare API token. Must be **unrestricted** for deSEC.                                                                                             |
+| `tls.cf_account_id`                                   | —       | Cloudflare only.                                                                                                                                                          |
+| `tls.aws_access_key_id` / `tls.aws_secret_access_key` | —       | Route 53 only. Blank uses the EC2 instance role.                                                                                                                          |
+| `tls.acmedns_*`                                       | —       | acme-dns only (`base_url`, `username`, `password`, `subdomain`).                                                                                                          |
+| `tls.publish_a_records`                               | `true`  | Publish A records for the hostnames. Set `false` to manage DNS yourself.                                                                                                  |
+| `tls.dns_propagation_seconds`                         | `120`   | Wait after writing the ACME challenge record before validation. Raise to `300` if validation fails with "No TXT record found". `0` uses the ACME client's adaptive check. |
+| `tls.staging`                                         | `false` | Use the Let's Encrypt staging CA — untrusted certificates, generous limits. **Set `true` for first runs.**                                                                |
 
-#### Access
+**Access**
 
-| Key | Default | Description |
-|---|---|---|
-| `public_access` | `false` | Opens `80/443` at the **firewall**. On its own it exposes nothing extra — Nginx still restricts the Rancher hostname, and environments stay private unless each sets `public: true`. See [Public access — how it is controlled](#public-access--how-it-is-controlled) for the model, and [Opening an environment to the public](#opening-an-environment-to-the-public) for the steps. |
+| Key             | Default | Description                                                                                                                                                                                                                                                                                                                                                                               |
+| --------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public_access` | `false` | Opens `80/443` at the **firewall**. On its own it exposes nothing extra — Nginx still restricts the Rancher hostname, and environments stay private unless each sets `public: true`. See [Public access — how it is controlled](./#public-access--how-it-is-controlled) for the model, and [Opening an environment to the public](./#opening-an-environment-to-the-public) for the steps. |
 
-#### Wireguard
+**Wireguard**
 
-| Key | Default | Description |
-|---|---|---|
-| `wireguard.endpoint` | `node_ip` | Public IP or hostname VPN clients dial. Set when the VM's public IP differs from `node_ip`. |
-| `wireguard.subnet` | `10.15.0.0/16` | VPN subnet. |
-| `wireguard.port` | `51820` | UDP listen port. |
-| `wireguard.peers` | `254` | Number of peer configs pre-generated. |
-| `wireguard.peer_dns` | — | Optional DNS server pushed to peers. Set to e.g. `1.1.1.1` if a client's own resolver strips private-IP answers. |
+| Key                  | Default        | Description                                                                                                      |
+| -------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `wireguard.endpoint` | `node_ip`      | Public IP or hostname VPN clients dial. Set when the VM's public IP differs from `node_ip`.                      |
+| `wireguard.subnet`   | `10.15.0.0/16` | VPN subnet.                                                                                                      |
+| `wireguard.port`     | `51820`        | UDP listen port.                                                                                                 |
+| `wireguard.peers`    | `254`          | Number of peer configs pre-generated.                                                                            |
+| `wireguard.peer_dns` | —              | Optional DNS server pushed to peers. Set to e.g. `1.1.1.1` if a client's own resolver strips private-IP answers. |
 
-#### SSH (laptop orchestrator only)
+**SSH (laptop orchestrator only)**
 
-| Key | Default | Description |
-|---|---|---|
-| `ssh_host` | — | Public IP/hostname reachable from your laptop. |
-| `ssh_user` | `ubuntu` | SSH user with passwordless sudo. |
-| `ssh_key` | — | Path to the private key, e.g. `./aws/keys/sandbox.pem`. |
+| Key        | Default  | Description                                             |
+| ---------- | -------- | ------------------------------------------------------- |
+| `ssh_host` | —        | Public IP/hostname reachable from your laptop.          |
+| `ssh_user` | `ubuntu` | SSH user with passwordless sudo.                        |
+| `ssh_key`  | —        | Path to the private key, e.g. `./aws/keys/sandbox.pem`. |
 
-#### Stages and platform
+**Stages and platform**
 
-| Key | Default | Description |
-|---|---|---|
-| `install_environment` | `true` | Install the environment named in `environment-config.yaml` after infra. `false` stops after infra. |
-| `rke2_version` | `v1.33.6+rke2r1` | RKE2 version. |
-| `rke2_token` | auto | Cluster join token; generated if blank. |
-| `rancher.version` | `2.12.3` | Rancher chart version. |
-| `rancher.replicas` | `1` | Rancher replica count. |
+| Key                   | Default          | Description                                                                                        |
+| --------------------- | ---------------- | -------------------------------------------------------------------------------------------------- |
+| `install_environment` | `true`           | Install the environment named in `environment-config.yaml` after infra. `false` stops after infra. |
+| `rke2_version`        | `v1.33.6+rke2r1` | RKE2 version.                                                                                      |
+| `rke2_token`          | auto             | Cluster join token; generated if blank.                                                            |
+| `rancher.version`     | `2.12.3`         | Rancher chart version.                                                                             |
+| `rancher.replicas`    | `1`              | Rancher replica count.                                                                             |
 
-#### Observability
+**Observability**
 
-| Key | Default | Description |
-|---|---|---|
-| `loki_retention_hours` | `168` | Log retention (7 days). |
-| `loki_minio_root_user` | `loki` | Internal object store user for Loki. |
-| `loki_minio_root_password` | auto | Generated if blank; saved under `/etc/openg2p/secrets`. |
-| `loki_minio_size` | `50Gi` | PVC size for Loki's MinIO. |
-| `alert_slack_webhook_url`, `alert_slack_channel` | — | Slack/Mattermost/Rocket.Chat alerting. |
-| `alert_smtp_*` | — | Email alerting (`smarthost`, `from`, `username`, `password`, `to`). |
-| `alert_telegram_bot_token`, `alert_telegram_chat_id` | — | Telegram alerting. |
-| `ai_enabled` | `false` | Optional AI log-analysis layer. Observability works fully without it. |
-| `ai_openrouter_api_key`, `ai_model` | — | Only when `ai_enabled: true`. |
+| Key                                                  | Default | Description                                                           |
+| ---------------------------------------------------- | ------- | --------------------------------------------------------------------- |
+| `loki_retention_hours`                               | `168`   | Log retention (7 days).                                               |
+| `loki_minio_root_user`                               | `loki`  | Internal object store user for Loki.                                  |
+| `loki_minio_root_password`                           | auto    | Generated if blank; saved under `/etc/openg2p/secrets`.               |
+| `loki_minio_size`                                    | `50Gi`  | PVC size for Loki's MinIO.                                            |
+| `alert_slack_webhook_url`, `alert_slack_channel`     | —       | Slack/Mattermost/Rocket.Chat alerting.                                |
+| `alert_smtp_*`                                       | —       | Email alerting (`smarthost`, `from`, `username`, `password`, `to`).   |
+| `alert_telegram_bot_token`, `alert_telegram_chat_id` | —       | Telegram alerting.                                                    |
+| `ai_enabled`                                         | `false` | Optional AI log-analysis layer. Observability works fully without it. |
+| `ai_openrouter_api_key`, `ai_model`                  | —       | Only when `ai_enabled: true`.                                         |
 
-### `environment-config.yaml`
+#### `environment-config.yaml`
 
-| Key | Default | Description |
-|---|---|---|
-| `environment` | `dev` | Environment name. Becomes the Kubernetes namespace, the Rancher Project name and the sub-domain label. |
-| `base_domain` | — | Leave blank to derive `<environment>.<domain>`. Set explicitly only to use a domain outside `domain` — in which case DNS records are **not** managed for you. |
-| `sandbox_config` | `sandbox-config.yaml` | Path to the sandbox config, for inherited values (`node_ip`, `domain`, `tls.*`). |
-| `public` | `false` | Whether Nginx answers this environment's hostnames to **any** client. `false` = Wireguard/VPC only. `true` = public — also requires `public_access: true`. Never affects the Rancher hostname. |
+| Key              | Default               | Description                                                                                                                                                                                    |
+| ---------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `environment`    | `dev`                 | Environment name. Becomes the Kubernetes namespace, the Rancher Project name and the sub-domain label.                                                                                         |
+| `base_domain`    | —                     | Leave blank to derive `<environment>.<domain>`. Set explicitly only to use a domain outside `domain` — in which case DNS records are **not** managed for you.                                  |
+| `sandbox_config` | `sandbox-config.yaml` | Path to the sandbox config, for inherited values (`node_ip`, `domain`, `tls.*`).                                                                                                               |
+| `public`         | `false`               | Whether Nginx answers this environment's hostnames to **any** client. `false` = Wireguard/VPC only. `true` = public — also requires `public_access: true`. Never affects the Rancher hostname. |
 
-### Command-line flags
+#### Command-line flags
 
-| Flag | Description |
-|---|---|
-| `--config <file>` | Path to `sandbox-config.yaml` (required). |
-| `--env-config <file>` | Path to `environment-config.yaml`. Auto-detected if blank. |
-| `--provision-output <file>` | AWS overlay. Auto-detected if blank. |
-| `--stage <all\|infra\|environment>` | What to run. Default `all`. |
-| `--phase <n>` | Pass a phase through to the on-box script (infra `1`,`2`,`3`). |
-| `--check` | Validate config and DNS/TLS prerequisites, then exit. No SSH, no changes. |
-| `--probe` | SSH-probe the VM and exit. |
-| `--force` | Ignore completion markers and re-run. |
-| `--dry-run` | Print what would run; change nothing. |
-| `--yes`, `-y` | Skip the interactive confirmation. |
-| `--skip-environment` | Run infra only for this run. |
-| `--reset-laptop` | Clear laptop-side state markers. |
+| Flag                                | Description                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| `--config <file>`                   | Path to `sandbox-config.yaml` (required).                                 |
+| `--env-config <file>`               | Path to `environment-config.yaml`. Auto-detected if blank.                |
+| `--provision-output <file>`         | AWS overlay. Auto-detected if blank.                                      |
+| `--stage <all\|infra\|environment>` | What to run. Default `all`.                                               |
+| `--phase <n>`                       | Pass a phase through to the on-box script (infra `1`,`2`,`3`).            |
+| `--check`                           | Validate config and DNS/TLS prerequisites, then exit. No SSH, no changes. |
+| `--probe`                           | SSH-probe the VM and exit.                                                |
+| `--force`                           | Ignore completion markers and re-run.                                     |
+| `--dry-run`                         | Print what would run; change nothing.                                     |
+| `--yes`, `-y`                       | Skip the interactive confirmation.                                        |
+| `--skip-environment`                | Run infra only for this run.                                              |
+| `--reset-laptop`                    | Clear laptop-side state markers.                                          |
 
-## Opening an environment to the public
+### Opening an environment to the public
 
 By default everything requires Wireguard. To make **one** environment reachable without the VPN — while Rancher and every other environment stay private:
 
@@ -409,7 +411,7 @@ Prefer a specific CIDR over `0.0.0.0/0` wherever you can.
 
 **4. Point DNS at a reachable address.** The published A records point at the VM's **private** IP, which is unroutable from the internet. For genuine public access those hostnames must resolve to the **public** IP — set `tls.publish_a_records: false` and manage those records yourself, or override them in your DNS provider.
 
-### Verifying the separation
+#### Verifying the separation
 
 From a machine **not** on the VPN, once the above is done:
 
@@ -424,7 +426,7 @@ That `403` is Nginx rejecting the request on source IP. If you get anything else
 Reverting is symmetric: set `public: false` (and/or `public_access: false`), re-run the same stages, and close the security-group rules. The Nginx allowlist returns on the next run — it is generated, not hand-edited.
 {% endhint %}
 
-## Adding another environment
+### Adding another environment
 
 Environments are tracked separately, so adding one leaves the others untouched:
 
@@ -439,22 +441,22 @@ Each environment gets its own DNS records, its own wildcard certificate, its own
 An environment is deliberately **empty of applications**. Deploy into the namespace afterwards via **Rancher → Apps** (the OpenG2P chart repository is pre-registered and prerelease versions are enabled for the admin user), with `helm` directly, or with `automation/environment/`.
 {% endhint %}
 
-## User access & roles
+### User access & roles
 
 Rancher uses local authentication — every user that needs the UI is created in Rancher itself:
 
 1. Log in as `admin`.
 2. **☰ → Users & Authentication → Users → Create**.
-3. Assign a global role (*Standard User*, or *Administrator* for a super-admin).
+3. Assign a global role (_Standard User_, or _Administrator_ for a super-admin).
 
 Rancher's built-in project roles all include full Secrets access, so the installer creates two extra roles that exclude secrets:
 
-| Role | Source | Secrets | Permissions |
-|---|---|---|---|
-| Project Owner | built-in | full | full control of the project |
-| Project Member | built-in | full | CRUD on workloads, services, configs, secrets |
-| **Project Member (No Secrets)** | created by the installer | none | as Project Member, minus secrets |
-| **Project Read-Only (No Secrets)** | created by the installer | none | view-only, no secrets |
+| Role                               | Source                   | Secrets | Permissions                                   |
+| ---------------------------------- | ------------------------ | ------- | --------------------------------------------- |
+| Project Owner                      | built-in                 | full    | full control of the project                   |
+| Project Member                     | built-in                 | full    | CRUD on workloads, services, configs, secrets |
+| **Project Member (No Secrets)**    | created by the installer | none    | as Project Member, minus secrets              |
+| **Project Read-Only (No Secrets)** | created by the installer | none    | view-only, no secrets                         |
 
 To grant access to an environment: **Rancher → Project `<env>` → Members → Add Member**.
 
@@ -462,7 +464,7 @@ To grant access to an environment: **Rancher → Project `<env>` → Members →
 New Rancher users must enable prerelease charts themselves to see the OpenG2P catalogue (**avatar → Preferences → Helm Charts → Include Prerelease Versions**). The installer sets this for `admin` only — Rancher has no cluster-wide default for it.
 {% endhint %}
 
-## Scale up
+### Scale up
 
 A sandbox is one VM, but the cluster can be expanded when you outgrow it.
 
@@ -475,9 +477,9 @@ Two things to keep in mind:
 
 A dedicated add-node script is provided separately.
 
-**Adding environments.** The same sandbox script creates as many environments as you need — see [Adding another environment](#adding-another-environment). This works identically before or after adding nodes.
+**Adding environments.** The same sandbox script creates as many environments as you need — see [Adding another environment](./#adding-another-environment). This works identically before or after adding nodes.
 
-## Uninstalling
+### Uninstalling
 
 ```bash
 # one environment (leaves the infrastructure intact)
@@ -491,11 +493,11 @@ A dedicated add-node script is provided separately.
 Neither removes the DNS records from your provider. Delete them yourself (for example at [https://desec.io/domains](https://desec.io/domains)) if the sandbox is gone for good.
 {% endhint %}
 
-## Troubleshooting
+### Troubleshooting
 
 **A step failed — re-run it.** The install is idempotent; completed steps are skipped.
 
-**`--check` fails on the deSEC token.** The token must be **unrestricted**. A token limited by deSEC token policies can read a domain but not *list* domains, which the ACME client needs for zone detection.
+**`--check` fails on the deSEC token.** The token must be **unrestricted**. A token limited by deSEC token policies can read a domain but not _list_ domains, which the ACME client needs for zone detection.
 
 **Certificate fails with `NXDOMAIN looking up TXT`.** A resolver cached the "does not exist" answer from before the record was created. It clears within the zone's negative TTL (typically 5 minutes); re-run after waiting.
 
@@ -518,7 +520,7 @@ helm list -A
 journalctl -u rke2-server -n 50
 ```
 
-## File structure
+### File structure
 
 ```
 automation/sandbox/
@@ -541,16 +543,16 @@ automation/sandbox/
 └── aws/                               # optional AWS provisioning
 ```
 
-### Pinned platform versions
+#### Pinned platform versions
 
 Defaults in `sandbox-config.example.yaml` (override in `sandbox-config.yaml`):
 
-| Component       | Version              | Config key |
-| --------------- | -------------------- | ---------- |
-| Kubernetes      | RKE2 v1.35.8+rke2r1  | `rke2_version` |
-| Cluster manager | Rancher 2.15.1       | `rancher.version` |
+| Component       | Version             | Config key        |
+| --------------- | ------------------- | ----------------- |
+| Kubernetes      | RKE2 v1.35.8+rke2r1 | `rke2_version`    |
+| Cluster manager | Rancher 2.15.1      | `rancher.version` |
 
-## Related documentation
+### Related documentation
 
 * [AWS Provisioning](aws-provisioning.md) — provision the VM on AWS
 * [OpenG2P Deployment Architecture](../../../../deployment/openg2p-deployment-model.md#sandbox-single-node) — how sandbox compares to production
