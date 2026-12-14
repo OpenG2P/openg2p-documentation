@@ -4,7 +4,9 @@
 
 ## Staff Portal tiles
 
-The Staff Portal home page shows one tile for each application registered in IAM. A tile opens only for a user who holds at least one role on the staff-realm Keycloak client of the same name: the application's mnemonic in IAM is its Keycloak client ID. For everyone else the tile is greyed out (disabled).
+The Staff Portal home page (Web UI) shows one tile for each application in the IAM `applications` table whose `user-type` is `staff`. The `application-type` of each application (`SPA-Registry`, `IB-Registry`, `Domain-Registry`, `PBMS` or `Bridge`) says what kind of application it is.
+
+A tile opens only for a Staff User who holds at least one role on the staff-realm Keycloak client of the same name: the application's mnemonic in IAM is its Keycloak client ID. For every other Staff User the tile is greyed out (disabled). See [Application tiles](README.md#application-tiles) for the rules shared with the Agent App.
 
 | Tile     | Staff-realm Keycloak client | Role that opens it | Who has it after install                                                                 |
 | -------- | --------------------------- | ------------------ | ---------------------------------------------------------------------------------------- |
