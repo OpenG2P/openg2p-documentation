@@ -44,7 +44,7 @@ An error from a query is a signed envelope too. `header.status` is `rjct`, and `
 | 503 | `consent_exchange_unavailable` | The Exchange Consent Manager could not be reached, timed out, or is not configured |
 | 503 | `partner_policy_unavailable` | Partner Management cannot be read to check your use-case grant and no recent answer is cached; try again later |
 
-**`503 partner_policy_unavailable`** and **`403 partner_not_allowed`** are the two answers about the partner's use-case grant; why they fail closed: [data-sharing policies](../architecture/data-sharing-policies.md#fail-closed).
+**`503 partner_policy_unavailable`** and **`403 partner_not_allowed`** are the two answers about the partner's use-case grant; why they refuse rather than allow: [data-sharing policies](../architecture/data-sharing-policies.md#when-a-policy-is-missing-or-cannot-be-read).
 
 When a registry denies a consent, the reason in `message.sources.<id>.detail` comes from the Consent Manager's `reason_code` ([Consent Manager Partner Integration Guide, step 8](../../consent-management/partner-integration-guide.md)).
 

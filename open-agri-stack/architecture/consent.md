@@ -8,7 +8,7 @@ A partner (e.g. a bank) needs the farmer's consent before Agri Stack shares the 
 
 * **One consent for a purpose, covering every registry the use case reads.** The bank asks once, from a [consent template](#consent-templates) (e.g. a farmer's loan profile); the consent holds the purpose and a **grant per registry** (Farmer Registry, Crop Sown Registry, Livestock Registry, …). Any use case with that purpose can use it, within its grants, and the bank never deals with which registry holds what.
 * **The Exchange's Consent Manager (CM) collects and keeps it,** not the bank. The farmer confirms it there and proves who they are with the national ID.
-* **Each registry decides for itself.** At query time the Exchange CM gives the Composite a short-lived **consent token** per registry, with only that registry's allowed scopes, and each registry checks its token at its **own** CM against the [Composite's scope policy](data-sharing-policies.md#two-policies) ([request flow](request-flow.md)). Why a token, rather than passing the consent on or simply trusting the Composite up to its scope policy: [why a consent token](../../consent-management/design/exchange-consent-tokens.md#why-a-consent-token).
+* **Each registry decides for itself.** At query time the Exchange CM gives the Composite a short-lived **consent token** per registry, with only that registry's allowed scopes, and each registry checks its token at its **own** CM against the [Composite's scope policy](data-sharing-policies.md#who-controls-what) ([request flow](request-flow.md)). Why a token, rather than passing the consent on or simply trusting the Composite up to its scope policy: [why a consent token](../../consent-management/design/exchange-consent-tokens.md#why-a-consent-token).
 
 {% hint style="info" %}
 **Consent object, artefact, receipt, token** are four different things; see [key terms](../../consent-management/design/README.md#key-terms). The reasons behind this model (one consent with a grant per registry, each registry validating its own grant, consent tokens across installs) are the Consent Manager's [design decisions](../../consent-management/design/README.md#design-decisions).
@@ -60,6 +60,14 @@ The Composite lists only the use cases granted to the partner. The Exchange CM r
 | Can one consent serve two use cases? | Yes, if they have the same purpose; each gets only the scopes it asks for, within the consent's grants. |
 | Who checks the bank is granted the use case? | The Composite, from the Exchange's Partner Management. The Exchange CM checks the consent against the purpose, scopes and limits the Composite sends ([request handling](../composite/request-handling.md#consent-mode)). |
 | Is there a Partner Consent Portal in a department? | Not in the reference deployment: partners reach the registries through the Exchange, and the departments accept the Exchange's consents, so **Partner Consent Portal?** stays off in a department's Commons Services. A department that also serves partners directly (a partner calling its registry's partner API) may turn it on. Its portal then has no templates or use cases: staff choose the registries and the data scopes the partner's scope policies in that department's Partner Management allow (the **Data access** tab). The mode follows the CM's role; there is no separate setting ([Partner Consent Portal](../../consent-management/partner-portal.md)). |
+
+## Purposes
+
+A consent is for one **purpose**, and so is a use case: `loan-profile`'s is `credit-assessment`, declared in its file and shown by the Composite (`purpose` in the use case's description). The purposes are the `CONSENT_PURPOSE` dataset in each install's Master Data, loaded from the country pack: each country sets its own. The Ethiopia pack's list is illustrative: `credit-assessment`, `insurance-underwriting`, `subsidy-eligibility`, `program-enrolment`, `service-delivery` and `research-statistics` (codes and labels only, in [openg2p-data](https://github.com/openg2p/openg2p-data) `packs/ETH/codelists/consent_purpose.json`).
+
+Read the list in the Master Data admin UI, or with the staff API (`POST /catalogue/get_list_values`, `list_code: CONSENT_PURPOSE`, a staff token). It is private by default; to let partners read it anonymously, a catalogue administrator [makes it public](../../platform/platform-services/master-data-service/admin-guide.md#make-a-dataset-public), and it is then at `/public/datasets/CONSENT_PURPOSE/entries` on the [public catalogue](../../platform/platform-services/master-data-service/public-catalogue.md).
+
+A department allows the Composite purposes, not use cases: [purposes, not use cases](data-sharing-policies.md#purposes-not-use-cases).
 
 ## Key features
 
