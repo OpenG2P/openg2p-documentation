@@ -106,7 +106,7 @@ The fields follow the FAO World Programme for the Census of Agriculture 2020 cro
 
 A cluster is an ordinary entity register, maintained like the Farmer Registry's registers:
 
-* **fields:** Cluster ID, programme cluster code, name, crop, district, agro-ecological zone, water source, area, number of smallholders, year established, coordinator's name and phone;
+* **fields:** Cluster ID, programme cluster code, name, crop, district, agro-ecological zone, water source, area, number of smallholders, year established, coordinator's name and phone (an optional + and 7 to 20 digits or spaces);
 * **Cluster ID:** generated when the registration is approved, e.g. `CL-4729318560`. Staff never type it. The cluster programme's own code (e.g. `CL-ET0406-001`) is kept in the searchable **Programme Cluster Code** field;
 * **changes:** a new cluster is registered through an intake form; later changes are change requests. Both are approved in two stages in the Approval Workflow Engine (AWE).
 

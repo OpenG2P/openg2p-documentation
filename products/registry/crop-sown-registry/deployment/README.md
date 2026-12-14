@@ -23,7 +23,7 @@ The install runs the platform's Kubernetes Jobs. Which run, in what order and wh
 * **`activity-samples`**, only with **Load sample crop seasons**, records the sample crop seasons.
 * **`dashboards`** imports the [dashboards](../README.md#dashboards) into the namespace's Superset, named after the release. Off with `registry.dashboards.enabled: false`.
 
-The seed is idempotent. On upgrade, activity types, indicators and the ODK mapping are updated in place. Cluster screens are inserted once; changes to them need an upgrade script (see [Customisation](../customisation.md#clusters)).
+The seed is idempotent. On upgrade, activity types, indicators and the ODK mapping are updated in place. Cluster screens are inserted once; changes to them need an upgrade script (see [Customisation](../customisation.md#clusters)). The scripts in `meta_data/zz-upgrades/` run on every upgrade and change only what is still out of date, for example the check on the coordinator's phone number (data already stored is kept).
 
 {% hint style="warning" %}
 db-seed waits for AWE. If AWE in commons-services is down, db-seed blocks, the install times out, and the later Jobs are never created. If you see no sanity Job, check db-seed and commons-services first.

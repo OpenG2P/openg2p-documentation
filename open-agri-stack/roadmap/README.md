@@ -30,6 +30,7 @@ The details of each item are in its Jira ticket.
 * **Consent Manager decisions in the Audit Manager** — the consent check becomes part of a query's audit trail. ([G2P-6035](https://openg2p.atlassian.net/browse/G2P-6035))
 * **Request ID end to end** — one ID recorded at every hop of a query. ([G2P-6036](https://openg2p.atlassian.net/browse/G2P-6036))
 * **Registry Platform pin in one move** — the version bump script and the CI pin check also cover each registry's Staff Portal UI source, so the three pins cannot disagree. ([G2P-6041](https://openg2p.atlassian.net/browse/G2P-6041))
+* **Rejecting an activity correction restores the verified values** — the season's current state and summaries go back to the last verified entry, and no longer keep values that stopped applying. ([G2P-6052](https://openg2p.atlassian.net/browse/G2P-6052))
 
 ## Agri Stack 1.2.0
 
