@@ -4,23 +4,21 @@ description: Where Agents Registry releases and changelogs are published.
 
 # Versions
 
-Every version, with its changes: [Agents Registry changelog](https://openg2p.github.io/versions/agents-registry/CHANGELOG.html).
+Every version, with its changes: [Agents Registry changelog](https://openg2p.github.io/versions/agents-registry/CHANGELOG.html). All OpenG2P components are indexed at [openg2p.github.io/versions](https://openg2p.github.io/versions/). Which version of each registry is in each Agri Stack release: [Agri Stack versions](../../../open-agri-stack/versions/README.md).
 
-All OpenG2P components are indexed at [openg2p.github.io/versions](https://openg2p.github.io/versions/).
+## Releases
 
-Every image and the Helm chart built from a commit carry the same version, set by the central CI pipeline. A chart version therefore tells you exactly which images it deploys.
+Releases are tagged `N.N.N` in the [`agents-registry`](https://github.com/OpenG2P/agents-registry) repository and lead the changelog. Between releases, release candidates (`N.N.N-rc.N`) and develop builds (`0.0.0-develop.N`) are published too: in Rancher, tick **Show pre-release versions** to see them. How versions are derived, frozen and promoted: [Helm & Docker Versioning Strategy and CI](../../../releases/helm-docker-versioning-and-ci/README.md).
 
-## Release status
+## What is published
 
-The Agents Registry has **no frozen release yet**. Only moving `0.0.0-develop.N` versions are published (the first, `0.0.0-develop.2`, on 2026-11-23). In Rancher, tick **Show pre-release versions** to see them.
+Every image and the Helm chart built from a commit carry the same version, so a chart version tells you exactly which images it deploys.
 
-## Two version lines
+| Artifact | Where |
+| --- | --- |
+| Helm chart `openg2p-agents-registry` | [`openg2p-helm`](https://openg2p.github.io/openg2p-helm) |
+| Docker images | Docker Hub `openg2p/openg2p-agents-registry-<name>`: `staff-api`, `partner-api`, `agent-portal-api`, `celery`, `db-seed`, `staff-ui`, `agent-ui` |
 
-| Line | What | Where to look |
-| --- | --- | --- |
-| **This registry** | The `openg2p-agents-registry` chart and its images (`staff-api`, `partner-api`, `celery`, `db-seed`, `agent-portal-api`, `staff-ui`, `agent-ui`), always at the same version | The [Agents Registry changelog](https://openg2p.github.io/versions/agents-registry/CHANGELOG.html) |
-| **Registry platform** | The `openg2p-registry` chart and images this registry extends (`0.0.0-develop.843` at the first build), pinned in the chart and the Dockerfiles together | The [Registry Platform changelog](https://openg2p.github.io/versions/registry-platform/CHANGELOG.html) |
+## The Registry Platform version
 
-The platform version moves only when it is bumped, in both places at once, with `scripts/bump-rp-version.sh` ([Domain registry charts](../registry/deployment/README.md#domain-registry-charts)). CI fails the build if the two drift.
-
-How versions are derived, frozen and promoted: [Helm & Docker Versioning Strategy and CI](../../../releases/helm-docker-versioning-and-ci/README.md).
+The registry extends one [Registry Platform](https://openg2p.github.io/versions/registry-platform/CHANGELOG.html) version, which moves only when it is bumped. It is pinned in three places: the Dockerfiles (`ARG RP_VERSION`), the chart's `openg2p-registry` dependency, and the Staff Portal's UI source (`ui/staff-ui/deps.json`). `scripts/bump-rp-version.sh` moves the first two together, and CI fails the build if they differ; the UI source is set with them by hand ([Domain registry charts](../../../products/registry/registry/deployment/README.md#domain-registry-charts)).

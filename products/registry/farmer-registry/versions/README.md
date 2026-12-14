@@ -1,27 +1,27 @@
 ---
-description: Where to find Farmer Registry chart and image versions, and what changed in each.
+description: Where Farmer Registry releases and changelogs are published.
 ---
 
 # Versions
 
-Every version, with its changes: [Farmer Registry changelog](https://openg2p.github.io/versions/farmer-registry/CHANGELOG.html).
+Every version, with its changes: [Farmer Registry changelog](https://openg2p.github.io/versions/farmer-registry/CHANGELOG.html). All OpenG2P components are indexed at [openg2p.github.io/versions](https://openg2p.github.io/versions/). Which version of each registry is in each Agri Stack release: [Agri Stack versions](../../../../open-agri-stack/versions/README.md).
 
-All OpenG2P components are indexed at [openg2p.github.io/versions](https://openg2p.github.io/versions/).
+## Releases
+
+Releases are tagged `N.N.N` in the [`farmer-registry`](https://github.com/OpenG2P/farmer-registry) repository and lead the changelog. Between releases, release candidates (`N.N.N-rc.N`) and develop builds (`0.0.0-develop.N`) are published too: in Rancher, tick **Show pre-release versions** to see them. How versions are derived, frozen and promoted: [Helm & Docker Versioning Strategy and CI](../../../../releases/helm-docker-versioning-and-ci/README.md).
 
 ## What is published
 
-The Farmer Registry publishes its own Docker images and Helm chart. Every image and the chart built from a commit carry the same version. A chart version tells you exactly which images it deploys.
+Every image and the Helm chart built from a commit carry the same version, so a chart version tells you exactly which images it deploys.
 
 | Artifact | Where |
-|---|---|
+| --- | --- |
 | Helm chart `openg2p-farmer-registry` | [`openg2p-helm`](https://openg2p.github.io/openg2p-helm) |
-| Docker images | Docker Hub `openg2p/openg2p-farmer-registry-<name>`: `staff-api`, `partner-api`, `celery`, `db-seed`, `sanity-tests`, `agent-portal-api` |
+| Docker images | Docker Hub `openg2p/openg2p-farmer-registry-<name>`: `staff-api`, `partner-api`, `agent-portal-api`, `celery`, `db-seed`, `staff-ui`, `agent-ui` |
 
-## The two version lines
+## The Registry Platform version
 
-This registry's chart and images share one version. The platform version it extends moves separately, only when it is bumped ([Domain registry charts](../../registry/deployment/README.md#domain-registry-charts)). Platform changes: [Registry Platform changelog](https://openg2p.github.io/versions/registry-platform/CHANGELOG.html).
-
-How versions are derived, frozen and promoted: [Helm & Docker Versioning Strategy and CI](../../../../releases/helm-docker-versioning-and-ci/README.md).
+The registry extends one [Registry Platform](https://openg2p.github.io/versions/registry-platform/CHANGELOG.html) version, which moves only when it is bumped. It is pinned in three places: the Dockerfiles (`ARG RP_VERSION`), the chart's `openg2p-registry` dependency, and the Staff Portal's UI source (`ui/staff-ui/deps.json`). `scripts/bump-rp-version.sh` moves the first two together, and CI fails the build if they differ; the UI source is set with them by hand ([Domain registry charts](../../../../products/registry/registry/deployment/README.md#domain-registry-charts)).
 
 ## Earlier versions
 

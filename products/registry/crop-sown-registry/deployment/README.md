@@ -29,6 +29,10 @@ The seed is idempotent. On upgrade, activity types, indicators and the ODK mappi
 db-seed waits for AWE. If AWE in commons-services is down, db-seed blocks, the install times out, and the later Jobs are never created. If you see no sanity Job, check db-seed and commons-services first.
 {% endhint %}
 
+### Upgrading an install from before 1.0.0
+
+Installs from before the Cluster ID was generated are brought up to date on upgrade by `meta_data/zz-upgrades/`: it adds the **Programme Cluster Code** field, turns on ID generation and updates the Cluster screens and search. Existing clusters keep their typed codes as Cluster IDs, since activities refer to them, and the code is also copied into the Programme Cluster Code.
+
 ## Next
 
 * [Deploying on Rancher](rancher.md): prerequisites, choices, sample data, ODK, checks after install
