@@ -45,7 +45,7 @@ These hold for the whole release. When one cannot be kept, stop and ask.
 5. **Change only versions and pins.** Flag anything else to the person before committing, even a comment or a values override.
 6. **Show the version map first** (Step 0), and wait for the person's go-ahead.
 7. **One step at a time.** After each step of the [order](#order), report the outcome and wait for the person to check it.
-8. **Commit messages** start with the release ticket, say what was pinned (was → now) and name the release. Follow the team's rule on attribution lines.
+8. **Commit messages** start with the release ticket and say what changed, including what was pinned (was → now). They don't name the version the commit is meant to become or the release it is for: a commit may end up tagged as another version, or in another release. Those belong in the tag message and the release notes. Follow the team's rule on attribution lines.
 9. **Public docs** carry no security-vulnerability details. Never print secret values, not even ones from a local render.
 
 ## Step 0: the version map
@@ -77,12 +77,19 @@ Work bottom-up: a repository is tagged only after everything it pins is tagged.
 4. The platform (Registry Platform).
 5. The products (the registries, the Composite).
 6. The umbrella charts (Commons Base and Commons Services).
-7. Optionally, the clusters.
+7. Optionally, the clusters. Upgrade with `helm upgrade --reset-then-reuse-values`: plain `--reuse-values` keeps the old chart's values, image tags included. Record a baseline first, then compare after the upgrade:
+   * pods, images and restarts;
+   * the charts' sanity and seed jobs;
+   * exact row counts per table;
+   * every UI and API answering;
+   * a real end-to-end call, for example a partner query, with its response compared field by field.
 8. The docs.
 
 ## For each repository
 
 1. **Start clean.** Fetch, check out the line being released (`develop`, or a release line such as `1.3`), and pull. Confirm there are no local changes.
+   * Check for work not on the line: open pull requests (Dependabot's included) and remote branches ahead of it. Ask the person whether any of it belongs in the release.
+   * Check the security alerts: `gh api 'repos/<org>/<repo>/dependabot/alerts?state=open'`, and `npm audit` in each UI, with and without `--omit=dev`. Before tagging, show the person what is open and whether each alert applies to how the service runs: the base image (Alpine is musl, not glibc), the features the code uses, and whether the package ships in the image or is only used to build it. Fix within the same minor version where possible (for example Next.js 16.4.0 → 16.4.6, not 16.5). Keep the details out of public docs.
 2. **Re-pin to tags:**
    * Dockerfile `ARG`: the plain tag (`ARG FASTAPI_COMMON_REF=1.4.0`).
    * Pipeline pins: `"<tag>^{}"` for an annotated tag, which resolves to its commit. Use the plain tag for a lightweight one: check with `git ls-remote <repo> '<tag>^{}'`, which prints nothing for a lightweight tag.
@@ -112,7 +119,8 @@ Work bottom-up: a repository is tagged only after everything it pins is tagged.
 9. **Tag:**
    * Recheck that the branch head is the verified commit.
    * Check that the tag exists neither locally nor on the remote.
-   * Create an annotated tag at that commit. Its message says what the release contains and what it pins.
+   * Create an annotated tag at that commit. Its message says what the release contains and what it pins. It names the tag's own version, not the product release it is meant for: that can change.
+   * When the release carries code changes, not only pins, hold the tag until the review and the tests are done. A tag can't be moved, so a regression found after it means another patch version.
    * Push only that tag, `git push origin refs/tags/<tag>`, never with `--force`.
 10. **Verify the release:**
     * Each release image has the **same digest** as the build it promotes, because a release is retagged, not rebuilt.
@@ -140,9 +148,20 @@ Download every top-level chart **as published**, render it, and list every image
 2. **Release audit**: a human-readable page of what was done, step by step. Include the tables from each step, the checks, and every change other than versions.
 3. **This page**: add the lessons the release taught.
 
+## A patch with code changes
+
+Fixes found while testing a release ship as patch versions of the fixed repositories (rule 1). The release notes then list the final versions, and the audit records the patch. A tag message that names a release the patch did not end up in is left as it is. Before tagging such a patch:
+
+* **Tests:** run the repository's tests, and add one per fix that fails without it.
+* **Review:** review the diff against the previous release. Have it reviewed once more, independently, from the code rather than from your conclusions.
+* **Chart:** render it before and after; only the intended lines may differ.
+* **UI:** after a framework or dependency update, build it before and after and compare the route list. Start the built server and load every page.
+* **Images:** compare the Python packages in the old and new images (`pip` list in a throwaway pod). Unpinned dependencies change between builds without any change in git.
+* **Cluster:** deploy to a test cluster and check the changed behaviour there, and in the UI.
+
 ## Pitfalls
 
-Lessons from Agri Stack 1.0.0.
+Lessons from Agri Stack 1.0.0 and its patches.
 
 * **Parallel chart publishes race** on the shared `gh-pages` branch, which retries five times. Push tags about 90 seconds apart, and re-run a failed publish with `gh run rerun <id> --failed`.
 * **The published Helm index lags** the `gh-pages` branch by a minute or two. Scripts that read `openg2p.github.io/openg2p-helm/index.yaml` report a new version missing until then. `raw.githubusercontent.com/OpenG2P/openg2p-helm/<commit>/index.yaml` reads the latest.
@@ -157,6 +176,8 @@ Lessons from Agri Stack 1.0.0.
 * **A version range** (`openg2p-g2pconnect-common-lib >=1.1.0`) is fixed in a built image but may change on a rebuild. Record the version the release images contain.
 * **`helm dependency update` can hang** on its repository refresh. Run `helm repo update` once, then use `--skip-refresh`.
 * **macOS has no `timeout` command.**
+* **The Registry Widgets workflow can publish by mistake.** It checks out only the last two commits. On a push of several commits, its "did the widgets change?" diff fails and counts as a change. It then publishes a dev version of the widgets and re-pins the Staff UI to it. That dev version was not downloadable, so the next Staff UI build broke. Until the workflow is fixed, push Registry Platform commits one at a time.
+* **A local `next build` may refuse an affected Next.js version** and stop with a security error, even where CI built the same commit.
 * **Repositories not on the shared pipeline**, Postgres Init and notifications, have no catalogue page. Link their versions to the tagged source.
 
 ## Helpers
