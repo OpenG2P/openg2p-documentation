@@ -109,6 +109,7 @@
         * [Partner API](products/registry/registry/developer-zone/api-documentation/partner-api.md)
         * [Agent Portal API](products/registry/registry/developer-zone/api-documentation/agent-portal-api.md)
       * [Non Functional Requirements](products/registry/registry/developer-zone/non-functional-requirements.md)
+      * [Functional ID Migration: direct import vs intake](products/registry/registry/developer-zone/functional-id-migration-direct-import-vs-intake.md)
     * [Deployment](products/registry/registry/deployment/README.md)
       * [Country data & seeding](products/registry/registry/deployment/country-data-and-seeding.md)
       * [Testing & the sanity suite](products/registry/registry/deployment/testing-and-sanity-suite.md)
