@@ -32,6 +32,7 @@ The details of each item are in its Jira ticket.
 * **Registry Platform pin in one move** — the version bump script and the CI pin check also cover each registry's Staff Portal UI source, so the three pins cannot disagree. ([G2P-6041](https://openg2p.atlassian.net/browse/G2P-6041))
 * **Rejecting an activity correction restores the verified values** — the season's current state and summaries go back to the last verified entry, and no longer keep values that stopped applying. ([G2P-6052](https://openg2p.atlassian.net/browse/G2P-6052))
 * **Register lists with each register's own column labels** — every list shows the labels its register configures, without repeating the name and ID columns or dropping configured ones; Livestock's shared column names (ID, Name, Area) can then go. ([G2P-6055](https://openg2p.atlassian.net/browse/G2P-6055))
+* **Composite console sessions refresh silently** — a staff session on the Exchange stays signed in past the access-token lifetime, instead of going back through sign-in. ([G2P-6056](https://openg2p.atlassian.net/browse/G2P-6056))
 
 ## Agri Stack 1.2.0
 
