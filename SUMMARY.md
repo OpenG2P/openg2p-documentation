@@ -654,7 +654,6 @@
   * [Partner Guide: Fetching Farmer Data](open-agri-stack/partner-integration-guide.md)
   * [Versions](open-agri-stack/versions/README.md)
     * [Agri Stack 1.0.0](open-agri-stack/versions/1.0.0.md)
-      * [Release Audit](open-agri-stack/versions/1.0.0-release-audit.md)
       * [Test Report](open-agri-stack/versions/1.0.0-test-report.md)
     * [Agri Stack Alpha](open-agri-stack/versions/alpha.md)
   * [Roadmap](open-agri-stack/roadmap/README.md)

@@ -5,7 +5,7 @@ description: >-
 
 # Creating a Release - Skills for AI
 
-This page is a **skill**: a set of instructions an AI coding agent, such as Claude Code, follows to cut a release that spans many repositories. Examples are an Agri Stack release, or any product whose charts install other OpenG2P services and libraries. People can follow it too. It was written while cutting [Agri Stack 1.0.0](../../open-agri-stack/versions/1.0.0.md); the [release audit](../../open-agri-stack/versions/1.0.0-release-audit.md) shows it applied end to end.
+This page is a **skill**: a set of instructions an AI coding agent, such as Claude Code, follows to cut a release that spans many repositories. Examples are an Agri Stack release, or any product whose charts install other OpenG2P services and libraries. People can follow it too. It was written while cutting [Agri Stack 1.0.0](../../open-agri-stack/versions/1.0.0.md).
 
 How one repository is tagged, and how versions are built and promoted, is in [Cutting a release](cutting-a-release.md). This page is about doing that **across** repositories, in the right order, without breaking anything already published.
 
@@ -126,7 +126,7 @@ Work bottom-up: a repository is tagged only after everything it pins is tagged.
     * Each release image has the **same digest** as the build it promotes, because a release is retagged, not rebuilt.
     * The chart is in the Helm index, and in the Rancher index for charts shown in Rancher.
     * The catalogue page exists, and its "since" line names the expected baseline.
-11. **Record it in the audit:** repository, previous tag, new tag, tagged commit, what changed, the checks, and any change other than versions.
+11. **Record it in the audit:** repository, previous tag, new tag, tagged commit, what changed, the checks, and any change other than versions. The audit is a working record for the person to review while the release is cut, and to undo a step that went wrong; it is not published.
 
 **A library** (`changelog_kind: library`) is only tagged; nothing is built. Its catalogue page appears when the tag's workflow runs. Pin the services to it next ([Cutting a release](cutting-a-release.md#libraries)).
 
@@ -145,12 +145,12 @@ Download every top-level chart **as published**, render it, and list every image
    * known issues.
 
    Link each version to its catalogue entry: `https://openg2p.github.io/versions/<repo>/CHANGELOG.html#v-<version with dots as dashes>`.
-2. **Release audit**: a human-readable page of what was done, step by step. Include the tables from each step, the checks, and every change other than versions.
+2. **Test report**: where the release was tested and the results, linked from the release notes' Testing section.
 3. **This page**: add the lessons the release taught.
 
 ## A patch with code changes
 
-Fixes found while testing a release ship as patch versions of the fixed repositories (rule 1). The release notes then list the final versions, and the audit records the patch. A tag message that names a release the patch did not end up in is left as it is. Before tagging such a patch:
+Fixes found while testing a release ship as patch versions of the fixed repositories (rule 1). The release notes then list the final versions. A tag message that names a release the patch did not end up in is left as it is. Before tagging such a patch:
 
 * **Tests:** run the repository's tests, and add one per fix that fails without it.
 * **Review:** review the diff against the previous release. Have it reviewed once more, independently, from the code rather than from your conclusions.
