@@ -93,16 +93,17 @@ In `src/openg2p_registry_<domain>_extension/`:
 3. **`register_domain/services/`** — `G2PRegisterDomainService{Mnemonic}` per register.
 4. **`register_domain/factory/`** — map each mnemonic to your classes. Alongside it, `register_domain/id_generator/` returns the prefix/suffix for each register that mints functional IDs. It branches on the **lowercased mnemonic**, and those branches must match the ID pools you declare in the chart — see [Functional-ID pools](build-your-registry.md#functional-id-pools) in step 5.
 5. **`meta_data/register-metadata/`** — the seed SQL, in this order: register definitions → sections → schemas → UI tabs → tab-sections → intake equivalents.
-6. **Dropdowns** — bind each coded field to its Master Data list in the section JSON (`widget-data-source` with an `attribute_id`). The extension ships **no dataset SQL**; the options come from Master Data live. See [Contracts that fail silently §8](contracts-that-fail-silently.md#id-8.-datasets-and-enums-must-agree).
-7. **`templates/`** — your DCI templates.
-8. **`awe_meta_data/`** — your sample approval policy, stages and approvers. Sample data: db-seed applies it only with **Load Sample Data**; in production the country sets its policies up in AWE ([Approval policies and demo staff](../../deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
+6. **`meta_data/registry-inbound-message-rules/`** — partner-ingest seed, applied with the other `meta_data/` SQL: `incoming_model_key_paths`, `incoming_model_semantic_patterns` (intake form for ADD, section for UPDATE), `incoming_model_register_semantic_patterns` (pass 1: register + `key_path_for_record_identifier`), `incoming_templates`. Forgetting the register-pattern rows means every partner ingest for that data model is an ADD. See [Partner-ingest classification](anatomy-of-an-extension.md#partner-ingest-classification) and [Ingestion pipeline](../../design/ingestion-pipeline.md).
+7. **Dropdowns** — bind each coded field to its Master Data list in the section JSON (`widget-data-source` with an `attribute_id`). The extension ships **no dataset SQL**; the options come from Master Data live. See [Contracts that fail silently §8](contracts-that-fail-silently.md#id-8.-datasets-and-enums-must-agree).
+8. **`templates/`** — your DCI templates.
+9. **`awe_meta_data/`** — your sample approval policy, stages and approvers. Sample data: db-seed applies it only with **Load Sample Data**; in production the country sets its policies up in AWE ([Approval policies and demo staff](../../deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
 
 Reference: [Extensions contract](concepts/registry-extensions/extensions-contract.md) for class names, [Base models](concepts/base-models.md) for inherited fields, [Register metadata](concepts/registry-and-register-metadata/) for each metadata table.
 
 {% hint style="danger" %}
 **This is where the platform's one real hazard lives.** Almost everything in this step is names matching across files that never import one another, and when they do not match **nothing raises**:
 
-Read [Contracts that fail silently](contracts-that-fail-silently.md) **before** writing the metadata, and add its check suite as `test/test_metadata_consistency.py` while you go. It needs no cluster and no database, so it runs on every push and catches all six on the first `pytest`.
+Read [Contracts that fail silently](contracts-that-fail-silently.md) **before** writing the metadata, and add its check suite as `test/test_metadata_consistency.py` while you go. It needs no cluster and no database, so it runs on every push and catches the first six rows on the first `pytest`. The last row is not one of those checks: classification still completes, and every partner ingest is an ADD.
 {% endhint %}
 
 | Mismatch                                | What you see                                           |
@@ -113,6 +114,7 @@ Read [Contracts that fail silently](contracts-that-fail-silently.md) **before** 
 | inbound template key ↔ section mnemonic | ingested records arrive with empty tables              |
 | consent scope ↔ data scope catalogue    | every shared record renders empty                      |
 | seed `INSERT` with no `ON CONFLICT`     | the second install half-applies metadata and exits `0` |
+| no register semantic patterns for the data model | every partner ingest is an ADD                  |
 
 Two habits that remove whole categories of this:
 
