@@ -27,24 +27,19 @@ The ingestion pipeline is designed to satisfy the following requirements:
 
 The ingestion pipeline uses several configuration tables to control how incoming payloads are identified, classified, and transformed.
 
-#### `g2p_partners`
+#### Partners
 
-| Column                    | Description                                              |
-| ------------------------- | -------------------------------------------------------- |
-| `partner_id`              | Primary key                                              |
-| `partner_mnemonic`        | Short name for the partner system                        |
-| `keymanager_reference_id` | Reference to the partner's public key in the key manager |
-| `is_active`               | Whether the partner is currently active                  |
+Core has no partner table. Ingest reads the sender at `key_path_for_sender` and resolves it to an **active** partner in Partner Management; otherwise the call is rejected with `PARTNER_NOT_REGISTERED`. The registry holds no partner keys. The signature is checked with the key Partner Management holds for that partner (`PARTNER_<SENDER>`). See [Partner APIs — Ingestion signatures](partner-apis.md#ingestion-signatures).
 
 #### `data_models`
 
-| Column                      | Description                                                                                  |
-| --------------------------- | -------------------------------------------------------------------------------------------- |
-| `data_model_id`             | Primary key                                                                                  |
-| `data_model_mnemonic`       | Short name for the data model (e.g. `dci_v1`, `custom_farmer`)                               |
-| `pattern_for_data_model`    | JSONPath or regex pattern used to identify this data model from a raw payload                |
-| `response_template_file_id` | MinIO object ID for the Jinja template used to render the partner API success/error response |
-| `is_active`                 | Whether the data model is currently active                                                   |
+| Column                          | Description                                                                                   |
+| ------------------------------- | --------------------------------------------------------------------------------------------- |
+| `data_model_id`                 | Primary key                                                                                   |
+| `data_model_mnemonic`           | Short name for the data model (e.g. `dci_v1`, `custom_farmer`)                                |
+| `pattern_for_data_model`        | JSONPath or regex pattern used to identify this data model from a raw payload                 |
+| `response_template_document_id` | `document_id` of the Jinja response template in `g2p_registry_documents` (TEMPLATES bucket)   |
+| `is_active`                     | Whether the data model is currently active                                                    |
 
 #### `incoming_model_key_paths`
 
@@ -70,7 +65,7 @@ First-pass classification resolver. Determines the target register and external 
 | `register_semantic_pattern_id`   | Primary key                                        |
 | `data_model_id`                  | Foreign key to the data model                      |
 | `register_id`                    | Target register for payloads matching this pattern |
-| `pattern_for_register`           | Pattern to match the register from the payload     |
+| `pattern_for_register`           | `jsonpath=>regex`; the regex is a full match       |
 | `key_path_for_record_identifier` | JSONPath to extract the external record identifier |
 
 #### `incoming_model_semantic_patterns`
@@ -94,13 +89,13 @@ The enricher is used for standards that follow the notification-then-search phil
 
 #### `incoming_templates`
 
-| Column                      | Description                                                    |
-| --------------------------- | -------------------------------------------------------------- |
-| `template_id`               | Primary key                                                    |
-| `data_model_id`             | Foreign key to the data model                                  |
-| `register_id`               | Target register                                                |
-| `template_file_id`          | Reference to the Jinja template file in object storage (MinIO) |
-| `jsonld_expansion_required` | Whether JSON-LD expansion is applied before Jinja rendering    |
+| Column                      | Description                                                                         |
+| --------------------------- | ----------------------------------------------------------------------------------- |
+| `template_id`               | Primary key                                                                         |
+| `data_model_id`             | Foreign key to the data model                                                       |
+| `register_id`               | Target register                                                                     |
+| `template_document_id`      | `document_id` of the Jinja template in `g2p_registry_documents` (TEMPLATES bucket)  |
+| `jsonld_expansion_required` | Whether JSON-LD expansion is applied before Jinja rendering                         |
 
 Unique constraint on `(data_model_id, register_id)`.
 
@@ -151,7 +146,7 @@ The partner system calls the `/partner/ingest_data` endpoint. The API layer perf
 * Resolves the data model by query parameter or by matching `pattern_for_data_model`.
 * Stores the raw payload in PostgreSQL (`incoming_raw_data` + `incoming_raw_data_payloads`) without any transformation.
 * Fans out list payloads into individual ingest records sharing a single `correlation_id`.
-* Returns a `correlation_id` to the caller for traceability. The partner API renders the response through a MinIO-stored Jinja template (`data_models.response_template_file_id`).
+* Returns a `correlation_id` to the caller for traceability. The partner API renders the response through the Jinja template identified by `data_models.response_template_document_id`.
 
 **Optional classification bypass:** When both `register_id` and `intake_form_id` query parameters are supplied, classification is skipped — `incoming_classified_data` is written immediately with `transformation_status = PENDING`.
 
@@ -165,14 +160,23 @@ A Celery Beat producer then picks up the row for asynchronous classification pro
 {% step %}
 **Classification Worker**
 
-The classification worker (`ingest_data_classification_worker`) picks up raw payloads with `classification_status = PENDING` and applies semantic pattern matching:
+The classification worker (`ingest_data_classification_worker`) picks up raw payloads with `classification_status = PENDING`.
 
-* **Two-pass classification** (when register patterns are configured):
-  * Pass 1: matches `incoming_model_register_semantic_patterns` to determine `register_id` and extract the external record identifier.
-  * Resolves **ADD** vs **UPDATE** — if the record already exists in the registry, the action is UPDATE; otherwise ADD.
-  * Pass 2: matches `incoming_model_semantic_patterns` to determine `intake_form_id` (ADD) or `section_id` + `internal_record_id` (UPDATE).
-* **Legacy classification** (when no register patterns exist): single-pass semantic matching only.
+* **Two-pass classification** when the data model has one or more `incoming_model_register_semantic_patterns` rows. Pass 1 chooses `pipeline_action`. Pass 2 matches a semantic pattern for that action. The semantic-pattern row does not choose **ADD** or **UPDATE**.
+* **Legacy classification** when the data model has zero register-pattern rows: match `incoming_model_semantic_patterns` and hardcode `pipeline_action` to `ADD`. Semantic patterns do not choose ADD or UPDATE.
 * Writes `incoming_classified_data` and sets raw row `classification_status = PROCESSED`.
+
+**Pass 1.** Match `incoming_model_register_semantic_patterns`. `pattern_for_register` is `jsonpath=>regex`, and the regex is a full match. `key_path_for_record_identifier` extracts the identifier. A matching register pattern with an empty identifier raises `RECORD_IDENTIFIER_EMPTY`. It does not become ADD. No register pattern match raises `REGISTER_PATTERN_NOT_MATCHED`. It does not become ADD.
+
+The identifier is then looked up on the target register: `functional_record_id`, then `foundational_id` only if the register model has that column. A register with `register_purpose` `ACTIVITY` is refused by the lookup and is not ingested as records.
+
+| Lookup result                    | Outcome                                                               |
+| -------------------------------- | --------------------------------------------------------------------- |
+| No row                           | `pipeline_action` = `ADD`                                             |
+| Row with `internal_record_id`    | `pipeline_action` = `UPDATE`; that id is stored on the classified row |
+| Row without `internal_record_id` | `INVALID_RECORD_STATE`                                                |
+
+**Pass 2** runs after the action is chosen. It matches `incoming_model_semantic_patterns` for the same data model and the register from pass 1. ADD uses `pattern_for_intake_form` and stores that row's `intake_form_id`. UPDATE uses `pattern_for_section` and stores that row's `section_id`. On UPDATE, `internal_record_id` is the id from the lookup. A miss on the intake-form pattern raises `INTAKE_FORM_PATTERN_NOT_MATCHED`. A miss on the section pattern raises `SECTION_PATTERN_NOT_MATCHED`. On the legacy path, no semantic-pattern match, or a match with no `intake_form_id`, raises `INTAKE_FORM_PATTERN_NOT_MATCHED`.
 
 Enrichment does **not** occur in this stage.
 {% endstep %}

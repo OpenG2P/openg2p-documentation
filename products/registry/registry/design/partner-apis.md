@@ -123,7 +123,7 @@ sequenceDiagram
     Controller->>Core: ingest_data(data_model, headers+body, ...)
     Core->>DB: resolve model, partner, key paths
     Core->>DB: insert IncomingRawData + payload(s)
-    Core-->>Controller: correlation_id, response_template_file_id
+    Core-->>Controller: correlation_id, response_template_store_id
     Controller->>RRH: construct success/error + Jinja render
     RRH->>MinIO: response template
     RRH-->>Partner: JSON acknowledgement
@@ -171,7 +171,7 @@ HTTP 200 with `correlation_id` means acceptance into the pipeline, not a registe
 
 ### Response rendering
 
-Success and error responses serialise to G2P objects, then render through the data model's MinIO Jinja template (`response_template_file_id`). Programmes can keep legacy acknowledgement shapes without changing internal schemas.
+Success and error responses serialise to G2P objects, then render through the data model's Jinja template (`response_template_document_id`). Programmes can keep legacy acknowledgement shapes without changing internal schemas.
 
 ***
 
@@ -316,7 +316,7 @@ Two parallel error models — ingest (G2P envelope) and DCI (search envelope). C
 * `G2PRegistryException` → exception `code` / `message`
 * Other → `"500"` + `str(error)`
 
-Populates `response_status = ERROR`, null `response_payload`, then renders through the data-model template when `response_template_file_id` is known.
+Populates `response_status = ERROR`, null `response_payload`, then renders through the data-model template when `response_template_document_id` is known.
 
 Common codes: `DATA_MODEL_NOT_FOUND`, `PARTNER_NOT_REGISTERED`, `INVALID_REQUEST` (missing JSONPath / config), `REQUEST_VALIDATION_ERROR` (signature).
 

@@ -22,7 +22,7 @@ External partner systems submit data through the partner API.
 
 **Request body:** Arbitrary JSON envelope defined by the partner data model. Structure is not enforced at the API layer - validation is driven by configured key paths and patterns.
 
-**Response:** A `correlation_id` rendered through a partner-specific Jinja response template stored in MinIO (`data_models.response_template_file_id`). All records created from a single API call (including list fan-out) share the same `correlation_id`.
+**Response:** A `correlation_id` rendered through the data model's Jinja response template (`data_models.response_template_document_id`, a `document_id` in `g2p_registry_documents`, TEMPLATES bucket). All records created from a single API call (including list fan-out) share the same `correlation_id`.
 
 **Authentication:** The call must be signed. The sender (at `key_path_for_sender`) must be an active partner in Partner Management, and the detached JWS at `key_path_for_signature` must verify over the object at `key_path_for_signature_payload` with that partner's key. A missing or bad signature is rejected (`INVALID_REQUEST` / `REQUEST_VALIDATION_ERROR`) and nothing is stored. Switch: `REGISTRY_PARTNER_API_SIGNATURE_VALIDATION_ENABLED` (on by default; off only for testing). See [Partner APIs — Authentication](../design/partner-apis.md#authentication-and-signature-verification).
 
@@ -54,12 +54,19 @@ Useful when the caller already knows the target register and intake form (e.g. s
 
 ### ADD and UPDATE pipeline actions
 
-Classification resolves whether the payload creates a new record or updates an existing one.
+When the data model has register semantic patterns, classification looks up the external record identifier and sets `pipeline_action` from that lookup. The semantic-pattern row does not choose the action. After the action is chosen, ADD matches `pattern_for_intake_form` and UPDATE matches `pattern_for_section`.
 
-| Action     | Trigger                                                        | Outcome                                                                            |
-| ---------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **ADD**    | External record identifier not found in registry               | Intake form submission created and finalized (`draft_status = FINAL`)              |
-| **UPDATE** | External record identifier matches an existing registry record | Change request created via `G2PChangeRequestWorkerService.create_change_request()` |
+Lookup order is `functional_record_id`, then `foundational_id` only if the register model has that column. Activity registers are refused by the lookup and are not ingested as records.
+
+| Lookup result                    | Outcome                                                                                            |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| No row                           | **ADD** — intake form submission created and finalized (`draft_status = FINAL`)                    |
+| Row with `internal_record_id`    | **UPDATE** — change request created via `G2PChangeRequestWorkerService.create_change_request()`    |
+| Row without `internal_record_id` | `INVALID_RECORD_STATE`                                                                             |
+
+A matching register pattern with an empty identifier raises `RECORD_IDENTIFIER_EMPTY`. No matching register pattern raises `REGISTER_PATTERN_NOT_MATCHED`. Neither becomes ADD.
+
+If the data model has no register-pattern rows, classification matches `incoming_model_semantic_patterns` and hardcodes `pipeline_action` to `ADD`.
 
 The ingestion beat producer routes to `ingest_data_worker` (ADD) or `change_request_ingest_worker` (UPDATE) based on `pipeline_action` on the classified row.
 
@@ -158,7 +165,7 @@ Staff configure how payloads are identified, classified, enriched, and transform
 
 ## Partner response templating
 
-Partner API success and error responses are not returned as fixed JSON schemas. Instead, each data model can define a `response_template_file_id` pointing to a Jinja template in MinIO. The template receives the `correlation_id` (and error details on failure) and renders the partner-specific response envelope.
+Partner API success and error responses are not returned as fixed JSON schemas. Instead, each data model can define a `response_template_document_id`: the `document_id` of a Jinja template in `g2p_registry_documents` (TEMPLATES bucket). The template receives the `correlation_id` (and error details on failure) and renders the partner-specific response envelope.
 
 This allows each interoperability standard (DCI, custom formats) to return responses in its own schema without changing the core API.
 

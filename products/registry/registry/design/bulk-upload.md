@@ -29,7 +29,7 @@ Bulk upload is available **only via the Staff Portal**. Staff select an import-f
 * Each import is bound to a **register**, **intake form**, and **data model** via `G2PRegistryImportFileConfiguration`.
 * Processing is **fully asynchronous**: the upload API returns after enqueueing; rows are processed in the background.
 * Supported file formats: **CSV, TSV, XLSX, XLS, JSON, JSONL, XML**.
-* Every row eventually becomes an **intake form submission** (ADD) or a **change request** (UPDATE), then flows through existing register-ingest workers.
+* Every row becomes an **intake form submission** (ADD), then flows through existing register-ingest workers. Classification is skipped, so `pipeline_action` stays the default `ADD`.
 * Register writes are **not direct** — they go through intake form finalization → `intake_form_register_ingest_worker`.
 * File uploads for import are catalogued in `g2p_registry_documents` (intended bucket: `DATA_IMPORT_FILES`).
 * **Idempotency**: re-processing the same `(document_id, record_number)` is skipped via `import_file_process_log`.
