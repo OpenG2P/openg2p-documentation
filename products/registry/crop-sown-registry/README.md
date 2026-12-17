@@ -83,11 +83,13 @@ A **crop season** is one crop on one plot in one season. It is identified by fou
 | **Crop planned** | Variety, planned area, cropping system, planned sowing date, planned seed and fertilisers, expected yield | Once per crop season |
 | **Land prepared** | Preparation method, area, irrigation source and method, soil fertility | Once. A warning if there is no plan |
 | **Sown** | Area, variety, seed type, source and quantity, sowing method, fertilisers, compost or manure, machinery, a photo | Once. A warning if there is no plan. Due 0–60 days after the plan. **Verified by a supervisor** |
-| **Joined a cluster** | The Cluster ID | Once. The cluster must exist in the Cluster register |
-| **Growth observed** | Growth stage, crop condition, area under crop, estimated yield, a photo | Repeatable. Needs a sowing first |
-| **Pest, disease or weed reported** | Type, agent (e.g. fall armyworm, wheat rust, striga), severity, area, damage %, action taken, pesticide | Repeatable. Needs a sowing first |
-| **Crop damage reported** | Cause (drought, flood, hail, frost, wind, wildlife…), area, loss % | Repeatable. Needs a sowing first |
-| **Harvested** | Area, quantity in the configured unit (quintals ship), yield (computed), post-harvest loss, stored, sold, consumed and kept as seed, sale price | Once. Needs a sowing first. Due 90–180 days after sowing. **Verified by a supervisor** |
+| **Joined a cluster** | The Cluster ID | Once per crop season (a cluster has many crop seasons). The cluster must exist in the Cluster register |
+| **Growth observed** | Growth stage, crop condition, area under crop, estimated yield, a photo | Repeatable, once a day per growth stage. Needs a sowing first; a warning while the sowing awaits verification |
+| **Pest, disease or weed reported** | Type, agent (e.g. fall armyworm, wheat rust, striga), severity, area, damage %, action taken, pesticide | Repeatable, once a day per agent. Needs a sowing first; a warning while the sowing awaits verification |
+| **Crop damage reported** | Cause (drought, flood, hail, frost, wind, wildlife…), area, loss % | Repeatable, once a day per cause. Needs a sowing first; a warning while the sowing awaits verification |
+| **Harvested** | Area, quantity in the configured unit (quintals ship), yield (computed), post-harvest loss, stored, sold, consumed and kept as seed, sale price | Once. Needs a **verified** sowing first. Due 90–180 days after sowing. **Verified by a supervisor** |
+
+A once-only activity that was rejected must be corrected or voided before another of its type is recorded. If a correction is rejected, the activity it corrected is current again (for example a verified harvest keeps its figures).
 
 Each activity also carries the farmer ID, the plot ID, the development agent's ID and, if known, a GPS point.
 

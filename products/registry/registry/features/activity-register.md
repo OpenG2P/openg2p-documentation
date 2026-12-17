@@ -48,9 +48,9 @@ An activity has a type, such as `VISITED` or `HARVESTED`. Each activity type is 
 | Payload schema | A JSON Schema the activity's data must satisfy. The staff portal builds its form from it. |
 | Schema version | Increases whenever the schema changes. Each activity keeps the version it was checked against. |
 | Reference rules | Checks on fields that point elsewhere: a Master Data list value, a geography unit, a record in this registry, or an ID held by another system. Each rule is strict (reject), lenient (warn) or off. |
-| Repeatable | Whether the type may occur more than once in a context. |
-| Uniqueness fields | Payload fields that must be unique among current activities of the type in a context. |
-| Prior types | Types that must come first in the context. A breach warns or rejects, as configured. |
+| Repeatable | Whether the type may occur more than once in a context. A once-only type that was rejected must be corrected or voided before it is recorded again. |
+| Uniqueness fields | Payload fields that must be unique among current activities of the type in a context. `occurred_on` stands for the day the activity happened: `occurred_on` with `cause` allows one report per cause per day. |
+| Prior types | Types that must come first in the context. A breach warns or rejects, as configured. A type can also require them to be verified; otherwise a prior that awaits verification only adds a warning. |
 | Due rule | When the type falls due after another (for example 90 to 150 days after sowing). Feeds the staff work list. |
 | Dates | How far back an activity may be dated, and whether future dates are allowed. |
 | Verification | Whether a supervisor must verify or reject the activity. |
@@ -63,13 +63,13 @@ An activity is never edited. To fix one:
 * **Supersede** it: a new activity replaces it. The old one stays, marked superseded.
 * **Void** it: it did not happen. It stays, marked voided.
 
-Both need a reason. Neither is allowed inside a closed period. **Verification** is separate: it records whether the activity is true and never changes its data.
+Both need a reason. Neither is allowed inside a closed period. **Verification** is separate: it records whether the activity is true and never changes its data. A correction that is rejected is voided, and the activity it corrected is current again, with its verification.
 
 ## Contexts and current state
 
 Activities are grouped into **contexts**. A context is a key built from the activity, such as "this plot, this season, this crop" or "this training session". The extension decides how the key is built. A caller can also name the context.
 
-A context is open or closed. No activity can be added to a closed context.
+A context is open or closed. No activity can be added to a closed context. Each close and reopen is kept, with who, when and why.
 
 Each context has a **current state** (a projection): one row with the figures that matter, such as the current stage, the area sown or the number of sessions attended. It is recomputed from the context's current activities in the same transaction as each write, so it is never out of step.
 
@@ -103,14 +103,14 @@ Activity registers are listed with the other registers. The home page's Register
 | Tab | Shows | Permission |
 | --- | --- | --- |
 | **Activities** | Activities with filters; a detail panel with participants, warnings, enrichment and the verify, reject, correct and void actions | `activity:view` |
-| **Current state** | One row per context (named **Contexts** when the register has no current-state table) | `activity:view` |
+| **Current state** | One row per context (named **Contexts** when the register has no current-state table), filtered by status. A **Columns** menu picks the columns shown; the browser remembers the choice | `activity:view` |
 | **Work list** | Activities due or overdue, from each type's due rule | `activity:view` |
 | **Summaries** | Aggregates and their history | `activity:view` |
 | **Indicators** | The register's indicators | `activity:view` |
 | **Record** | Single or batch entry. The form is built from the type's JSON Schema, with lists as dropdowns, a geography picker and an Ethiopian-calendar date picker. It is prefilled from the latest activity of the type. Batch entry carries chosen fields from row to row. Required fields are marked `*`; **Save** stays disabled, and the form lists what is missing, until they are filled. Text in fields that refer to a record, code or location is trimmed of stray spaces before it is checked | `activity:create` |
 | **Settings** | Closed periods (lock and reopen), temporary IDs awaiting resolution, rebuilding the current state | `activity:configure` |
 
-A context has its own page: its current state, a timeline of its activities, and the context it replaced or was replaced by. From there staff can record the next activity (`activity:create`) and close or reopen the context (`activity:correct`). Records in the same registry show an **Activities** tab (see [Linking to a subject](#linking-to-a-subject)).
+A context has its own page: its current state, its status history, a timeline of its activities, and the context it replaced or was replaced by. From there staff can record the next activity (`activity:create`); once-only activities already recorded there are listed as unavailable, and close or reopen the context (`activity:correct`). Records in the same registry show an **Activities** tab (see [Linking to a subject](#linking-to-a-subject)).
 
 ## Partner activity submission
 

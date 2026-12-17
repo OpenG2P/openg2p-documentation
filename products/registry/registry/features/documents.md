@@ -101,7 +101,7 @@ Only one pending request is allowed for that record and section. A second **Save
 
 ### Review the change request
 
-Open the request from the record, or from **Change Request**. The list shows cards. Each card has **Attached Documents** on the right. That column is Supporting Documents from the editor (`cert1:` and a filename link). It is not the File fields.
+Open the request from the record, or from **Change Request**. The list shows cards. Each card has **Attached Documents** on the right when the request has any. That column is Supporting Documents from the editor (`cert1:` and a filename link). It is not the File fields. A request without supporting documents, such as one from a form with no upload, has no such column on its card.
 
 **View details** opens the request. Breadcrumb looks like Individuals > Person 34808 > Change Request > Details. Partner and other channels that create a request land on this same screen.
 

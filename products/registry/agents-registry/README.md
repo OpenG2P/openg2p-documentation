@@ -125,7 +125,8 @@ The history is the audit trail: each approved change is a version, with who aske
   * an unknown agent, delivery mode or result is rejected;
   * a topic another system sends that is not in the list is accepted with a warning;
   * a course that ends before it starts is rejected;
-  * more than 12 hours a day, or a failed course with no score, is a warning.
+  * more than 12 hours a day, or a failed course with no score, is a warning;
+  * the same course, or the same certification, twice on one day is rejected as a duplicate.
 * **Corrections** are a supersede or a void with a reason, as in every activity register. Verification is off; a country can require a supervisor's verification per activity type.
 
 ### How trainings come in

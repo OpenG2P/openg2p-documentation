@@ -111,7 +111,7 @@ Every change to an animal or a vet is a **change request**, approved in [AWE](..
 | **Sold** | Animal (primary), seller (the farmer), buyer | Buyer (`LIVESTOCK_BUYER_TYPE`), buyer's Farmer ID (if a farmer), buyer's name, price, market | The date of sale |
 | **Died or slaughtered** | Animal (primary), farmer | Cause (`LIVESTOCK_DEATH_CAUSE`), disease (if known) | The day it died |
 
-Every event also carries the **owner when it happened** (Farmer ID and national ID), where it happened, and the platform's provenance: when and by whom it was recorded, the channel and the partner it came through. Born and Died occur once per animal; the others may repeat.
+Every event also carries the **owner when it happened** (Farmer ID and national ID), where it happened, and the platform's provenance: when and by whom it was recorded, the channel and the partner it came through. Born and Died occur once per animal; the others may repeat, but not twice on one day: one vaccination per vaccine, one treatment per condition and treatment, and one sale.
 
 ### Entities first
 

@@ -21,7 +21,7 @@ The activity register UI is generic platform code (`ui/staff-ui/src/app/[locale]
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Record form                                 | Generated from each activity type's JSON Schema (`SchemaForm`), with its own inputs for geography and calendar dates. It does not use the platform's widget library, which already has both (a geography hierarchy widget and a multi-calendar date picker, Ethiopian included) |
 | Tabs                                        | Fixed in code (`app/[locale]/activity/[type]/page.tsx`): Activities, Contexts (labelled Current state when the register has a projection), Work list, Summaries, Indicators, Record, Settings, for every activity register                                                      |
-| List columns, context page, summary display | Partly configurable through `ui_hints` in the activity configuration (`meta_data/activity-config/<Register>.json`): `context_columns`, `summary_fields`, `batch_carry_fields`, search placeholders. The rest is fixed in code                                                   |
+| List columns, context page, summary display | Partly configurable through `ui_hints` in the activity configuration (`meta_data/activity-config/<Register>.json`): `context_columns`, `context_default_columns`, `summary_fields`, `batch_carry_fields`, search placeholders. The rest is fixed in code                                                   |
 
 ## Decision so far
 
