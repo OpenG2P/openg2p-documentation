@@ -4,7 +4,7 @@ description: Onboarding and managing partners.
 
 # Managing Partners
 
-How the Exchange's partner manager lets a partner (a bank, an insurer, an agritech) use OpenAgriStack, and stops it. All partner decisions are made in the **Exchange's** Partner Management (`https://partner-management.<Exchange's base domain>`); the departments never onboard the Exchange's partners. Why it works this way: [Use Cases](../architecture/use-cases.md).
+How the Exchange's partner manager lets a partner (a bank, an insurer, an agritech) use [OpenAgriStack](../README.md), and stops it. All partner decisions are made in the **Exchange's** Partner Management (`https://partner-management.<Exchange's base domain>`); the departments never onboard the Exchange's partners. Why it works this way: [Use Cases](../architecture/use-cases.md).
 
 ## Onboard a partner
 

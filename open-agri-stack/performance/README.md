@@ -4,7 +4,7 @@ description: What an install serves, and how to size it.
 
 # Performance and Capacity
 
-How many partner queries an OpenAgriStack install serves, what limits it, and how to size each service. The figures come from the [load test of December 2026](load-test-2026-12.md), with the `loan-profile` use case (3 registries, 4 registry calls per query). A use case that calls more or fewer registries loads them differently: test your main use cases the same way before sizing ([re-running the test](load-test-2026-12.md#re-running)).
+How many partner queries an [OpenAgriStack](../README.md) install serves, what limits it, and how to size each service. The figures come from the [load test of December 2026](load-test-2026-12.md), with the `loan-profile` use case (3 registries, 4 registry calls per query). A use case that calls more or fewer registries loads them differently: test your main use cases the same way before sizing ([re-running the test](load-test-2026-12.md#re-running)).
 
 ## What an install serves
 

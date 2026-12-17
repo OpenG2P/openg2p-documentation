@@ -30,7 +30,7 @@ Each registry releases only its own slice, for the farmer searched.
 
 | | What it decides | Owned by | Kept in | Checked by |
 | --- | --- | --- | --- | --- |
-| **Use case** | What is read from each registry (required and optional scopes), the purpose, and the response | The OpenAgriStack platform team | The [Composite](../composite/README.md), as configuration (e.g. [`loan-profile.yaml`](https://github.com/OpenG2P/agri-stack/blob/develop/composite/use-cases/loan-profile.yaml)) | The Composite runs it |
+| **Use case** | What is read from each registry (required and optional scopes), the purpose, and the response | The [OpenAgriStack (OAS)](../README.md) platform team | The [Composite](../composite/README.md), as configuration (e.g. [`loan-profile.yaml`](https://github.com/OpenG2P/agri-stack/blob/develop/composite/use-cases/loan-profile.yaml)) | The Composite runs it |
 | **Partner's use-case policy** | Whether the partner may call the use case, and its limits: farmer ID types, signing algorithms, the longest a consent may last, and whether the partner may sign consents itself. One per partner and use case. It lists no data and no purposes: those come with the use case ([decision #9](../design-decisions.md#9-a-use-case-policy-does-not-list-purposes); [example](../../platform/platform-services/partner-management/api-reference.md#post-partners-requests-policy)) | The Exchange's partner manager | The Exchange's PM | The Composite |
 | **Farmer's consent** | The farmer's agreement to share with this partner, for a purpose, with scopes per registry | The farmer | The Exchange's CM ([Consent](consent.md)) | The Exchange's CM, which puts what is left for each registry into that registry's consent token |
 | **Composite's scope policy** | The most each registry releases to the Composite, for which purposes and farmer ID types. One per registry | The department's partner manager | The department's PM | The registry's own CM |
@@ -56,7 +56,7 @@ PM does not know what a use case reads, so nothing derives a department's scope 
 | A partner joins the Exchange: its keys and a policy per use case it may call | The Exchange's partner manager, at the partner's request: an onboarding request | The Exchange's PM |
 | A partner gets another use case | The Exchange's partner manager: **Add policy** on the partner | The Exchange's PM |
 | A partner loses a use case | The Exchange's partner manager: **Revoke** that use case's policy | The Exchange's PM |
-| A new use case is published | The OpenAgriStack platform team ([creating a use case](../composite/use-case-configuration.md#creating-a-use-case)) | Not a policy change; partners still need it granted |
+| A new use case is published | The OAS platform team ([creating a use case](../composite/use-case-configuration.md#creating-a-use-case)) | Not a policy change; partners still need it granted |
 | The Composite may read more from a registry (a new scope or purpose) | The department's partner manager: edits the Composite's scope policy ([Releasing Registry Data to the Composite](../administration/releasing-data-to-the-composite.md)) | The department's PM |
 | A farmer consents, or revokes | The farmer | The Exchange's CM |
 

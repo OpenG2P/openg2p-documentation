@@ -4,7 +4,7 @@ description: What comes next, by version.
 
 # Roadmap
 
-What is still to be built in OpenAgriStack after 1.0.0, the first production release: 1.1.0, then 1.2.0 and 1.3.0. OpenAgriStack 1.1.0 items link to their Jira tickets. Each later item says what is to be done and where its design stands: a design page, the approach already decided, or "not designed yet". Country data and registry settings are set by the system integrator for each rollout and are not listed here.
+What is still to be built in [OpenAgriStack (OAS)](../README.md) after 1.0.0, the first production release: 1.1.0, then 1.2.0 and 1.3.0. OAS 1.1.0 items link to their Jira tickets. Each later item says what is to be done and where its design stands: a design page, the approach already decided, or "not designed yet". Country data and registry settings are set by the system integrator for each rollout and are not listed here.
 
 The longer designs are on their own pages: [Generic Exchange](generic-exchange.md), [Interoperability with OAN (Beckn)](oan-interoperability.md), [Registry Data Sync](registry-data-sync.md), [API Metering and Billing](api-metering.md) and [Registry Effectiveness](registry-effectiveness.md).
 
@@ -92,12 +92,12 @@ Farmers and partners, many departments, conveniences.
 
 ## OpenAgriStack 1.3.0
 
-Not needed in OpenAgriStack right away: the Open Agri Network and other stacks, analytics and land, finer consent and trust.
+Not needed in OAS right away: the Open Agri Network and other stacks, analytics and land, finer consent and trust.
 
 ### The Open Agri Network and other stacks
 
 * **Interoperability with OAN (Beckn)** — the Composite as a provider node on the Open Agri Network. *Design:* [Interoperability with OAN](oan-interoperability.md).
-* **Data from partners through the Composite** — partners (e.g. on OAN) send data back into OpenAgriStack through the Composite only, which routes it to the registries; partners make no arrangement with each registry. *Design:* open; everything is still to be designed.
+* **Data from partners through the Composite** — partners (e.g. on OAN) send data back into OAS through the Composite only, which routes it to the registries; partners make no arrangement with each registry. *Design:* open; everything is still to be designed.
 * **Generic Exchange** — generic names in place of Agri ones (one coordinated release), stacks as packs (`agri-stack` holding content only), connectors per registry for other standards, use cases from criteria and a field picker. *Design:* [Generic Exchange](generic-exchange.md).
 * **Sources that are not registries** — e.g. the G2P Bridge (a beneficiary's payments) or PBMS, read by the Composite: a source type for a REST API (request template, response mapping), its data scopes defined at the Exchange, and consent (or another legal basis) checked by the Exchange Consent Manager; the source trusts the Composite as a service. *Depends on:* each source's API to search by a beneficiary's ID for a signed, allowed partner (the G2P Bridge has none today). *Design:* not designed yet.
 

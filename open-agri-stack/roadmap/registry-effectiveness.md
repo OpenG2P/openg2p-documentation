@@ -5,7 +5,7 @@ description: Measuring whether the registries are accurate, used and trusted, no
 # Registry Effectiveness
 
 {% hint style="warning" %}
-**Status: proposal, not built.** This page studies the Trust-Adjusted Registry Effectiveness Index proposed for India's AgriStack, compares India's registries with OpenAgriStack's, and says what OpenAgriStack would need to measure the same. The resulting work is listed in the [Roadmap](README.md#openagristack-1.1.0).
+**Status: proposal, not built.** This page studies the Trust-Adjusted Registry Effectiveness Index proposed for India's AgriStack, compares India's registries with those of [OpenAgriStack (OAS)](../README.md), and says what OAS would need to measure the same. The resulting work is listed in the [Roadmap](README.md#openagristack-1.1.0).
 {% endhint %}
 
 ## The index
@@ -71,7 +71,7 @@ Comments on the article add: **land rights integrity** as a fifth factor (a mapp
 
 India's AgriStack has three foundational registries: the **Farmer Registry**, the **Crop Sown Registry** (filled by the Digital Crop Survey) and the **Map Registry**, the geo-referenced village maps: every cadastral parcel as a surveyed polygon with a unique land parcel ID (ULPIN, "Bhu-Aadhaar"). The Farmer Registry links a farmer to parcels, and the Crop Sown Registry records what is sown on each parcel each season.
 
-| India's AgriStack | OpenAgriStack (reference) |
+| India's AgriStack | OAS (reference) |
 | --- | --- |
 | Farmer Registry | [Farmer Registry](../deployment/farmer-registry.md): farmers, and their land parcels with shapes (GeoJSON) |
 | Crop Sown Registry | [Crop Sown Registry](../deployment/crop-sown-registry.md): crops sown per season, as activities |
@@ -82,9 +82,9 @@ Keeping parcels inside the Farmer Registry is simpler for a first deployment, bu
 
 ## How it applies to OpenAgriStack
 
-Each part of the index and its counterpart in OpenAgriStack. Status: **exists**, **partial** or **missing**.
+Each part of the index and its counterpart in OAS. Status: **exists**, **partial** or **missing**.
 
-| In the index | In OpenAgriStack | Status |
+| In the index | In OAS | Status |
 | --- | --- | --- |
 | **Registries** | | |
 | Farmer Registry | [Farmer Registry](../deployment/farmer-registry.md) | Exists |
@@ -136,4 +136,4 @@ The trust survey, the eligible populations and the choice of services that count
 | 12 | Ownership and tenancy as dated events with evidence, on parcels | Map Registry or Farmer Registry (activity register) | 10 (preferably) | [Land ownership as events](README.md#analytics-and-land) |
 | 13 | Publish the factors and other non-personal aggregates by district, crop and season | Public catalogue | 6; public catalogue on the internet | Open aggregate data |
 
-The roadmap items are in [OpenAgriStack 1.2.0](README.md#openagristack-1.2.0) (farmer access, corrections and grievances) and [OpenAgriStack 1.3.0](README.md#openagristack-1.3.0) (the rest).
+The roadmap items are in [OAS 1.2.0](README.md#openagristack-1.2.0) (farmer access, corrections and grievances) and [OAS 1.3.0](README.md#openagristack-1.3.0) (the rest).

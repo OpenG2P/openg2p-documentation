@@ -24,7 +24,7 @@ The scenarios and their rules: [consent collection](design/consent-collection.md
 
 ## At an Exchange
 
-At an Exchange CM (a CM in the [exchange role](design/exchange-consent-tokens.md)), the portal works **by consent template**. A consent template is a code, a title, a purpose, the scopes per registry (required and optional) and limits (subject ID types, longest validity, partner-signed consents allowed). The CM reads the templates offered to the partner from a **template source** set at install; at the OpenAgriStack Exchange that is the Composite, which publishes each use case granted to the partner as a template ([Consent](../open-agri-stack/architecture/consent.md#consent-templates)).
+At an Exchange CM (a CM in the [exchange role](design/exchange-consent-tokens.md)), the portal works **by consent template**. A consent template is a code, a title, a purpose, the scopes per registry (required and optional) and limits (subject ID types, longest validity, partner-signed consents allowed). The CM reads the templates offered to the partner from a **template source** set at install; at the [OpenAgriStack (OAS)](../open-agri-stack/README.md) Exchange that is the Composite, which publishes each use case granted to the partner as a template ([Consent](../open-agri-stack/architecture/consent.md#consent-templates)).
 
 | Step | What happens |
 | --- | --- |
@@ -56,4 +56,4 @@ The partner's policy still limits both (an empty allowed list in the policy mean
 
 ## Users and sign-in
 
-Partner staff sign in through the Keycloak realm `partner`. The install creates the realm, the client `consent-partner-portal`, its roles `PARTNER_OPERATOR` and `PARTNER_ADMIN` (the CM treats them alike) and the `partner_id` attribute; each user is created by hand, with the partner's ID in `partner_id`. Setup: [Deployment](deployment/README.md#partner-consent-portal-and-consent-evidence-optional); step by step in OpenAgriStack: [Managing Partners: Partner Consent Portal accounts](../open-agri-stack/administration/managing-partners.md#partner-consent-portal-accounts).
+Partner staff sign in through the Keycloak realm `partner`. The install creates the realm, the client `consent-partner-portal`, its roles `PARTNER_OPERATOR` and `PARTNER_ADMIN` (the CM treats them alike) and the `partner_id` attribute; each user is created by hand, with the partner's ID in `partner_id`. Setup: [Deployment](deployment/README.md#partner-consent-portal-and-consent-evidence-optional); step by step in OAS: [Managing Partners: Partner Consent Portal accounts](../open-agri-stack/administration/managing-partners.md#partner-consent-portal-accounts).

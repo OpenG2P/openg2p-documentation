@@ -4,7 +4,7 @@ description: Farmer consent in OpenAgriStack.
 
 # Consent
 
-A partner (e.g. a bank) needs the farmer's consent before OpenAgriStack shares the farmer's data with it. In OpenAgriStack:
+A partner (e.g. a bank) needs the farmer's consent before [OpenAgriStack (OAS)](../README.md) shares the farmer's data with it. In OAS:
 
 * **One consent for a purpose, covering every registry the use case reads.** The bank asks once, from a [consent template](#consent-templates) (e.g. a farmer's loan profile); the consent holds the purpose and a **grant per registry** (Farmer Registry, Crop Sown Registry, Livestock Registry, …). Any use case with that purpose can use it, within its grants, and the bank never deals with which registry holds what.
 * **The Exchange's Consent Manager (CM) collects and keeps it,** not the bank. The farmer confirms it there and proves who they are with the national ID.
@@ -20,12 +20,12 @@ A partner (e.g. a bank) needs the farmer's consent before OpenAgriStack shares t
 
 | Scenario | Status | How the farmer confirms |
 | --- | --- | --- |
-| **0 · Assisted, operator-confirmed** | **Built** (the farmer's recourse: OpenAgriStack 1.1.0) | National-ID login on the bank's device, then one tick, "I agree to share all of the above", in the Partner Consent Portal, and the signed form uploaded; active at once, no approval step (nobody checks the form); the weakest proof, allowed only where the partner's use-case policy allows it. From OpenAgriStack 1.1.0 the farmer sees it in their own app, and can revoke it or report "I did not give this" |
+| **0 · Assisted, operator-confirmed** | **Built** (the farmer's recourse: OAS 1.1.0) | National-ID login on the bank's device, then one tick, "I agree to share all of the above", in the Partner Consent Portal, and the signed form uploaded; active at once, no approval step (nobody checks the form); the weakest proof, allowed only where the partner's use-case policy allows it. From OAS 1.1.0 the farmer sees it in their own app, and can revoke it or report "I did not give this" |
 | **1 · In person, with a form** | **Built** | National-ID login (eSignet) on the bank's device, a signed form, and a check by a Consent Approver |
 | **2 · In person, digital** | Not planned: scenario 3 instead | National-ID login, then the farmer approves the request on the CM's own screen; active at once, no form, no approval step; an SMS to the registered phone lets them revoke |
-| **3 · Self-service** | Planned ([OpenAgriStack 1.1.0](../roadmap/README.md#openagristack-1.1.0)) | National-ID login in their own portal or app, where they approve or decline, and can revoke any consent |
+| **3 · Self-service** | Planned ([OAS 1.1.0](../roadmap/README.md#openagristack-1.1.0)) | National-ID login in their own portal or app, where they approve or decline, and can revoke any consent |
 
-In every scenario the farmer proves who they are with the national ID, and can see and undo any consent afterwards in their own app, from OpenAgriStack 1.1.0 ([the farmer's recourse](../../consent-management/design/consent-collection.md#the-subjects-recourse)). The steps, the Partner Consent Portal and the gaps are in the Consent Manager's [consent collection](../../consent-management/design/consent-collection.md).
+In every scenario the farmer proves who they are with the national ID, and can see and undo any consent afterwards in their own app, from OAS 1.1.0 ([the farmer's recourse](../../consent-management/design/consent-collection.md#the-subjects-recourse)). The steps, the Partner Consent Portal and the gaps are in the Consent Manager's [consent collection](../../consent-management/design/consent-collection.md).
 
 ## Two ways a consent reaches the Exchange
 

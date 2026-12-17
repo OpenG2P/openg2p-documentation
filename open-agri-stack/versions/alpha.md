@@ -4,7 +4,7 @@ description: OpenAgriStack Alpha, its modules and source code.
 
 # OpenAgriStack Alpha
 
-**Status: Alpha**, released on 2 November 2026. The first version of OpenAgriStack. It installs and passes the [test](../deployment/testing.md) end to end; features, APIs and chart values may still change.
+**Status: Alpha**, released on 2 November 2026. The first version of [OpenAgriStack (OAS)](../README.md). It installs and passes the [test](../deployment/testing.md) end to end; features, APIs and chart values may still change.
 
 **What it includes:**
 
@@ -45,7 +45,7 @@ Commons Services pins their versions.
 | Mock Identity System (testing) | [OpenG2P/mock-id-system](https://github.com/OpenG2P/mock-id-system) | [mock-id-system](https://openg2p.github.io/versions/mock-id-system/CHANGELOG.html) |
 | eSignet (national-ID login) | [mosip/esignet](https://github.com/mosip/esignet) | MOSIP's releases |
 
-**Installing Alpha:** the latest `0.0.0-develop.NN` of each chart (the default in Rancher), every install of one OpenAgriStack from builds of the same day. After any upgrade, run the [test](../deployment/testing.md).
+**Installing Alpha:** the latest `0.0.0-develop.NN` of each chart (the default in Rancher), every install of one OAS from builds of the same day. After any upgrade, run the [test](../deployment/testing.md).
 
 ## Licence
 

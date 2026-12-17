@@ -4,7 +4,7 @@ description: Where Crop Sown Registry releases and changelogs are published.
 
 # Versions
 
-Every version, with its changes: [Crop Sown Registry changelog](https://openg2p.github.io/versions/crop-sown-registry/CHANGELOG.html). All OpenG2P components are indexed at [openg2p.github.io/versions](https://openg2p.github.io/versions/). Which version of each registry is in each OpenAgriStack release: [OpenAgriStack versions](../../../../open-agri-stack/versions/README.md).
+Every version, with its changes: [Crop Sown Registry changelog](https://openg2p.github.io/versions/crop-sown-registry/CHANGELOG.html). All OpenG2P components are indexed at [openg2p.github.io/versions](https://openg2p.github.io/versions/). Which version of each registry is in each [OpenAgriStack (OAS)](../../../../open-agri-stack/README.md) release: [OAS versions](../../../../open-agri-stack/versions/README.md).
 
 ## Releases
 

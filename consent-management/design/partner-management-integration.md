@@ -27,7 +27,7 @@ Why policies live in PM:
 
 The CM is **not** a PM partner: it signs receipts and consent tokens with its own `.p12` key and publishes the public half at `/.well-known/jwks.json` ([Security & trust](security-and-trust.md)).
 
-The policy model — scope policies (one per registry) and use-case policies (one per use case, read by the Composite only), their fields, versions and statuses, and how changes are requested and approved — is documented by PM: [Access policies](../../platform/platform-services/partner-management/functional-specifications.md#access-policies). For how an OpenAgriStack deployment uses them (use-case grants at the Exchange, the Composite's ceiling in each department) see [Data-sharing policies](../../open-agri-stack/architecture/data-sharing-policies.md).
+The policy model — scope policies (one per registry) and use-case policies (one per use case, read by the Composite only), their fields, versions and statuses, and how changes are requested and approved — is documented by PM: [Access policies](../../platform/platform-services/partner-management/functional-specifications.md#access-policies). For how an [OpenAgriStack](../../open-agri-stack/README.md) deployment uses them (use-case grants at the Exchange, the Composite's ceiling in each department) see [Data-sharing policies](../../open-agri-stack/architecture/data-sharing-policies.md).
 
 ## Partner ID convention
 

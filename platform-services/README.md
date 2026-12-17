@@ -4,7 +4,7 @@ description: The platform services and libraries OpenG2P develops, and the third
 
 # Platform Services
 
-OpenG2P platform services provide shared, cross-cutting capabilities that every product builds on: the Registry, PBMS, G2P Bridge, SPAR and OpenAgriStack. This page lists the services and libraries OpenG2P develops, with their repositories, and then the third-party services they use.
+OpenG2P platform services provide shared, cross-cutting capabilities that every product builds on: the Registry, PBMS, G2P Bridge, SPAR and [OpenAgriStack (OAS)](../open-agri-stack/README.md). This page lists the services and libraries OpenG2P develops, with their repositories, and then the third-party services they use.
 
 ## Services
 
@@ -32,8 +32,8 @@ Code that the services and products build with, rather than run.
 
 | Library | Technical name | Repository | Used by |
 | --- | --- | --- | --- |
-| FastAPI Common | `openg2p-fastapi-common` | [OpenG2P/openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common) | Most Python services: IAM, Consent Manager, Partner Management, Master Data, G2P Insights, the Registry Platform and its registries, PBMS, G2P Bridge, SPAR, the OpenAgriStack Composite |
-| IAM Core | `iam-core` | [OpenG2P/iam](https://github.com/OpenG2P/iam) (`iam-core`) | Registry Platform and its registries, Master Data, G2P Bridge, the OpenAgriStack Composite |
+| FastAPI Common | `openg2p-fastapi-common` | [OpenG2P/openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common) | Most Python services: IAM, Consent Manager, Partner Management, Master Data, G2P Insights, the Registry Platform and its registries, PBMS, G2P Bridge, SPAR, the OAS Composite |
+| IAM Core | `iam-core` | [OpenG2P/iam](https://github.com/OpenG2P/iam) (`iam-core`) | Registry Platform and its registries, Master Data, G2P Bridge, the OAS Composite |
 | Notification Connector | `openg2p-notification` | [OpenG2P/notifications](https://github.com/OpenG2P/notifications) (`connector`) | Registry Platform, AWE |
 | Notification Client | `@openg2p/notification` | [OpenG2P/notifications](https://github.com/OpenG2P/notifications) (`client`) | Registry Platform staff UI |
 | Registry Widgets | `@openg2p/registry-widgets` | [OpenG2P/registry-platform](https://github.com/OpenG2P/registry-platform) (`ui/ui-widgets`) | Registry Platform staff UI |

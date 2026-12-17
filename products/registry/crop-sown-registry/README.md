@@ -230,4 +230,4 @@ The Crop Sown Registry is a thin extension of the Registry Platform. How domain 
 
 ## In OpenAgriStack
 
-In [OpenAgriStack](../../../open-agri-stack/README.md), the Crop Sown Registry is the crop department's registry. The OpenAgriStack Composite reads its crop seasons and season summaries, with consent tokens from the OpenAgriStack Exchange, alongside the Farmer Registry. Its role there: [Registries in OpenAgriStack](../../../open-agri-stack/registries/README.md). How it is set up for OpenAgriStack is in [OpenAgriStack → Deployment → Crop Sown Registry](../../../open-agri-stack/deployment/crop-sown-registry.md).
+In [OpenAgriStack (OAS)](../../../open-agri-stack/README.md), the Crop Sown Registry is the crop department's registry. The OAS Composite reads its crop seasons and season summaries, with consent tokens from the OAS Exchange, alongside the Farmer Registry. Its role there: [Registries in OAS](../../../open-agri-stack/registries/README.md). How it is set up for OAS is in [OAS → Deployment → Crop Sown Registry](../../../open-agri-stack/deployment/crop-sown-registry.md).

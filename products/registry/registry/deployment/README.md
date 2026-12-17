@@ -82,7 +82,7 @@ A hostname a person opens has a plain name; a hostname a program calls ends in `
 Registry Platform versions before this convention named the APIs with a prefix: `staff-fr…`, `partner-fr…`, `idgenerator-fr…`, `bene-fr…`, `agent-fr…`. A registry keeps the old names until its platform pin moves past them. On that upgrade:
 
 * **Updated by the install:** the AWE callback (db-seed), the IAM application's API URL (iam-register), and, with VC issuance on, the eSignet client's redirect URI and the stored callback (the registrant-auth bootstrap Job).
-* **Updated by hand, at the same time:** whatever calls the partner API from outside the release. In the OpenAgriStack, that is the Composite's **Farmer Registry Search URL** and **Crop Sown Registry Search URL** ([Exchange](../../../../open-agri-stack/deployment/exchange.md#composite)); also any partner or data source configured with the old partner URL.
+* **Updated by hand, at the same time:** whatever calls the partner API from outside the release. In the [OpenAgriStack](../../../../open-agri-stack/README.md), that is the Composite's **Farmer Registry Search URL** and **Crop Sown Registry Search URL** ([Exchange](../../../../open-agri-stack/deployment/exchange.md#composite)); also any partner or data source configured with the old partner URL.
 * **Approvals in progress:** AWE stores each request's callback URL when the request is raised, so a request raised before the upgrade and decided after it calls back the old hostname, which no longer exists. Upgrade when no approvals are pending.
 
 ## Kubernetes Jobs

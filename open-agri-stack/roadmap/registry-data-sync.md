@@ -19,7 +19,7 @@ This is a department operating on another department's data, not a partner askin
 
 ## Reference design: crop activity in the Farmer Registry
 
-The showcase for an OpenAgriStack install: the FR keeps a read-only **Crop activity** section on each farmer, fed by the CSR.
+The showcase for an [OpenAgriStack (OAS)](../README.md) install: the FR keeps a read-only **Crop activity** section on each farmer, fed by the CSR.
 
 | FR field (section "Crop activity, from the Crop Sown Registry") | From the CSR | Kept up to date |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ A department-level agreement, not each farmer's consent: the CSR shares these fi
 
 ## What has to be built
 
-**The relay** (in OpenAgriStack, a small service with its own chart; off by default). It subscribes to the CSR's topic, verifies the hub's signature, signs and forwards events to the FR's ingestion, and runs the nightly search. It stays configuration-driven: source topic, target ingestion URL, partner ID and key, schedule.
+**The relay** (in OAS, a small service with its own chart; off by default). It subscribes to the CSR's topic, verifies the hub's signature, signs and forwards events to the FR's ingestion, and runs the nightly search. It stays configuration-driven: source topic, target ingestion URL, partner ID and key, schedule.
 
 **Gaps in the registry platform** (so that the relay is not needed, or is thinner):
 

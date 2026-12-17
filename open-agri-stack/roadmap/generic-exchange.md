@@ -17,9 +17,9 @@ The Composite, Partner Management (PM) and the Consent Manager (CM) work for any
 
 ## Stacks are content
 
-A stack (OpenAgriStack, a later Health stack) is a set of choices on top of the Exchange, delivered as content, not as a chart. There is no stack umbrella chart: registries live in their own namespaces and usually exist before the Exchange, and the Exchange already has its charts (Commons Services and the Composite).
+A stack ([OpenAgriStack (OAS)](../README.md), a later Health stack) is a set of choices on top of the Exchange, delivered as content, not as a chart. There is no stack umbrella chart: registries live in their own namespaces and usually exist before the Exchange, and the Exchange already has its charts (Commons Services and the Composite).
 
-| Pack | Loaded by | OpenAgriStack contents |
+| Pack | Loaded by | OAS contents |
 | --- | --- | --- |
 | **Exchange pack** | The Composite chart (a ConfigMap built from the folder, or an OCI or image artifact) | Registries (controller ID, standard or profile, connector options); connector profiles; use cases |
 | **Catalogue pack** | Master Data (the country pack, as today) | The Agri catalogue and scope codes |

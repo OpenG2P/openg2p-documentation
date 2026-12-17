@@ -23,4 +23,4 @@ The finished pod is kept, so the log stays readable until the next run.
 * A test that **fails** found an API that is not answering as it should. Check that API's pod first.
 * No `<release>-sanity` Job at all means an earlier Job failed. See [Install sequence](data-seeding.md#install-sequence).
 
-A signed, consented search through the OpenAgriStack Exchange is checked end to end after install by the [OpenAgriStack test script](../../../../open-agri-stack/deployment/testing.md), not by these tests.
+A signed, consented search through the [OpenAgriStack (OAS)](../../../../open-agri-stack/README.md) Exchange is checked end to end after install by the [OAS test script](../../../../open-agri-stack/deployment/testing.md), not by these tests.

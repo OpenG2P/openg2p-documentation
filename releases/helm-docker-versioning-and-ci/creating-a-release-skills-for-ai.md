@@ -5,7 +5,7 @@ description: >-
 
 # Creating a Release - Skills for AI
 
-This page is a **skill**: a set of instructions an AI coding agent, such as Claude Code, follows to cut a release that spans many repositories. Examples are an OpenAgriStack release, or any product whose charts install other OpenG2P services and libraries. People can follow it too. It was written while cutting [OpenAgriStack 1.0.0](../../open-agri-stack/versions/1.0.0.md).
+This page is a **skill**: a set of instructions an AI coding agent, such as Claude Code, follows to cut a release that spans many repositories. Examples are an [OpenAgriStack (OAS)](../../open-agri-stack/README.md) release, or any product whose charts install other OpenG2P services and libraries. People can follow it too. It was written while cutting [OAS 1.0.0](../../open-agri-stack/versions/1.0.0.md).
 
 How one repository is tagged, and how versions are built and promoted, is in [Cutting a release](cutting-a-release.md). This page is about doing that **across** repositories, in the right order, without breaking anything already published.
 
@@ -24,8 +24,8 @@ Follow the page "Creating a Release - Skills for AI" in the OpenG2P documentatio
 
 ## What the person gives the agent
 
-* The product and its release version, for example _OpenAgriStack 1.0.0_.
-* What is in scope: usually everything the product's charts install, minus products named as out of scope (for OpenAgriStack 1.0.0: not PBMS, G2P Bridge, SPAR or G2P Insights).
+* The product and its release version, for example _OAS 1.0.0_.
+* What is in scope: usually everything the product's charts install, minus products named as out of scope (for OAS 1.0.0: not PBMS, G2P Bridge, SPAR or G2P Insights).
 * Who commits, pushes and tags: the agent, or the person.
 * Whether the clusters are upgraded to the release afterwards.
 
@@ -134,7 +134,7 @@ Work bottom-up: a repository is tagged only after everything it pins is tagged.
 
 Download every top-level chart **as published**, render it, and list every image. Include all the subcharts, down to the sub-subcharts.
 
-* **Every OpenG2P image must have a version tag:** no `develop`, no `latest`, no branch name. Check the rendered output, not `Chart.yaml`. A subchart can pull a moving tag from its own defaults. In OpenAgriStack 1.0.0, Postgres Init charts before 1.2.0 default their image to `develop`; three charts still had one, which needed the patch versions.
+* **Every OpenG2P image must have a version tag:** no `develop`, no `latest`, no branch name. Check the rendered output, not `Chart.yaml`. A subchart can pull a moving tag from its own defaults. In OAS 1.0.0, Postgres Init charts before 1.2.0 default their image to `develop`; three charts still had one, which needed the patch versions.
 * **List the third-party images on moving tags** (`latest`, `stable`) for the release notes' known issues.
 
 ## The docs
@@ -161,7 +161,7 @@ Fixes found while testing a release ship as patch versions of the fixed reposito
 
 ## Pitfalls
 
-Lessons from OpenAgriStack 1.0.0 and its patches.
+Lessons from OAS 1.0.0 and its patches.
 
 * **Parallel chart publishes race** on the shared `gh-pages` branch, which retries five times. Push tags about 90 seconds apart, and re-run a failed publish with `gh run rerun <id> --failed`.
 * **The published Helm index lags** the `gh-pages` branch by a minute or two. Scripts that read `openg2p.github.io/openg2p-helm/index.yaml` report a new version missing until then. `raw.githubusercontent.com/OpenG2P/openg2p-helm/<commit>/index.yaml` reads the latest.

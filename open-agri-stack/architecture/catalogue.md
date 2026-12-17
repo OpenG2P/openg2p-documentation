@@ -7,11 +7,11 @@ description: >-
 
 # Catalogue
 
-The **catalogue** is the platform's [Master Data Service](../../platform/platform-services/master-data-service/README.md) (MDS), under its new name; these pages call it the catalogue. In OpenAgriStack it is the common vocabulary: the codes every registry and service uses for crops, seed varieties, farm inputs, livestock and land, and for the geography. A crop recorded as `CROP_TEFF` in the Crop Sown Registry means the same crop in the Farmer Registry, in a report and to a partner.
+The **catalogue** is the platform's [Master Data Service](../../platform/platform-services/master-data-service/README.md) (MDS), under its new name; these pages call it the catalogue. In [OpenAgriStack (OAS)](../README.md) it is the common vocabulary: the codes every registry and service uses for crops, seed varieties, farm inputs, livestock and land, and for the geography. A crop recorded as `CROP_TEFF` in the Crop Sown Registry means the same crop in the Farmer Registry, in a report and to a partner.
 
-The catalogue holds reference data as **datasets** (lists such as crops or seed types, whose entries each have a code that records store and a label that people see) and the **geography** (the country's levels, such as region, zone and woreda, and their units, each with its P-code and boundaries). These, and versions, approvals and the public API, are explained in the catalogue's [Concepts](../../platform/platform-services/master-data-service/concepts.md); this page says how OpenAgriStack uses them.
+The catalogue holds reference data as **datasets** (lists such as crops or seed types, whose entries each have a code that records store and a label that people see) and the **geography** (the country's levels, such as region, zone and woreda, and their units, each with its P-code and boundaries). These, and versions, approvals and the public API, are explained in the catalogue's [Concepts](../../platform/platform-services/master-data-service/concepts.md); this page says how OAS uses them.
 
-In OpenAgriStack the catalogue holds:
+In OAS the catalogue holds:
 
 * **Agricultural datasets:** crops and seasons, seeds, farm inputs, pests, land, livestock, farmers and agents;
 * **Core datasets,** used by every sector: gender, marital status and education level, and the consent purposes and subject ID types that consents and partner policies use;
@@ -66,7 +66,7 @@ How any service reads the catalogue: [For Consumers](../../platform/platform-ser
 
 ## Dataset version control
 
-Every dataset has numbered versions; a consumer reads the latest, pins a version, or reads as of a date. A code is never deleted: a retired code stays valid on the records that hold it and is no longer offered for new ones ([versions](../../platform/platform-services/master-data-service/concepts.md#versions), [which version a read returns](../../platform/platform-services/master-data-service/concepts.md#which-version-a-read-returns)). In OpenAgriStack:
+Every dataset has numbered versions; a consumer reads the latest, pins a version, or reads as of a date. A code is never deleted: a retired code stays valid on the records that hold it and is no longer offered for new ones ([versions](../../platform/platform-services/master-data-service/concepts.md#versions), [which version a read returns](../../platform/platform-services/master-data-service/concepts.md#which-version-a-read-returns)). In OAS:
 
 * **Pinning a season's lists:** a registry can read every list at one [catalogue release](../../platform/platform-services/master-data-service/concepts.md#catalogue-release) with the Helm value `global.catalogueRelease` (empty: the latest). The Crop Sown Registry uses it to freeze its lists for a season.
 * **Activities record their versions;** entity registers (the Farmer Registry) do not yet ([roadmap](../roadmap/README.md#openagristack-1.2.0)).

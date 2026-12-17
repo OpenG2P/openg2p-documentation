@@ -6,7 +6,7 @@ description: >-
 
 # A Partner Request, Step by Step
 
-This page follows one request through OpenAgriStack, from a partner's query to the answer it gets back: what each component sends, what it checks, and where the farmer's consent and the departments' policies are applied. The example goes through the Exchange (path B in the [architecture](README.md#data-sharing-paths)); the other paths are under [Variants](#variants).
+This page follows one request through [OpenAgriStack](../README.md), from a partner's query to the answer it gets back: what each component sends, what it checks, and where the farmer's consent and the departments' policies are applied. The example goes through the Exchange (path B in the [architecture](README.md#data-sharing-paths)); the other paths are under [Variants](#variants).
 
 **The example.** A bank asks for a farmer's `loan-profile@1`, with data from the Farmer Registry (Agriculture Department), the Crop Sown Registry (Crops Department) and, optionally, the Livestock Registry (Livestock Department). The Composite runs in **Exchange mode**, its default. The farmer has already given the bank consent ([how a farmer gives consent](consent.md#how-a-farmer-gives-consent)).
 

@@ -4,12 +4,12 @@ description: "For partners' developers: fetching a farmer's data from OpenAgriSt
 
 # Partner Guide: Fetching Farmer Data
 
-**For a partner's developers:** how your system fetches a farmer's data from OpenAgriStack. You call one service, the **Composite**, which is part of the **Exchange**: the OpenAgriStack install partners deal with, with its own Partner Management (your keys and policies) and Consent Manager (farmers' consents). You never call a department's registry. For the Exchange's administrators onboarding partners: [Managing Partners](administration/managing-partners.md).
+**For a partner's developers:** how your system fetches a farmer's data from [OpenAgriStack (OAS)](README.md). You call one service, the **Composite**, which is part of the **Exchange**: the OAS install partners deal with, with its own Partner Management (your keys and policies) and Consent Manager (farmers' consents). You never call a department's registry. For the Exchange's administrators onboarding partners: [Managing Partners](administration/managing-partners.md).
 
 You are a **partner**: a bank, MFI or agritech that needs farmer data held across several registries, for an approved use case such as `loan-profile`. You send **one signed request** with the farmer's identifier to the Composite, under **one consent** of the farmer, and get back **one signed response** with a status per registry.
 
 {% hint style="info" %}
-This guide covers what is specific to OpenAgriStack. The consent object, its signing and the Consent Manager's reason codes are documented once, in the Consent Manager's [Partner Integration Guide](../consent-management/partner-integration-guide.md); onboarding and policies are in [Partner Management](../platform/platform-services/partner-management/README.md). This guide links to both rather than repeating them.
+This guide covers what is specific to OAS. The consent object, its signing and the Consent Manager's reason codes are documented once, in the Consent Manager's [Partner Integration Guide](../consent-management/partner-integration-guide.md); onboarding and policies are in [Partner Management](../platform/platform-services/partner-management/README.md). This guide links to both rather than repeating them.
 {% endhint %}
 
 {% hint style="info" %}
@@ -48,7 +48,7 @@ sequenceDiagram
   C-->>P: one signed response, status per source
 ```
 
-You never call the registries or `/validate` yourself. The Composite checks that you have a policy for the use case, then takes your consent (or asks it to find the one it holds) to the **Exchange Consent Manager** (the CM of the OpenAgriStack Exchange), with the use case's purpose and scopes and your policy's limits. The CM checks the consent against them (it knows no use cases and reads no policy) and issues **one signed consent token per registry**, limited to `grant ∩ the use case's scopes`. Each registry gets only its own consent token and validates it at **its own department CM**, which trusts the Exchange CM's consent tokens and applies its department's ceiling for the Composite. The Composite only routes, maps and signs; it stores nothing. See [consent](architecture/consent.md) and [data-sharing policies](architecture/data-sharing-policies.md).
+You never call the registries or `/validate` yourself. The Composite checks that you have a policy for the use case, then takes your consent (or asks it to find the one it holds) to the **Exchange Consent Manager** (the CM of the OAS Exchange), with the use case's purpose and scopes and your policy's limits. The CM checks the consent against them (it knows no use cases and reads no policy) and issues **one signed consent token per registry**, limited to `grant ∩ the use case's scopes`. Each registry gets only its own consent token and validates it at **its own department CM**, which trusts the Exchange CM's consent tokens and applies its department's ceiling for the Composite. The Composite only routes, maps and signs; it stores nothing. See [consent](architecture/consent.md) and [data-sharing policies](architecture/data-sharing-policies.md).
 
 ## What you need, and who sets it up
 
@@ -56,7 +56,7 @@ You never call the registries or `/validate` yourself. The Composite checks that
 | --- | --- | --- |
 | A signing key pair and a `kid` | You | [1](#step-1-generate-your-signing-key) |
 | Your partner record, public key and a **use-case policy per use case** you may call, in the Exchange's Partner Management | The Exchange's **partner manager** (PM administrator; no self-service yet) | [2](#step-2-get-onboarded-in-partner-management) |
-| The Composite's URL | The OpenAgriStack operator | [3](#step-3-discover-the-use-case) |
+| The Composite's URL | The OAS operator | [3](#step-3-discover-the-use-case) |
 
 ## Step 1 — Generate your signing key
 
@@ -188,7 +188,7 @@ The first two need the Composite's Exchange consent mode. The response names the
 
 ## Step 5 — Build and sign the consent
 
-Skip this step for a consent held in the Consent Manager. The consent is a **compact JWS** signed with your key, with **one grant per registry**. The claims are defined in the [Partner Integration Guide, step 5](../consent-management/partner-integration-guide.md#step-5-construct-the-consent-claims); for OpenAgriStack:
+Skip this step for a consent held in the Consent Manager. The consent is a **compact JWS** signed with your key, with **one grant per registry**. The claims are defined in the [Partner Integration Guide, step 5](../consent-management/partner-integration-guide.md#step-5-construct-the-consent-claims); for OAS:
 
 | Claim | Value | Rule |
 | --- | --- | --- |

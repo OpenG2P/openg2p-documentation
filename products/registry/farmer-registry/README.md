@@ -110,4 +110,4 @@ The Farmer Registry runs the platform's sanity smoke tests, from the platform's 
 
 ## In OpenAgriStack
 
-In [OpenAgriStack](../../../open-agri-stack/README.md), the Farmer Registry is the agriculture department's registry and holds the link between the Fayda FAN and the Farmer ID. Its role there: [Registries in OpenAgriStack](../../../open-agri-stack/registries/README.md). How it is set up for OpenAgriStack is in [OpenAgriStack → Deployment → Farmer Registry](../../../open-agri-stack/deployment/farmer-registry.md).
+In [OpenAgriStack (OAS)](../../../open-agri-stack/README.md), the Farmer Registry is the agriculture department's registry and holds the link between the Fayda FAN and the Farmer ID. Its role there: [Registries in OAS](../../../open-agri-stack/registries/README.md). How it is set up for OAS is in [OAS → Deployment → Farmer Registry](../../../open-agri-stack/deployment/farmer-registry.md).
