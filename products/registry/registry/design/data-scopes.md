@@ -162,7 +162,7 @@ Keeping the list private (signed partners only) is on the [roadmap](../../../../
 
 ## Where to see them
 
-* **The Composite console** (Agri Stack): **Registries**, one registry: every scope with its label, its fields, and the use-case sources that need it (required) or may use it (optional). See [Composite console](../../../../open-agri-stack/composite/console.md).
+* **The Composite console** (OpenAgriStack): **Registries**, one registry: every scope with its label, its fields, and the use-case sources that need it (required) or may use it (optional). See [Composite console](../../../../open-agri-stack/composite/console.md).
 * **Partner Management:** when a scope policy is written, the registry's scopes are offered as a checklist (read from the registry's catalogue).
 * **The registry's API:** `GET /partner/data_scopes` (above), as JSON.
 * **The registry's own docs:** a page per registry lists the scopes it ships, e.g. [Farmer Registry](../../farmer-registry/data-scopes.md).

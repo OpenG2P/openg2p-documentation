@@ -4,7 +4,7 @@ description: Where Livestock Registry releases and changelogs are published.
 
 # Versions
 
-Every version, with its changes: [Livestock Registry changelog](https://openg2p.github.io/versions/live-stock-registry/CHANGELOG.html). All OpenG2P components are indexed at [openg2p.github.io/versions](https://openg2p.github.io/versions/). Which version of each registry is in each Agri Stack release: [Agri Stack versions](../../../open-agri-stack/versions/README.md).
+Every version, with its changes: [Livestock Registry changelog](https://openg2p.github.io/versions/live-stock-registry/CHANGELOG.html). All OpenG2P components are indexed at [openg2p.github.io/versions](https://openg2p.github.io/versions/). Which version of each registry is in each OpenAgriStack release: [OpenAgriStack versions](../../../open-agri-stack/versions/README.md).
 
 ## Releases
 

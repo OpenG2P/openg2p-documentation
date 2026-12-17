@@ -1,6 +1,6 @@
 ---
 description: >-
-  The sample data a demo install of Agri Stack loads: where it comes from, the
+  The sample data a demo install of OpenAgriStack loads: where it comes from, the
   switch in each install, how the registries' samples line up, and why a
   production install loads none.
 ---

@@ -136,7 +136,7 @@ From the activities, the registry keeps four things up to date. Staff see them i
 It is recomputed after every change, including corrections, and its history is kept. A crop season's state is updated as each activity is saved; the season summary follows in the background, within seconds (every 20 seconds by default). It becomes **final** when an administrator locks the period in the register's **Settings**. A programme that pays on a season's figures should read final summaries.
 
 {% hint style="info" %}
-**Not built yet:** Insights maps on the reporting views, planned for [Agri Stack 1.1.0](../../../open-agri-stack/roadmap/README.md#agri-stack-1.1.0). The views are in place and need no refresh.
+**Not built yet:** Insights maps on the reporting views, planned for [OpenAgriStack 1.1.0](../../../open-agri-stack/roadmap/README.md#openagristack-1.1.0). The views are in place and need no refresh.
 {% endhint %}
 
 
@@ -228,6 +228,6 @@ The Crop Sown Registry is a thin extension of the Registry Platform. How domain 
 * **The Superset dashboard bundle** (`files/csr-dashboards.zip`, built by `scripts/build_dashboards.py`), which the platform chart's dashboards Job imports. The reporting views are plain SQL views created by db-seed; they need no refresh Job.
 * **Extra CI checks**, without Docker: the generated seed SQL matches `scripts/activity_definitions.py`, and every list and code the activity definitions use is in the shipped country pack (ETH).
 
-## In Agri Stack
+## In OpenAgriStack
 
-In [Agri Stack](../../../open-agri-stack/README.md), the Crop Sown Registry is the crop department's registry. The Agri Stack Composite reads its crop seasons and season summaries, with consent tokens from the Agri Stack Exchange, alongside the Farmer Registry. Its role there: [Registries in Agri Stack](../../../open-agri-stack/registries/README.md). How it is set up for Agri Stack is in [Agri Stack → Deployment → Crop Sown Registry](../../../open-agri-stack/deployment/crop-sown-registry.md).
+In [OpenAgriStack](../../../open-agri-stack/README.md), the Crop Sown Registry is the crop department's registry. The OpenAgriStack Composite reads its crop seasons and season summaries, with consent tokens from the OpenAgriStack Exchange, alongside the Farmer Registry. Its role there: [Registries in OpenAgriStack](../../../open-agri-stack/registries/README.md). How it is set up for OpenAgriStack is in [OpenAgriStack → Deployment → Crop Sown Registry](../../../open-agri-stack/deployment/crop-sown-registry.md).

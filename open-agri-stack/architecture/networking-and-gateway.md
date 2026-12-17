@@ -6,7 +6,7 @@ description: Ingress, gateway functions, networking.
 
 **Status: decided; built except where marked "to do".**
 
-The functions of an API gateway are fulfilled by the ingress of the [OpenG2P deployment](../../deployment/openg2p-deployment-model.md) (Nginx, Istio), through which partners reach Agri Stack as every OpenG2P service, and by the services themselves:
+The functions of an API gateway are fulfilled by the ingress of the [OpenG2P deployment](../../deployment/openg2p-deployment-model.md) (Nginx, Istio), through which partners reach OpenAgriStack as every OpenG2P service, and by the services themselves:
 
 | API gateway feature | In the OpenG2P deployment |
 | --- | --- |

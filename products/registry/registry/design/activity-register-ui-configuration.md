@@ -8,7 +8,7 @@ description: >-
 # Activity Register UI Configuration (Proposal)
 
 {% hint style="warning" %}
-**Status: proposed, not built;** planned for [Agri Stack 1.1.0](../../../../open-agri-stack/roadmap/#agri-stack-1.1.0). This page describes a design for the staff UI and the activity configuration. What exists today is in the table below and in [Activity register](../features/activity-register.md) and its [design](activity-register.md).
+**Status: proposed, not built;** planned for [OpenAgriStack 1.1.0](../../../../open-agri-stack/roadmap/#openagristack-1.1.0). This page describes a design for the staff UI and the activity configuration. What exists today is in the table below and in [Activity register](../features/activity-register.md) and its [design](activity-register.md).
 {% endhint %}
 
 ## The issue

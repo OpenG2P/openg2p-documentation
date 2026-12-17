@@ -4,7 +4,7 @@ description: The Exchange for any stack.
 
 # Generic Exchange
 
-**Status: decided, not built** ([Roadmap, Agri Stack 1.3.0](README.md#agri-stack-1.3.0)).
+**Status: decided, not built** ([Roadmap, OpenAgriStack 1.3.0](README.md#openagristack-1.3.0)).
 
 ## Why
 
@@ -17,9 +17,9 @@ The Composite, Partner Management (PM) and the Consent Manager (CM) work for any
 
 ## Stacks are content
 
-A stack (Agri Stack, a later Health stack) is a set of choices on top of the Exchange, delivered as content, not as a chart. There is no stack umbrella chart: registries live in their own namespaces and usually exist before the Exchange, and the Exchange already has its charts (Commons Services and the Composite).
+A stack (OpenAgriStack, a later Health stack) is a set of choices on top of the Exchange, delivered as content, not as a chart. There is no stack umbrella chart: registries live in their own namespaces and usually exist before the Exchange, and the Exchange already has its charts (Commons Services and the Composite).
 
-| Pack | Loaded by | Agri Stack contents |
+| Pack | Loaded by | OpenAgriStack contents |
 | --- | --- | --- |
 | **Exchange pack** | The Composite chart (a ConfigMap built from the folder, or an OCI or image artifact) | Registries (controller ID, standard or profile, connector options); connector profiles; use cases |
 | **Catalogue pack** | Master Data (the country pack, as today) | The Agri catalogue and scope codes |

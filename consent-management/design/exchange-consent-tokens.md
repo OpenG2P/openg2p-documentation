@@ -1,13 +1,13 @@
 ---
 description: >-
-  Agri Stack Exchange — one Consent Manager codebase in two roles: the Exchange
+  OpenAgriStack Exchange — one Consent Manager codebase in two roles: the Exchange
   CM issues signed consent tokens (applying the terms the Composite sends), a
   department CM accepts them from a trusted issu
 ---
 
-# Exchange consent tokens (Agri Stack Exchange)
+# Exchange consent tokens (OpenAgriStack Exchange)
 
-In [Agri Stack across departments](../../open-agri-stack/architecture/) a partner (e.g. a bank) onboards and the farmer consents **only at the Exchange** (the data exchange layer, `agrix`), while each department registry (`trial`, `dept1`) still decides at its own boundary through its own Consent Manager. The link between the two is a **consent token** (called _receipt_ in the API and settings): a short-lived JWS the Exchange CM signs for one registry and one query, which the department CM verifies and evaluates against the policy its own Partner Management holds for the Composite. It is not the long-lived [consent receipt](data-model.md#consent-receipt-kantara-iso-27560) document (Kantara / ISO 27560) the CM keeps as the record of a consent (all four terms side by side: [key terms](./#key-terms)).
+In [OpenAgriStack across departments](../../open-agri-stack/architecture/) a partner (e.g. a bank) onboards and the farmer consents **only at the Exchange** (the data exchange layer, `agrix`), while each department registry (`trial`, `dept1`) still decides at its own boundary through its own Consent Manager. The link between the two is a **consent token** (called _receipt_ in the API and settings): a short-lived JWS the Exchange CM signs for one registry and one query, which the department CM verifies and evaluates against the policy its own Partner Management holds for the Composite. It is not the long-lived [consent receipt](data-model.md#consent-receipt-kantara-iso-27560) document (Kantara / ISO 27560) the CM keeps as the record of a consent (all four terms side by side: [key terms](./#key-terms)).
 
 Everything here is **opt-in and off by default**. With the settings empty, as in every standalone install, none of it runs. Settings: [Deployment](../deployment/#exchange-optional).
 

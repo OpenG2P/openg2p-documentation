@@ -1,13 +1,13 @@
 ---
 description: >-
-  Why Agri Stack is designed the way it is: the Exchange and the Composite (the
+  Why OpenAgriStack is designed the way it is: the Exchange and the Composite (the
   Account Aggregator pattern), independent registries, policies in Partner
   Management and consent in the Consent Manager, ho
 ---
 
 # Design Decisions
 
-This page logs Agri Stack's key design decisions: what was chosen and why. The design itself is in [Architecture](architecture/).
+This page logs OpenAgriStack's key design decisions: what was chosen and why. The design itself is in [Architecture](architecture/).
 
 | # | Decision                                                                                                                                                        |
 | - | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -29,11 +29,11 @@ This page logs Agri Stack's key design decisions: what was chosen and why. The d
 
 ## 2. The Account Aggregator pattern, with a Composite that keeps no data
 
-**Decision.** The Exchange follows the pattern of India's Account Aggregator framework (DEPA): one consent from the person covers several data providers, the exchange in the middle holds no data, and each provider enforces access itself. Agri Stack's providers are the departments' registries, each checking the consent token at its own Consent Manager. Like an Account Aggregator, the Exchange stores no data from the providers: it keeps consents, partners' keys and policies, and audit records, as an Account Aggregator keeps consent artefacts and logs. The difference is that an Account Aggregator is **data-blind**: the data is encrypted end to end for the requester, so it cannot read what it passes on, and the requester gets each provider's data separately and combines it itself. The Composite reads the registries' answers to **combine** them into one signed response for the partner, and keeps none of them.
+**Decision.** The Exchange follows the pattern of India's Account Aggregator framework (DEPA): one consent from the person covers several data providers, the exchange in the middle holds no data, and each provider enforces access itself. OpenAgriStack's providers are the departments' registries, each checking the consent token at its own Consent Manager. Like an Account Aggregator, the Exchange stores no data from the providers: it keeps consents, partners' keys and policies, and audit records, as an Account Aggregator keeps consent artefacts and logs. The difference is that an Account Aggregator is **data-blind**: the data is encrypted end to end for the requester, so it cannot read what it passes on, and the requester gets each provider's data separately and combines it itself. The Composite reads the registries' answers to **combine** them into one signed response for the partner, and keeps none of them.
 
 **Why.**
 
-* **Fits access to credit.** Account Aggregator was built for lenders getting a person's data from many providers with one consent, which is Agri Stack's main use case (a bank's loan profile of a farmer).
+* **Fits access to credit.** Account Aggregator was built for lenders getting a person's data from many providers with one consent, which is OpenAgriStack's main use case (a bank's loan profile of a farmer).
 * **One consent, many registries.** The farmer consents once; the partner does not deal with each department.
 * **Providers stay in control.** Each registry decides what it releases; the Exchange cannot widen it.
 * **Combining over data-blind routing.** A data-blind router is easier to trust, but every partner would then have to combine the results itself. A use case defines one answer (for example, a loan profile), so the Composite combines it, and keeps no copy: it would otherwise be a second system of record to protect.
@@ -77,7 +77,7 @@ Account Aggregator itself is a framework, not software to deploy; its consent ar
 * **Two cycles at the Exchange.**
   * The Composite reads the partner's use-case policy from the Exchange PM, then calls the Exchange CM, which reads the same policy from PM again. One policy is enforced in two places, each with its own cache.
   * The Composite calls the Exchange CM to validate, and the CM calls the Composite back for the use case's purpose and scopes.
-* **Consent is made for a use case.** The Exchange CM records a consent for a use case (`name@major`), so the CM depends on an Agri Stack concept, while in the departments a consent is for a purpose and data scopes.
+* **Consent is made for a use case.** The Exchange CM records a consent for a use case (`name@major`), so the CM depends on an OpenAgriStack concept, while in the departments a consent is for a purpose and data scopes.
 
 **Decision.** Only the Composite and Partner Management know what a use case is; the Consent Manager is a generic consent service, the same at the Exchange and in the departments.
 

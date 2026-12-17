@@ -108,6 +108,6 @@ The Farmer Registry turns on the platform's [Agent Portal](../registry/features/
 
 The Farmer Registry runs the platform's sanity smoke tests, from the platform's own image, after every install and upgrade ([Testing & the sanity suite](../registry/deployment/testing-and-sanity-suite.md)). It adds no tests of its own to them.
 
-## In Agri Stack
+## In OpenAgriStack
 
-In [Agri Stack](../../../open-agri-stack/README.md), the Farmer Registry is the agriculture department's registry and holds the link between the Fayda FAN and the Farmer ID. Its role there: [Registries in Agri Stack](../../../open-agri-stack/registries/README.md). How it is set up for Agri Stack is in [Agri Stack → Deployment → Farmer Registry](../../../open-agri-stack/deployment/farmer-registry.md).
+In [OpenAgriStack](../../../open-agri-stack/README.md), the Farmer Registry is the agriculture department's registry and holds the link between the Fayda FAN and the Farmer ID. Its role there: [Registries in OpenAgriStack](../../../open-agri-stack/registries/README.md). How it is set up for OpenAgriStack is in [OpenAgriStack → Deployment → Farmer Registry](../../../open-agri-stack/deployment/farmer-registry.md).

@@ -45,7 +45,7 @@ A **consent template** is what a consent can be made from: a code, a title, a pu
 | What is a consent for? | A purpose and scopes per registry, as everywhere. |
 | What is the template code on a consent? | A label: it does not decide whether a request is allowed. Its one effect: a consent made from a template is used only through the token presenter (the Composite), so a [lookup at a registry](verification-and-enforcement.md#consent-by-lookup-at-a-registry) skips it. |
 | How is a consent found when the caller sends none? | By partner, subject and **purpose**: the most recent active one. |
-| Where do templates come from at the Agri Stack Exchange? | The Composite publishes each use case granted to the partner as a template ([Consent](../../open-agri-stack/architecture/consent.md#consent-templates)). |
+| Where do templates come from at the OpenAgriStack Exchange? | The Composite publishes each use case granted to the partner as a template ([Consent](../../open-agri-stack/architecture/consent.md#consent-templates)). |
 | Source down? | No consent can be made from a template (`503`, fail closed). |
 
 ## Pages
@@ -57,7 +57,7 @@ A **consent template** is what a consent can be made from: a code, a title, a pu
 | [Verification &amp; enforcement](verification-and-enforcement.md) | The primary flow: the three ways to present a consent, the validation pipeline, how a policy is applied, caller-terms mode, consent by lookup. |
 | [Partner Management integration](partner-management-integration.md) | How the CM reads keys and policies from PM: partner IDs, calls, caching, failing closed. |
 | [Registry integration](registry-integration.md) | The PEP side: where the consent sits in a DCI search, subject and field enforcement, registry settings. |
-| [Exchange consent tokens](exchange-consent-tokens.md) | Agri Stack Exchange (opt-in): the Exchange CM issues tokens; a department CM accepts them. |
+| [Exchange consent tokens](exchange-consent-tokens.md) | OpenAgriStack Exchange (opt-in): the Exchange CM issues tokens; a department CM accepts them. |
 | [Consent lifecycle](consent-lifecycle.md) | Origination (request, authenticate, approve), revocation and expiry. |
 | [Consent collection](consent-collection.md) | How a subject gives consent: the scenarios, national-ID login, identifiers, the partner's copy, the Partner Consent Portal. |
 | [Security &amp; trust](security-and-trust.md) | Keys and signing, replay protection, caller authentication, threat model. |

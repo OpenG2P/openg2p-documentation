@@ -154,7 +154,7 @@ staffPortalApi:
       name: Agri Stack Composite
 ```
 
-Commons Services fills this from its Exchange Role ([Agri Stack](../../../open-agri-stack/deployment/README.md#what-connects-the-installs)).
+Commons Services fills this from its Exchange Role ([OpenAgriStack](../../../open-agri-stack/deployment/README.md#what-connects-the-installs)).
 
 ### Routing
 

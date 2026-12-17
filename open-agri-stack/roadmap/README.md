@@ -4,11 +4,11 @@ description: What comes next, by version.
 
 # Roadmap
 
-What is still to be built in Agri Stack after 1.0.0, the first production release: 1.1.0, then 1.2.0 and 1.3.0. Agri Stack 1.1.0 items link to their Jira tickets. Each later item says what is to be done and where its design stands: a design page, the approach already decided, or "not designed yet". Country data and registry settings are set by the system integrator for each rollout and are not listed here.
+What is still to be built in OpenAgriStack after 1.0.0, the first production release: 1.1.0, then 1.2.0 and 1.3.0. OpenAgriStack 1.1.0 items link to their Jira tickets. Each later item says what is to be done and where its design stands: a design page, the approach already decided, or "not designed yet". Country data and registry settings are set by the system integrator for each rollout and are not listed here.
 
 The longer designs are on their own pages: [Generic Exchange](generic-exchange.md), [Interoperability with OAN (Beckn)](oan-interoperability.md), [Registry Data Sync](registry-data-sync.md), [API Metering and Billing](api-metering.md) and [Registry Effectiveness](registry-effectiveness.md).
 
-## Agri Stack 1.1.0
+## OpenAgriStack 1.1.0
 
 The details of each item are in its Jira ticket.
 
@@ -34,7 +34,7 @@ The details of each item are in its Jira ticket.
 * **Register lists with each register's own column labels** — every list shows the labels its register configures, without repeating the name and ID columns or dropping configured ones; Livestock's shared column names (ID, Name, Area) can then go. ([G2P-6055](https://openg2p.atlassian.net/browse/G2P-6055))
 * **Composite console sessions refresh silently** — a staff session on the Exchange stays signed in past the access-token lifetime, instead of going back through sign-in. ([G2P-6056](https://openg2p.atlassian.net/browse/G2P-6056))
 
-## Agri Stack 1.2.0
+## OpenAgriStack 1.2.0
 
 Farmers and partners, many departments, conveniences.
 
@@ -90,14 +90,14 @@ Farmers and partners, many departments, conveniences.
 
   *Design:* decided for the console items; the rest not designed yet.
 
-## Agri Stack 1.3.0
+## OpenAgriStack 1.3.0
 
-Not needed in Agri Stack right away: the Open Agri Network and other stacks, analytics and land, finer consent and trust.
+Not needed in OpenAgriStack right away: the Open Agri Network and other stacks, analytics and land, finer consent and trust.
 
 ### The Open Agri Network and other stacks
 
 * **Interoperability with OAN (Beckn)** — the Composite as a provider node on the Open Agri Network. *Design:* [Interoperability with OAN](oan-interoperability.md).
-* **Data from partners through the Composite** — partners (e.g. on OAN) send data back into Agri Stack through the Composite only, which routes it to the registries; partners make no arrangement with each registry. *Design:* open; everything is still to be designed.
+* **Data from partners through the Composite** — partners (e.g. on OAN) send data back into OpenAgriStack through the Composite only, which routes it to the registries; partners make no arrangement with each registry. *Design:* open; everything is still to be designed.
 * **Generic Exchange** — generic names in place of Agri ones (one coordinated release), stacks as packs (`agri-stack` holding content only), connectors per registry for other standards, use cases from criteria and a field picker. *Design:* [Generic Exchange](generic-exchange.md).
 * **Sources that are not registries** — e.g. the G2P Bridge (a beneficiary's payments) or PBMS, read by the Composite: a source type for a REST API (request template, response mapping), its data scopes defined at the Exchange, and consent (or another legal basis) checked by the Exchange Consent Manager; the source trusts the Composite as a service. *Depends on:* each source's API to search by a beneficiary's ID for a signed, allowed partner (the G2P Bridge has none today). *Design:* not designed yet.
 
@@ -105,7 +105,7 @@ Not needed in Agri Stack right away: the Open Agri Network and other stacks, ana
 
 * **Registry effectiveness figures** — per registry and season, four shares rather than counts of records: **coverage** (records out of the eligible farmers or plots: the denominator comes from outside the registry, e.g. the land records or the plots chosen for the crop survey), **quality** (records complete, verified, correctly linked and updated within their timeline), **usage** (records used in a successful service: the Composite's `ok` answers per use case and per record, not API calls or failed ones) and **trust** (from an independent farmer survey, outside the software), and their product, as in the [Trust-Adjusted Registry Effectiveness Index (TAREI)](https://www.linkedin.com/pulse/agristack-trust-adjusted-registry-effectiveness-index-chawla-ias-xrpbc/) proposed for India's AgriStack. Each share broken down by gender, location, holding size and farmer category. *Design:* the study in [Registry Effectiveness](registry-effectiveness.md); not designed yet. *Depends on:* dashboards and cross-registry figures; attestation on records (for quality).
 * **Open aggregate data** — the effectiveness figures and other non-personal aggregates (by district, crop, season) published openly, e.g. in the public catalogue. *Design:* not designed yet. *Depends on:* registry effectiveness figures; public catalogue on the internet.
-* **Map Registry** — a registry of land parcels with their surveyed polygons and a unique parcel ID, kept by the land or survey department; the Farmer Registry and the Crop Sown Registry then refer to parcels by that ID instead of holding their own shapes (today the Farmer Registry holds each farmer's land parcels). India's AgriStack has this as its third registry (geo-referenced village maps, parcels identified by ULPIN), beside the Farmer Registry and the Crop Sown Registry. Includes an accuracy tier per parcel, since some uses (soil sampling) need only a point and others (insurance on boundaries) need surveyed boundaries. *Design:* why, in [Registry Effectiveness](registry-effectiveness.md#indias-registries-and-agri-stacks); not designed yet; land ownership as events (Phase 1) would then be recorded on its parcels.
+* **Map Registry** — a registry of land parcels with their surveyed polygons and a unique parcel ID, kept by the land or survey department; the Farmer Registry and the Crop Sown Registry then refer to parcels by that ID instead of holding their own shapes (today the Farmer Registry holds each farmer's land parcels). India's AgriStack has this as its third registry (geo-referenced village maps, parcels identified by ULPIN), beside the Farmer Registry and the Crop Sown Registry. Includes an accuracy tier per parcel, since some uses (soil sampling) need only a point and others (insurance on boundaries) need surveyed boundaries. *Design:* why, in [Registry Effectiveness](registry-effectiveness.md#indias-registries-and-openagristacks); not designed yet; land ownership as events (Phase 1) would then be recorded on its parcels.
 * **Crop records checked against the parcel and imagery** — a crop survey record's location checked to lie within its parcel's polygon, and each season's crop records compared with a satellite crop map, so field checks go to the plots where they disagree. *Design:* not designed yet. *Depends on:* Map Registry (for the parcel polygons).
 * **Land ownership as events** — transfers, inheritance and tenure changes recorded as dated events with history and evidence (an activity register on land parcels, or events on the Farmer Registry's land records). *Design:* not designed yet; the [activity register](../../products/registry/registry/features/activity-register.md) is the likely mechanism.
 

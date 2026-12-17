@@ -17,7 +17,7 @@ The livestock department needs to know which animals there are, whose they are, 
 
 The **OpenG2P Livestock Registry** keeps it. It is a reference registry: generic fields and lists that a system integrator customises for a country ([Customisation](customisation.md)).
 
-It is built on the [OpenG2P Registry Platform](../registry/README.md), like the other Agri Stack registries, and combines the platform's two register kinds: **entity registers** for the animals and the vets, and an **[activity register](../registry/features/activity-register.md)** for what happens to the animals. How each kind works (append-only activities, contexts, current state, corrections, participants) is in the activity register [feature](../registry/features/activity-register.md) and [design](../registry/design/activity-register.md) pages; this page says what the Livestock Registry puts in them.
+It is built on the [OpenG2P Registry Platform](../registry/README.md), like the other OpenAgriStack registries, and combines the platform's two register kinds: **entity registers** for the animals and the vets, and an **[activity register](../registry/features/activity-register.md)** for what happens to the animals. How each kind works (append-only activities, contexts, current state, corrections, participants) is in the activity register [feature](../registry/features/activity-register.md) and [design](../registry/design/activity-register.md) pages; this page says what the Livestock Registry puts in them.
 
 ## At a glance
 

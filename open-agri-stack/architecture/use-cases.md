@@ -10,7 +10,7 @@ Through the Exchange, farmer data is shared **only through use cases**. A partne
 
 ## What a use case is
 
-A **use case** is a named, versioned definition of one kind of data request, published in the [Composite](../composite/README.md) by the Agri Stack operator. For example `loan-profile@1`, a farmer's loan profile. It says:
+A **use case** is a named, versioned definition of one kind of data request, published in the [Composite](../composite/README.md) by the OpenAgriStack operator. For example `loan-profile@1`, a farmer's loan profile. It says:
 
 * **Why:** its purpose (e.g. credit assessment), which the farmer's consent must match.
 * **About whom:** the farmer's ID it takes (the Farmer ID, or the national ID) and any parameters (e.g. a crop season).

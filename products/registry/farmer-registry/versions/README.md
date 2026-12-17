@@ -4,7 +4,7 @@ description: Where Farmer Registry releases and changelogs are published.
 
 # Versions
 
-Every version, with its changes: [Farmer Registry changelog](https://openg2p.github.io/versions/farmer-registry/CHANGELOG.html). All OpenG2P components are indexed at [openg2p.github.io/versions](https://openg2p.github.io/versions/). Which version of each registry is in each Agri Stack release: [Agri Stack versions](../../../../open-agri-stack/versions/README.md).
+Every version, with its changes: [Farmer Registry changelog](https://openg2p.github.io/versions/farmer-registry/CHANGELOG.html). All OpenG2P components are indexed at [openg2p.github.io/versions](https://openg2p.github.io/versions/). Which version of each registry is in each OpenAgriStack release: [OpenAgriStack versions](../../../../open-agri-stack/versions/README.md).
 
 ## Releases
 

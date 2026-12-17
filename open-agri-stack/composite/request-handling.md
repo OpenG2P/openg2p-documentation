@@ -93,7 +93,7 @@ Settings: `AGRI_COMPOSITE_UNKNOWN_SENDER_LOOKUPS_PER_SECOND` (`0` turns the limi
 
 ## Consent mode
 
-The consent mode is a service setting, `exchange` by default, as on the Agri Stack Exchange ([setting it](../deployment/composite-chart-settings.md#consent-mode-and-the-exchange-cm)). Each registry receives its **own consent token** from the Exchange CM, not the partner's consent. The partner onboards and is granted use cases only at the Exchange (its PM); only the Composite reads those grants. Each department CM trusts the Exchange CM's consent tokens and applies the Composite's scope policy in the department's PM.
+The consent mode is a service setting, `exchange` by default, as on the OpenAgriStack Exchange ([setting it](../deployment/composite-chart-settings.md#consent-mode-and-the-exchange-cm)). Each registry receives its **own consent token** from the Exchange CM, not the partner's consent. The partner onboards and is granted use cases only at the Exchange (its PM); only the Composite reads those grants. Each department CM trusts the Exchange CM's consent tokens and applies the Composite's scope policy in the department's PM.
 
 After the partner checks (steps 1–4 above), the Composite calls the Exchange CM's `POST /consent/v1/validate` with:
 

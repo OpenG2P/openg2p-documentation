@@ -5,7 +5,7 @@ description: Measuring whether the registries are accurate, used and trusted, no
 # Registry Effectiveness
 
 {% hint style="warning" %}
-**Status: proposal, not built.** This page studies the Trust-Adjusted Registry Effectiveness Index proposed for India's AgriStack, compares India's registries with Agri Stack's, and says what Agri Stack would need to measure the same. The resulting work is listed in the [Roadmap](README.md#agri-stack-1.1.0).
+**Status: proposal, not built.** This page studies the Trust-Adjusted Registry Effectiveness Index proposed for India's AgriStack, compares India's registries with OpenAgriStack's, and says what OpenAgriStack would need to measure the same. The resulting work is listed in the [Roadmap](README.md#openagristack-1.1.0).
 {% endhint %}
 
 ## The index
@@ -67,11 +67,11 @@ The Map Registry has the highest coverage and the lowest score, because of quali
 
 Comments on the article add: **land rights integrity** as a fifth factor (a mapped parcel is not a secure title, and a registered farmer does not prove ownership or cultivation rights); **satellite checks** of the crop records against imagery every season, so field teams visit only the plots where they disagree; and **open aggregate data** at district level, as the USDA publishes its Cropland Data Layer.
 
-## India's registries and Agri Stack's
+## India's registries and OpenAgriStack's
 
 India's AgriStack has three foundational registries: the **Farmer Registry**, the **Crop Sown Registry** (filled by the Digital Crop Survey) and the **Map Registry**, the geo-referenced village maps: every cadastral parcel as a surveyed polygon with a unique land parcel ID (ULPIN, "Bhu-Aadhaar"). The Farmer Registry links a farmer to parcels, and the Crop Sown Registry records what is sown on each parcel each season.
 
-| India's AgriStack | Agri Stack (reference) |
+| India's AgriStack | OpenAgriStack (reference) |
 | --- | --- |
 | Farmer Registry | [Farmer Registry](../deployment/farmer-registry.md): farmers, and their land parcels with shapes (GeoJSON) |
 | Crop Sown Registry | [Crop Sown Registry](../deployment/crop-sown-registry.md): crops sown per season, as activities |
@@ -80,11 +80,11 @@ India's AgriStack has three foundational registries: the **Farmer Registry**, th
 
 Keeping parcels inside the Farmer Registry is simpler for a first deployment, but it ties a parcel to whoever registered it: a parcel owned by two farmers, or cultivated by a tenant, is recorded twice or not at all, and the land or survey department, which is the authority for boundaries, has no registry of its own. A separate Map Registry, kept by that department, gives every parcel one ID that the Farmer Registry (ownership, tenancy) and the Crop Sown Registry (crops) refer to. It is on the roadmap as **Map Registry**.
 
-## How it applies to Agri Stack
+## How it applies to OpenAgriStack
 
-Each part of the index and its counterpart in Agri Stack. Status: **exists**, **partial** or **missing**.
+Each part of the index and its counterpart in OpenAgriStack. Status: **exists**, **partial** or **missing**.
 
-| In the index | In Agri Stack | Status |
+| In the index | In OpenAgriStack | Status |
 | --- | --- | --- |
 | **Registries** | | |
 | Farmer Registry | [Farmer Registry](../deployment/farmer-registry.md) | Exists |
@@ -124,8 +124,8 @@ The trust survey, the eligible populations and the choice of services that count
 | --- | --- | --- | --- | --- |
 | 1 | Load the denominators per location and season: eligible farmers, and the plots chosen for the crop survey | Catalogue datasets (Master Data), read by the reporting views | — | Registry effectiveness figures |
 | 2 | Set a timeline per kind of record or change (e.g. ownership change within 30 days) and flag records past it in the reporting views | Registry platform (reporting views, registry settings) | — | Registry effectiveness figures |
-| 3 | One verification model for entity and activity records: who verified, when, with what evidence; reset on change | Registry platform | — | [Attestation on records](README.md#agri-stack-1.2.0) |
-| 4 | Check links across registries: a crop record's farmer exists in the Farmer Registry (and, later, its parcel in the Map Registry) | Crop Sown Registry, calling the Farmer Registry | Sharing on a mandate | [Sharing on a mandate](README.md#agri-stack-1.1.0) |
+| 3 | One verification model for entity and activity records: who verified, when, with what evidence; reset on change | Registry platform | — | [Attestation on records](README.md#openagristack-1.2.0) |
+| 4 | Check links across registries: a crop record's farmer exists in the Farmer Registry (and, later, its parcel in the Map Registry) | Crop Sown Registry, calling the Farmer Registry | Sharing on a mandate | [Sharing on a mandate](README.md#openagristack-1.1.0) |
 | 5 | Count usage per farmer: join the Composite's successful answers with the consents used, by request ID, per use case and period | Composite, Exchange Consent Manager, Audit Manager | Request ID end to end | Registry effectiveness figures |
 | 6 | Effectiveness dashboards: C, Q, U per registry and season, the survey's T loaded per district, the product; broken down by gender, location, holding size (derived from parcels) and farmer category | Superset at the Exchange or an analytics layer | 1, 2, 3, 5; dashboards and cross-registry figures | Registry effectiveness figures |
 | 7 | Load the trust survey results (share trusting, per registry and district) so the dashboards can combine them | Dashboards (a simple upload or dataset) | 6 | Registry effectiveness figures |
@@ -136,4 +136,4 @@ The trust survey, the eligible populations and the choice of services that count
 | 12 | Ownership and tenancy as dated events with evidence, on parcels | Map Registry or Farmer Registry (activity register) | 10 (preferably) | [Land ownership as events](README.md#analytics-and-land) |
 | 13 | Publish the factors and other non-personal aggregates by district, crop and season | Public catalogue | 6; public catalogue on the internet | Open aggregate data |
 
-The roadmap items are in [Agri Stack 1.2.0](README.md#agri-stack-1.2.0) (farmer access, corrections and grievances) and [Agri Stack 1.3.0](README.md#agri-stack-1.3.0) (the rest).
+The roadmap items are in [OpenAgriStack 1.2.0](README.md#openagristack-1.2.0) (farmer access, corrections and grievances) and [OpenAgriStack 1.3.0](README.md#openagristack-1.3.0) (the rest).

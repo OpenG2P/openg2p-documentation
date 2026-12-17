@@ -18,7 +18,7 @@ Good practice limits requests in up to three places. Each catches what the other
 
 The identity-aware edge layer is **not possible today**: partners sign inside the request body (a detached JWS over the envelope, `header.sender_id`), which the gateway cannot verify. Only the Composite, which checks the signature against [Partner Management](../../platform/platform-services/partner-management/README.md), knows who is calling.
 
-## What Agri Stack does
+## What OpenAgriStack does
 
 1. **Per client IP at the public nginx** (production). The internet-facing nginx in front of the Composite's host limits each client IP (`limit_req` on `$binary_remote_addr`), caps the request size and closes slow clients. It is the first and cheapest layer, and the only one that keeps one noisy client from using up the gateway limit below, which all partners share. Not part of a chart: set up with the host's nginx server block ([Production: nginx in front of the Composite](../deployment/production.md#nginx-in-front-of-the-composite)).
 2. **Edge limit at the ingress gateway.** The Composite chart adds a local rate limit (Envoy token bucket) on the Composite's use-case route (`/composite/v1/use-cases`) at the shared Istio ingress gateway. It counts all partners together, per gateway pod. Over the limit the gateway answers `429` with the header `x-local-rate-limit: true` (plain text, not a signed envelope). **Off by default** (120 requests per minute when on): the filter has to live in the gateway's namespace, `istio-system`, which a user limited to their own namespace cannot write. How to do this within a namespace is open. To turn it on: [Production: edge rate limit](../deployment/production.md#edge-rate-limit).

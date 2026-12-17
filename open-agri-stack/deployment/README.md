@@ -1,10 +1,10 @@
 ---
-description: Installing Agri Stack.
+description: Installing OpenAgriStack.
 ---
 
 # Deployment
 
-Agri Stack is installed from the OpenG2P Helm charts, through Rancher. These pages are the install steps. How the parts work together: [Architecture](../architecture/README.md). Managing partners and keys once it runs: [Administration](../administration/README.md).
+OpenAgriStack is installed from the OpenG2P Helm charts, through Rancher. These pages are the install steps. How the parts work together: [Architecture](../architecture/README.md). Managing partners and keys once it runs: [Administration](../administration/README.md).
 
 ## Example topology
 
@@ -70,7 +70,7 @@ Each Partner Management reads the Composite's keys when it needs them, so the de
 
 ## Installing a chart on Rancher
 
-Every chart of Agri Stack (Commons Base, Commons Services, each registry, the Composite) is installed the same way in Rancher:
+Every chart of OpenAgriStack (Commons Base, Commons Services, each registry, the Composite) is installed the same way in Rancher:
 
 1. **Apps → Charts**, in the install's namespace; pick the chart and its version, and name the release.
 2. Tick **Customize Helm options before install**, then **Next**.
@@ -78,7 +78,7 @@ Every chart of Agri Stack (Commons Base, Commons Services, each registry, the Co
 4. Set the chart's fields (each install's page lists them), then **Install**.
 
 {% hint style="warning" %}
-**Pick the version; don't take Rancher's default.** Rancher preselects the highest version of a chart, and a stable release such as Commons `2.3.4` sorts above every `0.0.0-develop.N`, so the default can be an older line than the one Agri Stack needs. Install Commons Base and Commons Services at the **same** version, the one in the [release notes](../versions/1.0.0.md#the-agri-stack-bundle). A mismatch fails in odd places: a Commons Services of the develop line on a Commons Base `2.3.4`, for example, leaves ODK Central's backend in `CreateContainerConfigError` (`secret "commons-s3" not found`), because the older Commons Base names the object-store secret `commons-minio`. To fix it, upgrade Commons Base to the same version as Commons Services: its S3 setup Job copies the keys into `commons-s3` ([Commons Helm chart](../../deployment/openg2p-commons-helm-chart.md)).
+**Pick the version; don't take Rancher's default.** Rancher preselects the highest version of a chart, and a stable release such as Commons `2.3.4` sorts above every `0.0.0-develop.N`, so the default can be an older line than the one OpenAgriStack needs. Install Commons Base and Commons Services at the **same** version, the one in the [release notes](../versions/1.0.0.md#the-openagristack-bundle). A mismatch fails in odd places: a Commons Services of the develop line on a Commons Base `2.3.4`, for example, leaves ODK Central's backend in `CreateContainerConfigError` (`secret "commons-s3" not found`), because the older Commons Base names the object-store secret `commons-minio`. To fix it, upgrade Commons Base to the same version as Commons Services: its S3 setup Job copies the keys into `commons-s3` ([Commons Helm chart](../../deployment/openg2p-commons-helm-chart.md)).
 {% endhint %}
 
 {% hint style="info" %}

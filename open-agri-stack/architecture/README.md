@@ -1,12 +1,12 @@
 ---
-description: How Agri Stack is put together.
+description: How OpenAgriStack is put together.
 ---
 
 # Architecture
 
-**Registries are distributed.** Agri Stack does not assume that all registries sit in one department or one system. Each department runs its own registry, in its own install and often its own cluster, for its own work, and stays in control of its data. The **Exchange** is one more install above them: it lets a partner onboard once and use one farmer consent across several registries, without centralising any data. A registry works the same with or without the Exchange.
+**Registries are distributed.** OpenAgriStack does not assume that all registries sit in one department or one system. Each department runs its own registry, in its own install and often its own cluster, for its own work, and stays in control of its data. The **Exchange** is one more install above them: it lets a partner onboard once and use one farmer consent across several registries, without centralising any data. A registry works the same with or without the Exchange.
 
-<figure><img src="../../.gitbook/assets/open-agri-stack-components.svg" alt="Agri Stack in layers: the partner on top; the Exchange, its own install behind its own ingress (Partner Consent Portal, Composite, eSignet, Consent Manager, Partner Management, catalogue, Audit Manager); below it the departments, each running its registry install behind its own ingress with its own Consent Manager, Partner Management, catalogue and Audit Manager (Department A: Farmer Registry; Department B: Crop Sown Registry). Paths: A, a partner uses one registry directly; B1 to B6, distributed registries through the Composite; C, one registry as a partner of another"><figcaption><p>Components of Agri Stack, across departments</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/open-agri-stack-components.svg" alt="OpenAgriStack in layers: the partner on top; the Exchange, its own install behind its own ingress (Partner Consent Portal, Composite, eSignet, Consent Manager, Partner Management, catalogue, Audit Manager); below it the departments, each running its registry install behind its own ingress with its own Consent Manager, Partner Management, catalogue and Audit Manager (Department A: Farmer Registry; Department B: Crop Sown Registry). Paths: A, a partner uses one registry directly; B1 to B6, distributed registries through the Composite; C, one registry as a partner of another"><figcaption><p>Components of OpenAgriStack, across departments</p></figcaption></figure>
 
 ## The Exchange
 
@@ -38,7 +38,7 @@ Registries are joined on the farmer's Farmer ID; the national ID only authentica
 
 Each install is a namespace on Kubernetes, installed with the OpenG2P Helm charts. A department runs its own cluster; the Exchange runs in its own or shares one. The ingress of each cluster (Nginx, Istio) is the API gateway: TLS, routing and edge limits. Each service checks the caller's signature against its Partner Management, and the Composite enforces per-partner rate limits ([API Gateway](networking-and-gateway.md)). Installs call each other only over public hostnames with signed requests; staff portals can stay on an internal gateway. Installing: [Deployment](../deployment/README.md).
 
-## Who uses Agri Stack
+## Who uses OpenAgriStack
 
 The people and systems that use the installs above, and where each of them comes in:
 

@@ -66,7 +66,7 @@ already handled.
 ## 3. Bulk sample data — for testing, not for production
 
 A registry chart can ship a bulk generator: a large volume of invented records
-so that dashboards and maps have something to show. The Agri Stack registries
+so that dashboards and maps have something to show. The OpenAgriStack registries
 have none; their demos use sample data.
 
 ```yaml
