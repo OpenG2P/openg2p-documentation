@@ -23,7 +23,7 @@ What each module does: [Architecture](../architecture/README.md).
 
 | Module | Charts | Installed in | Source code | Versions and change log |
 | --- | --- | --- | --- | --- |
-| Composite | `openg2p-agri-composite` | The Exchange | [OpenG2P/agri-stack](https://github.com/OpenG2P/agri-stack) | [agri-stack](https://openg2p.github.io/versions/agri-stack/CHANGELOG.html) |
+| Composite | `openg2p-agri-composite` | The Exchange | [OpenG2P/open-agri-stack](https://github.com/OpenG2P/open-agri-stack) | [open-agri-stack](https://openg2p.github.io/versions/open-agri-stack/CHANGELOG.html) |
 | Commons | `openg2p-commons-base`, `openg2p-commons-services` | The Exchange and every department | [OpenG2P/commons](https://github.com/OpenG2P/commons) | [commons](https://openg2p.github.io/versions/commons/CHANGELOG.html) |
 | Farmer Registry | `openg2p-farmer-registry` | Agriculture Department (`trial`) | [OpenG2P/farmer-registry](https://github.com/OpenG2P/farmer-registry) | [farmer-registry](https://openg2p.github.io/versions/farmer-registry/CHANGELOG.html) |
 | Crop Sown Registry | `openg2p-crop-sown-registry` | Crops Department (`dept1`) | [OpenG2P/crop-sown-registry](https://github.com/OpenG2P/crop-sown-registry) | [crop-sown-registry](https://openg2p.github.io/versions/crop-sown-registry/CHANGELOG.html) |

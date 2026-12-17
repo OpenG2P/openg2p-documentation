@@ -119,7 +119,7 @@ release from develop as `1.2.0`.
 | --- | --- |
 | Push the branch **and** the tag together | Two pipelines race. The tag's promote step usually runs before the RC image is built and **fails** with _"nothing to promote"_. |
 | Tag a commit CI never built | Same failure — a release **promotes** an existing digest, it never builds one. |
-| Tag a commit whose push built nothing: a `[skip ci]` commit, or a push the workflow's path filter skipped (e.g. `agri-stack` builds only when `composite/` changes, so an empty "trigger" commit builds nothing) | Same failure. First run **Build & Publish** on the branch by hand (Actions → Build & Publish → Run workflow, or `gh workflow run build-publish.yml --ref develop`), wait for green, then tag. |
+| Tag a commit whose push built nothing: a `[skip ci]` commit, or a push the workflow's path filter skipped (e.g. `open-agri-stack` builds only when `composite/` changes, so an empty "trigger" commit builds nothing) | Same failure. First run **Build & Publish** on the branch by hand (Actions → Build & Publish → Run workflow, or `gh workflow run build-publish.yml --ref develop`), wait for green, then tag. |
 | Tag with a `v` prefix (`v1.1.0`) | Pipeline stops: _"tag 'v1.1.0' is not N.N.N"_. |
 | Create a branch named `1.1.0` | Pipeline stops: use branch `1.1` + tag `1.1.0`. |
 | Skip a patch number (e.g. `1.1.3` after `1.1.1`) | Pipeline stops: _"tag … skips a patch"_. |

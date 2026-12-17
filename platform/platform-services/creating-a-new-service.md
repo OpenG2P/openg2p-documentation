@@ -19,7 +19,7 @@ This page is a **build guide and prompt**: hand it (or paste it) to a developer 
 | G2P Bridge                     | `g2p-bridge`                | —                                               |
 | Audit Manager                  | `audit-manager`             | [Audit Manager](audit-manager/)                 |
 | Master Data Service (MDS)      | `master-data-service`       | [Master Data Service](master-data-service/)     |
-| [OpenAgriStack](../../open-agri-stack/README.md) Composite           | `agri-stack` (`composite/`) | [Composite](../../open-agri-stack/composite/)   |
+| [OpenAgriStack](../../open-agri-stack/README.md) Composite           | `open-agri-stack` (`composite/`) | [Composite](../../open-agri-stack/composite/)   |
 
 The newest services (MDS, the Composite) show the current practice for IAM staff login, the Base Domain, a non-root read-only image, pre-commit and OpenAPI generation. Older services predate some of the rules below; where they differ, follow this page.
 

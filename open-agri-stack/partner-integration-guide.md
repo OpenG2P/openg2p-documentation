@@ -417,7 +417,7 @@ If the farmer had not consented to the Crop Sown Registry (no grant), `season_su
 
 ## Code examples
 
-The operator's install test, [`scripts/test_install.py`](https://github.com/openg2p/agri-stack/blob/develop/scripts/test_install.py), acts as a test partner and does all of the above. You don't run it (it needs admin access to the install), but three of its functions are working Python examples to copy: `make_consent` (the consent), `build_query` (the signed request) and `verify_response` (the check of the Composite's signature).
+The operator's install test, [`scripts/test_install.py`](https://github.com/openg2p/open-agri-stack/blob/develop/scripts/test_install.py), acts as a test partner and does all of the above. You don't run it (it needs admin access to the install), but three of its functions are working Python examples to copy: `make_consent` (the consent), `build_query` (the signed request) and `verify_response` (the check of the Composite's signature).
 
 ## Checklist
 

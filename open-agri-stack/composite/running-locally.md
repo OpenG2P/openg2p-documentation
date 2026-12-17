@@ -4,7 +4,7 @@ description: Running the Composite locally.
 
 # Running the Composite Locally
 
-The service is in [`composite/backend`](https://github.com/openg2p/agri-stack/tree/develop/composite/backend). It needs Python 3.11 or later (the image uses 3.12), [openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common) from `develop` (crypto, including `PartnerMgmtKeyStore` for partner keys from PM, is in `openg2p_fastapi_common.crypto`) and `iam-core` from the [IAM](https://github.com/OpenG2P/iam) `develop` line (the console's staff login).
+The service is in [`composite/backend`](https://github.com/openg2p/open-agri-stack/tree/develop/composite/backend). It needs Python 3.11 or later (the image uses 3.12), [openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common) from `develop` (crypto, including `PartnerMgmtKeyStore` for partner keys from PM, is in `openg2p_fastapi_common.crypto`) and `iam-core` from the [IAM](https://github.com/OpenG2P/iam) `develop` line (the console's staff login).
 
 ```bash
 cd composite/backend
@@ -42,4 +42,4 @@ A signed query needs a partner key in that PM: the [test](../deployment/testing.
 
 ## Building the image
 
-The Dockerfile is [`composite/docker/agri-composite-api/Dockerfile`](https://github.com/openg2p/agri-stack/blob/develop/composite/docker/agri-composite-api/Dockerfile). CI builds and publishes the image (`openg2p/openg2p-agri-composite-api`) and the chart only when something under `composite/` changes, not on documentation-only pushes.
+The Dockerfile is [`composite/docker/agri-composite-api/Dockerfile`](https://github.com/openg2p/open-agri-stack/blob/develop/composite/docker/agri-composite-api/Dockerfile). CI builds and publishes the image (`openg2p/openg2p-agri-composite-api`) and the chart only when something under `composite/` changes, not on documentation-only pushes.

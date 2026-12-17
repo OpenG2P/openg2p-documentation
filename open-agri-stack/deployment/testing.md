@@ -4,7 +4,7 @@ description: A basic end-to-end sanity test.
 
 # Testing
 
-Step 4 of the [install steps](README.md#install-steps). [`scripts/test_install.py`](https://github.com/openg2p/agri-stack/blob/develop/scripts/test_install.py) (in the [agri-stack](https://github.com/openg2p/agri-stack) repository) is a **basic end-to-end sanity check**: one test partner makes one query for one farmer through every registry of a use case, and the script checks the answer and its signature. If it passes, the install is wired together.
+Step 4 of the [install steps](README.md#install-steps). [`scripts/test_install.py`](https://github.com/openg2p/open-agri-stack/blob/develop/scripts/test_install.py) (in the [open-agri-stack](https://github.com/openg2p/open-agri-stack) repository) is a **basic end-to-end sanity check**: one test partner makes one query for one farmer through every registry of a use case, and the script checks the answer and its signature. If it passes, the install is wired together.
 
 It is not a tool for running [OpenAgriStack](../README.md): real partners, consents, policies and keys are handled by hand, by the administrators ([Administration](../administration/README.md)). To pass, it sets up what it needs for its own test partner; on an install that will go live, [clean up](#clean-up) after it.
 
@@ -24,7 +24,7 @@ It needs Python 3, the hostnames of the installs, and the admin credentials: rea
 
 ## Configuration
 
-[`scripts/test_install.yaml`](https://github.com/openg2p/agri-stack/blob/develop/scripts/test_install.yaml) is the reference install's file, with every field commented. Nothing about namespaces, releases or service names is fixed in the script.
+[`scripts/test_install.yaml`](https://github.com/openg2p/open-agri-stack/blob/develop/scripts/test_install.yaml) is the reference install's file, with every field commented. Nothing about namespaces, releases or service names is fixed in the script.
 
 | Section | What it names |
 | --- | --- |

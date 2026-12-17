@@ -7,7 +7,7 @@ description: Composite Helm chart settings.
 Reference for the Composite chart (`openg2p-agri-composite`). Installing it: [Deployment: Exchange](exchange.md#composite). The Rancher form shows the groups below; settings marked "values only" are set in **Edit YAML**.
 
 {% hint style="info" %}
-**Source:** the chart [`composite/charts/openg2p-agri-composite`](https://github.com/openg2p/agri-stack/tree/develop/composite/charts/openg2p-agri-composite) ([values](https://github.com/openg2p/agri-stack/blob/develop/composite/charts/openg2p-agri-composite/values.yaml), [Rancher questions](https://github.com/openg2p/agri-stack/blob/develop/composite/charts/openg2p-agri-composite/questions.yaml)).
+**Source:** the chart [`composite/charts/openg2p-agri-composite`](https://github.com/openg2p/open-agri-stack/tree/develop/composite/charts/openg2p-agri-composite) ([values](https://github.com/openg2p/open-agri-stack/blob/develop/composite/charts/openg2p-agri-composite/values.yaml), [Rancher questions](https://github.com/openg2p/open-agri-stack/blob/develop/composite/charts/openg2p-agri-composite/questions.yaml)).
 {% endhint %}
 
 ## Hostnames and ingress

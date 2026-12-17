@@ -23,6 +23,6 @@ It is part of the Exchange, the install that partners onboard with: [the Composi
 * **A staff console**, read-only: the use cases, the registries and their data scopes, the partners allowed each use case, and a log of calls ([console](console.md)).
 * **A partner API** to list and describe the use cases and to query one ([Composite API Reference](api.md)).
 
-Installing it: [Deployment: Exchange](../deployment/exchange.md#composite). Source: [`composite/`](https://github.com/openg2p/agri-stack/tree/develop/composite) in the agri-stack repository.
+Installing it: [Deployment: Exchange](../deployment/exchange.md#composite). Source: [`composite/`](https://github.com/openg2p/open-agri-stack/tree/develop/composite) in the agri-stack repository.
 
 What is planned for the Composite: [Roadmap](../roadmap/README.md).

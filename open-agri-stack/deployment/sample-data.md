@@ -41,7 +41,7 @@ The demo staff users (`alex.carter`, `nina.patel`…) get the password set in ea
 The registries' samples describe the same people:
 
 * Sample person `ETH-IND-0007` is farmer `FR-0007` in the Farmer Registry, with lands `LAND-0007-1`, `LAND-0007-2`…
-* The Crop Sown Registry's crop seasons are for the same farmers and plots, so a `loan-profile` query returns both for the same farmer. The test queries this farmer ([`test_install.yaml`](https://github.com/openg2p/agri-stack/blob/develop/scripts/test_install.yaml)).
+* The Crop Sown Registry's crop seasons are for the same farmers and plots, so a `loan-profile` query returns both for the same farmer. The test queries this farmer ([`test_install.yaml`](https://github.com/openg2p/open-agri-stack/blob/develop/scripts/test_install.yaml)).
 * The mock identity system holds the same people, so a sample farmer can log in with their national ID in the Partner Consent Portal.
 * The sample agents are posted in the areas of the sample farmers.
 * The Livestock Registry's sample animals belong to the same farmers (`FR-0007`, with the person's national ID), and its sample vets serve their woredas. They are the pack's `animals.json`, which the Farmer Registry reads too: its herds count the same animals (farmer `FR-0007`'s herd of 2 local sheep is the Livestock Registry's two sheep of `FR-0007`), with the same Master Data codes.
