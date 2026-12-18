@@ -174,3 +174,32 @@ Completion score computation is triggered when:
 | Task Processing  | Celery Beat + Worker | Async score computation     |
 | Data Retrieval   | REST APIs            | Metadata and data access    |
 | UI Rendering     | Widgets              | Display completion progress |
+
+### 9. Migration
+
+#### **9.1 Disabling completion score for migrated registers**
+
+When records are loaded into a register in bulk (for example, migrated from another system) and completion scores are not wanted, disable tracking on the register definition:
+
+* **Attribute:** `g2p_register_definition.completion_score_required`
+* **Value:** `FALSE`
+
+Computation is only triggered when `completion_score_required = TRUE` (see 5.1), so with the flag off no new items are added to `g2p_completion_score_computation_queue` when records are created or updated.
+
+The flag can be set through the Staff API register definition configuration (see 6.1) or directly in the database:
+
+```sql
+UPDATE g2p_register_definitions
+SET completion_score_required = FALSE
+WHERE register_mnemonic = '<register mnemonic>';
+```
+
+#### **9.2 Order of operations**
+
+* Set the flag to `FALSE` **before** migrating or approving records.
+* If the migration process wrote items to `g2p_completion_score_computation_queue` itself, remove the ones not yet processed.
+* Remove `WIDGET_COMPLETION_SCORE_SECTION` and `WIDGET_COMPLETION_SCORE_REGISTER` from the register's UI schemas, as no scores will be available to display.
+
+#### **9.3 Enabling later**
+
+Setting the flag back to `TRUE` scores only records created or updated after that point (see 5.1). Records migrated while the flag was `FALSE` have no scores until their queue items are added, one per section.
