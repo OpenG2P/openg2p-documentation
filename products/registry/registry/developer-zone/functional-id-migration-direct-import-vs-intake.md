@@ -2,7 +2,7 @@
 
 ### Overview
 
-All new IDs are issued by the [ID generator](https://github.com/OpenG2P/id-generator), through `POST /v1/idgenerator/{id_type}/id`
+All new IDs are issued by the [ID generator](https://github.com/OpenG2P/id-generator). One ID is `POST /v1/idgenerator/{id_type}/id`. A migration batch is `POST /v1/idgenerator/{id_type}/ids?count=N` (omit `count` to issue 1). The batch call is all-or-nothing: if fewer than N IDs are free, nothing is taken.
 
 | **Path**                              | **How `functional_record_id` is set**        |
 | ------------------------------------- | -------------------------------------------- |
@@ -30,7 +30,7 @@ legacy unique_id
 
 1. Insert the register row with `functional_record_id = TEMP-{uuid}`.
 2. Insert a queue row with `register_id`, `internal_record_id` and `id_allocation_status = PENDING`.
-3. With Celery beat and the allocation worker running, the worker calls the ID generator. It composes prefix + ID + suffix and replaces the TEMP- value.
+3. With Celery beat and the allocation worker running, the worker calls `POST /v1/idgenerator/{id_type}/ids?count=N` once for the queue ids in its message. It composes prefix + ID + suffix on each record and replaces the TEMP- value. N cannot exceed `max_issue_batch_size` (default 1000).
 
 ```
 TEMP ID + queue PENDING
@@ -96,9 +96,9 @@ END $$;
 
 ##### Throughput
 
-By default the beat job picks up 4 rows every 20 seconds ([design](https://docs.openg2p.org/products/registry/registry/design/functional-id-generation)). At that rate, 1 million records take about 58 days. At 500 per cycle they take about 11 hours, if workers keep up.
+The beat claims up to `functional_id_allocation_beat_producer_no_of_tasks` pending rows per tick. When that is unset it falls back to `no_of_tasks_to_process` (default 4) every `default_beat_producer_frequency` seconds (default 20) ([design](https://docs.openg2p.org/products/registry/registry/design/functional-id-generation)). It groups the claim by register. `functional_id_allocation_beat_producer_batch_size`, when set, splits each group into lists of that size and publishes one Celery message per list, so several workers can run at once. When it is unset, the whole register group is one message and one worker does the bulk call. The chart sets the allocation beat to every 10 seconds, a claim of 2000, and a batch size of 500.
 
-Before a bulk run, raise `no_of_tasks_to_process`, add workers, and raise the pool's `pool_min_threshold`. Restore the settings afterwards.
+The pool adds `pool_generation_batch_size` IDs (default 20000) when available drops below `pool_min_threshold` (default 10000). A bulk call that asks for more IDs than are free fails the whole message and the rows are retried. Keep `batch_size` at or under `max_issue_batch_size`.
 
 ##### Monitor and retry
 
@@ -135,6 +135,7 @@ A legacy ID that exists only in the registry, and is not `TAKEN` in the ID gener
 | **Endpoint**                                     | **Behaviour**                                  |
 | ------------------------------------------------ | ---------------------------------------------- |
 | `POST /v1/idgenerator/{id_type}/id`              | Issues one `AVAILABLE` ID and marks it `TAKEN` |
+| `POST /v1/idgenerator/{id_type}/ids?count=N`     | Issues N IDs in one call, or none if the pool is short |
 | `GET /v1/idgenerator/{id_type}/id/validate/{id}` | Checks structure only; does not reserve        |
 
 There is [no public API](https://docs.openg2p.org/platform/platform-services/id-generator/api-reference) to mark a specific ID as `TAKEN`. Reserve it in the ID generator database:
