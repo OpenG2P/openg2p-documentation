@@ -96,7 +96,7 @@ END $$;
 
 ##### Throughput
 
-The beat claims up to `functional_id_allocation_beat_producer_no_of_tasks` pending rows per tick. When that is unset it falls back to `no_of_tasks_to_process` (default 4) every `default_beat_producer_frequency` seconds (default 20) ([design](https://docs.openg2p.org/products/registry/registry/design/functional-id-generation)). It groups the claim by register. `functional_id_allocation_beat_producer_batch_size`, when set, splits each group into lists of that size and publishes one Celery message per list, so several workers can run at once. When it is unset, the whole register group is one message and one worker does the bulk call. The chart sets the allocation beat to every 10 seconds, a claim of 2000, and a batch size of 500.
+The allocation beat runs every `functional_id_allocation_beat_producer_frequency` seconds (10) and claims up to `functional_id_allocation_beat_producer_no_of_tasks` pending rows per tick (2000). When the claim size is unset it falls back to `no_of_tasks_to_process` (default 4) ([design](https://docs.openg2p.org/products/registry/registry/design/functional-id-generation)). It groups the claim by register. `functional_id_allocation_beat_producer_batch_size` (500) splits each group into lists of that size and publishes one Celery message per list, so several workers can run at once. When it is unset, the whole register group is one message and one worker does the bulk call.
 
 The pool adds `pool_generation_batch_size` IDs (default 20000) when available drops below `pool_min_threshold` (default 10000). A bulk call that asks for more IDs than are free fails the whole message and the rows are retried. Keep `batch_size` at or under `max_issue_batch_size`.
 
