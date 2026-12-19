@@ -8,7 +8,7 @@ description: >-
 
 This page describes how OpenG2P versions and publishes Docker images and Helm charts. Every service repo calls one central CI pipeline, which builds, versions and publishes them.
 
-The broader org-wide conventions (Odoo modules, Git repos in general) still live in [Versioning Conventions](../../operations/deployment/_archive/versioning.md); this page is specifically the **automated Helm + Docker** scheme.
+The org-wide rules (what version numbers mean, where releases are tagged, Odoo repositories) are in the [Versioning policy](../versioning-policy.md); this page is specifically the **automated Helm + Docker** scheme.
 
 ## The one idea
 

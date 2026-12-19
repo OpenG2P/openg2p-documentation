@@ -4,15 +4,15 @@ Support is a critical aspect of adopting any software.  OpenG2P offers support t
 
 ## Long-term support
 
-While all versions typically go through the testing phases, specific stable versions are designated as Long-Term Support (LTS) versions. These versions are supported for many years and their rollover happens based on the introduction of the next LTS evolution. Countries are encouraged to base their systems on LTS versions to benefit from the long-term support they get.
+While all versions typically go through the testing phases, specific stable versions may be designated as Long-Term Support (LTS) versions. These versions are supported for many years and their rollover happens based on the introduction of the next LTS evolution. Countries are encouraged to base their systems on LTS versions to benefit from the long-term support they get.
 
 All support for OpenG2P is provided under the terms of licensing given [here](../license.md) with no express warranties or guarantees.
 
-Release versions will have an associated support type/status, and this will be mentioned on the [release page](/broken/pages/Jw7twgL6cRHni1ONo22l) in the documentation.
+No OpenG2P version is designated LTS yet. When one is, it will be marked in the [OpenG2P Versions](https://openg2p.github.io/versions/) catalogue and in the release notes.
 
 ## Patches and upgrades
 
-The OpenG2P modules follow [Semantic Versioning](https://semver.org/).  Any bug fixes in the platform are released as patches with a new version of the module indicated by the last digit of the version number, for example, `1.2.x` Guidelines to apply the patch are provided along with the release.
+The OpenG2P modules follow [Semantic Versioning](https://semver.org/), as set out in the [Versioning policy](../releases/versioning-policy.md).  Any bug fixes in the platform are released as patches with a new version of the module indicated by the last digit of the version number, for example, `1.2.x` Guidelines to apply the patch are provided along with the release.
 
 For major upgrades, guidelines, scripts and support are provided.
 

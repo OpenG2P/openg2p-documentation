@@ -988,6 +988,7 @@
       * [AWS Add-Node Provisioning (optional)](operations/deployment/deployment-guide/add-node/aws-provisioning.md)
     * [Adding and Removing Nodes in Cluster](operations/deployment/deployment-guide/adding-and-removing-nodes-in-cluster.md)
     * [Single Machine Backup & Restore Guide](operations/deployment/deployment-guide/single-machine-backup-and-restore-guide.md)
+  * [Versioning Policy](releases/versioning-policy.md)
   * [Helm & Docker Versioning Strategy and CI](releases/helm-docker-versioning-and-ci/README.md)
     * [Cutting a release (how to tag)](releases/helm-docker-versioning-and-ci/cutting-a-release.md)
     * [Creating a Release - Skills for AI](releases/helm-docker-versioning-and-ci/creating-a-release-skills-for-ai.md)

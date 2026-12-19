@@ -63,13 +63,25 @@ An activity is never edited. To fix one:
 * **Supersede** it: a new activity replaces it. The old one stays, marked superseded.
 * **Void** it: it did not happen. It stays, marked voided.
 
-Both need a reason. Neither is allowed inside a closed period. **Verification** is separate: it records whether the activity is true and never changes its data. A correction that is rejected is voided, and the activity it corrected is current again, with its verification.
+Both need a reason. Neither is allowed inside a closed period. A correction can change when the activity happened. The backdating limit applies only to a new date, so an old activity can still be corrected.
+
+**Verification** is separate: it records whether the activity is true and never changes its data. Verifying and rejecting are not allowed inside a closed period either. A correction that is rejected is voided, and the activity it corrected is current again, with its verification. The rejection is refused if bringing that activity back would break a rule, for example when the same report has been recorded again since. Correct or void the correction instead.
+
+### Activity states
+
+| State | Counts in current state and indicators | What can happen next |
+| --- | --- | --- |
+| **Current** | Yes | Correct or void |
+| **Awaiting verification** | Yes. An activity that needs it first gets a warning, or is refused if its type needs it verified | Verify, reject, correct or void |
+| **Rejected** | No | Correct or void. A once-only type is not recorded again until then |
+| **Superseded** | No | Nothing. It is current again if its correction is rejected |
+| **Voided** | No | Nothing |
 
 ## Contexts and current state
 
 Activities are grouped into **contexts**. A context is a key built from the activity, such as "this plot, this season, this crop" or "this training session". The extension decides how the key is built. A caller can also name the context.
 
-A context is open or closed. No activity can be added to a closed context. Each close and reopen is kept, with who, when and why.
+A context is open or closed. No activity can be added to a closed context. Each close and reopen is kept, with who, when and why. A context replaced by another (for example a crop season whose crop changed) cannot be reopened, and indicators count only its replacement.
 
 Each context has a **current state** (a projection): one row with the figures that matter, such as the current stage, the area sown or the number of sessions attended. It is recomputed from the context's current activities in the same transaction as each write, so it is never out of step.
 

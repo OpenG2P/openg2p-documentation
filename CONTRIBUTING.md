@@ -1,1 +1,4 @@
-Refer to contribution guidelines given [here](https://github.com/OpenG2P/openg2p-documentation/blob/1.1/community/contributing-to-openg2p.md).
+# Contributing
+
+See the contribution guidelines at
+[docs.openg2p.org/community/contributing-to-openg2p](https://docs.openg2p.org/community/contributing-to-openg2p).

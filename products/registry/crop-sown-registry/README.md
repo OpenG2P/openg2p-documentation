@@ -72,9 +72,10 @@ A **crop season** is one crop on one plot in one season. It is identified by fou
 ```
 
 * **Intercropping** is two crop seasons on the same plot.
-* **A changed crop** is a new crop season that names the one it replaces. The old one is closed, and each points to the other.
+* **A changed crop** is a new crop season that names the one it replaces. The old one is closed, and each points to the other. Summaries, indicators and the performance views count only the new one.
+* **One farmer per crop season.** An activity for another farmer on the same plot, crop year, season and crop is refused.
 * **The crop year** is a year in the configured calendar. The seasons are set per country (Meher, Belg and Irrigation in the shipped configuration, with the Ethiopian calendar).
-* **The location** is the plot's district, the lowest administrative level (woreda in the shipped configuration). It is required on the plan and on the sowing. Later activities take it from their crop season.
+* **The location** is the plot's district, the lowest administrative level (woreda in the shipped configuration). It is required on the plan and on the sowing. Later activities take it from their crop season. Correcting it on the plan or the sowing moves the crop season.
 
 ### Activities
 
@@ -89,6 +90,8 @@ A **crop season** is one crop on one plot in one season. It is identified by fou
 | **Crop damage reported** | Cause (drought, flood, hail, frost, wind, wildlife…), area, loss % | Repeatable, once a day per cause. Needs a sowing first; a warning while the sowing awaits verification |
 | **Harvested** | Area, quantity in the configured unit (quintals ship), yield (computed), post-harvest loss, stored, sold, consumed and kept as seed, sale price | Once. Needs a **verified** sowing first. Due 90–180 days after sowing. **Verified by a supervisor** |
 
+Only **Crop planned** and **Sown** can name the crop season they replace. A crop, pest or damage cause of "Other" needs its name, so two different "other" pests on one day are two reports.
+
 A once-only activity that was rejected must be corrected or voided before another of its type is recorded. If a correction is rejected, the activity it corrected is current again (for example a verified harvest keeps its figures).
 
 Each activity also carries the farmer ID, the plot ID, the development agent's ID and, if known, a GPS point.
@@ -100,7 +103,9 @@ The fields follow the FAO World Programme for the Census of Agriculture 2020 cro
 * area sown more than 1.5 × the area planned;
 * an observation, report or harvest covering more than the area sown;
 * a yield above the configured limit (150 quintals per hectare ships);
-* stored, sold, consumed and seed quantities adding up to more than the harvest less losses.
+* stored, sold, consumed and seed quantities adding up to more than the harvest less losses;
+* a sowing in a different district from the plan;
+* an activity dated outside its crop year and season.
 
 **Lists.** Every coded field (crop, season, variety, seed type, fertiliser, pest, severity, damage cause…) is checked against **Master Data** when the entry is made. The registry keeps no lists of its own. They come from the agriculture domain of the country pack in use (ETH ships). See [Customisation](customisation.md#lists-in-master-data).
 
@@ -120,7 +125,7 @@ From the activities, the registry keeps four things up to date. Staff see them i
 
 | Output | One per | Holds |
 | --- | --- | --- |
-| **Crop season status** | Crop season | Furthest stage reached (planned → land prepared → sown → growing → harvested), planned and sown area, sowing date, seed type, whether sowing and harvest were verified, latest growth stage and condition, pest and damage counts with the worst severity and loss, harvest, yield, activities awaiting verification, and the crop season it replaced or was replaced by |
+| **Crop season status** | Crop season | Furthest stage reached (planned → land prepared → sown → growing → harvested; with no current sowing, at most land prepared), planned and sown area, sowing date, seed type, whether sowing and harvest were verified, latest growth stage and condition, pest and damage counts with the worst severity and loss, harvest, yield, activities awaiting verification, and the crop season it replaced or was replaced by |
 | **Farmer's season summary** | Farmer, crop year and season | Across all the farmer's plots and crops: crop seasons, plots, planned, sown and harvested area, quantity, yield, pest and damage counts, and a breakdown by crop |
 | **Indicators** | Crop year and season | Area sown, quantity harvested and average yield by crop; crops by stage; farmers reporting; crops with pests, diseases or weeds. Also area sown by each administrative level; harvest and yield by the top level; farmers reporting by district |
 | **Reporting views** | Crop season, or crop and area | `csr_rpt_crop_season` and `csr_rpt_crop_performance_region`, `_zone`, `_woreda`, for Superset and SQL users |

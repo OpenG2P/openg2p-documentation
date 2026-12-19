@@ -1,40 +1,63 @@
 ---
-description: Contributing to OpenG2P
+description: How to get help, report issues and contribute to OpenG2P
 ---
 
 # Contributing
 
-OpenG2P is a collaborative effort of several contributors. We welcome contributions to the OpenG2P Project.
+OpenG2P is open source and built in the open. Anyone can join the [OpenG2P Community](https://community.openg2p.org) to ask questions and discuss any issue, whether it is about setting up OpenG2P, using it, its design, or a problem you have run into. Contributions are welcome from the community and from our partners: bug reports, fixes, features and documentation.
 
-## Issues
+## Ask and discuss on the community
 
-Raise bugs/issues/tasks on GitHub Issues of individual repositories.
+[community.openg2p.org](https://community.openg2p.org) is the place for questions, ideas and discussion. You can read and search it without an account; sign up to post.
 
-All the issues and tasks are tracked using [Jira](https://openg2p.atlassian.net).
+* **Help**: questions about installing, configuring or using OpenG2P.
+* **Design & Development**: ideas, proposals, architecture and code.
+* **Implementations**: experiences from country programs and deployments.
+* **Announcements**: releases and news from the OpenG2P team.
 
-## Discussions
+Search first: your question may already have an answer.
 
-Join our [community](https://community.openg2p.org) for keeping track of key announcements, and updates and discuss any matters related to the project with the larger community. You may post your technical questions on the platform here.
+## Report a bug or request a feature
 
-## Code contributions
+Raise issues about a product as [GitHub Issues](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issues) on the repository of the component concerned. All repositories are in the [OpenG2P GitHub organisation](https://github.com/OpenG2P). Not sure which repository? Ask on the community.
 
-To contribute code to the OpenG2P project, follow the steps given below:
+A good issue says which version you are running, the steps to reproduce the problem, what you expected and what happened. Logs and screenshots help.
 
-1. Create an issue on Github related to your task.
-2. Fork the corresponding repository.
-3. Commit your changes in your forked repo. Make sure the issue id of GitHub is mentioned in square braces, e.g. `[#6] Minor changes to fix the bug.`
-4. Raise a Pull Request (PR) on the appropriate branch. In general, it is safe to send PRs to `develop` branch of a repo.
-5. The PRs shall be reviewed by the technical team and merged after approval.
+The core team plans its work in [Jira](https://openg2p.atlassian.net), so commits and pull requests often carry keys like `G2P-1234`. You don't need a Jira account: GitHub Issues is the place to report.
+
+## Report a security vulnerability
+
+Do not open a public issue or post about a vulnerability on the community. Report it privately with **Report a vulnerability** on the repository's **Security** tab ([how to report privately](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)). The team will work with you on a fix before anything is disclosed.
+
+## Contribute code
+
+We welcome pull requests (PRs). The usual path is:
+
+1. **Discuss first.** For anything beyond a small fix, start a topic in **Design & Development** on the community, or comment on the issue, so that we agree on the approach before you write code.
+2. **Open or pick a GitHub issue** on the repository, and link the community discussion.
+3. **Fork** the repository and create a branch for your change.
+4. **Make the change.** Keep it focused on one issue, follow the [coding conventions](#coding-conventions), and add or update tests.
+5. **Open a pull request** against the repository's default branch, usually `develop`. For a fix to a released version, target its release branch, for example `1.3`. Describe what changed and why, and reference the issue (`Fixes #123`).
+6. **Review.** The maintainers review your pull request and CI must pass. Once it is approved, a maintainer merges it.
 
 ## Coding conventions
 
-* For Odoo modules, follow the [Odoo Coding Guidelines.](https://www.odoo.com/documentation/15.0/contributing/development/coding_guidelines.html)
-* For non-Odoo Python code, follow [PEP 8 – Style Guide for Python Code](https://peps.python.org/pep-0008/).
+* Follow the linters and formatters configured in the repository, for example its `.pre-commit-config.yaml`.
+* Python: [PEP 8 – Style Guide for Python Code](https://peps.python.org/pep-0008/).
+* Odoo modules: [Odoo 17 Coding Guidelines](https://www.odoo.com/documentation/17.0/contributing/development/coding_guidelines.html).
 
-## Documentation contributions
+## Contribute to the documentation
 
-The documentation of the project is available as `.md` files in the [Documentation repository](https://github.com/openg2p/openg2p-documentation). To highlight a correction or request for additional documentation, raise a GitHub Issue on the repository. To contribute to the documentation follow the steps given under [Code contributions](contributing-to-openg2p.md#code-contributions).
+This documentation is written in Markdown in the [openg2p-documentation](https://github.com/openg2p/openg2p-documentation) repository, on the `latest` branch, and published with GitBook. To report an error or a gap, open an issue on that repository. To fix it, send a pull request to `latest`, as described under [Contribute code](#contribute-code).
 
-## Versioning of modules
+## Licensing of contributions
 
-Refer to the [Versioning guide](../operations/deployment/_archive/versioning.md).
+Each repository states its licence: MPL 2.0 or LGPL 3.0 (see [License](../license.md)). By submitting a pull request you agree that your contribution is licensed under that repository's licence. Documentation is licensed under CC BY 4.0.
+
+## Code of conduct
+
+Everyone taking part in OpenG2P community spaces is expected to follow the [Code of Conduct](code-of-conduct.md).
+
+## Versioning and releases
+
+See the [Versioning policy](../releases/versioning-policy.md).

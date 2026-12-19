@@ -68,6 +68,12 @@ already-tested `1.1.0-rc.<n>` image digest to `1.1.0` and publishes the chart at
 
 No maintenance line needed? Tag `develop` directly.
 
+{% hint style="warning" %}
+**Pick the version by what changed, not by the branch.** List the commits since the last
+release (`git log 1.0.2..develop`). If any of them is a feature, the release is a **minor**
+one (`1.1.0`), not a patch (`1.0.3`). See the [Versioning policy](../versioning-policy.md).
+{% endhint %}
+
 1. Push your work to `develop` and **wait for the pipeline to go GREEN** (it publishes
    `0.0.0-develop.<n>`).
 2. Tag and push that same commit:
@@ -97,7 +103,7 @@ git push origin refs/tags/1.1.1
 ```
 
 **A patch straight from develop.** If `1.1.0` was tagged on `develop` and develop holds
-only what the patch should ship, commit the fix there, wait for green and tag `1.1.1` on
+only fixes since then (check with `git log 1.1.0..develop`), commit the fix there, wait for green and tag `1.1.1` on
 develop, as in B. This works only while the last tag of the line is in develop's history:
 the no-gaps rule counts only tags merged into the branch being tagged. If the last
 release (say `1.1.4`) was tagged on a `1.1` branch never merged back, develop still sees

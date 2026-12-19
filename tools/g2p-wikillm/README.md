@@ -5,7 +5,7 @@ noIndex: true
 
 # G2P WikiLLM
 
-A knowledge base for OpenG2P, structured for consumption by an LLM-based assistant — the [G2P Advisor](https://github.com/OpenG2P/g2p-advisor-v2).
+A knowledge base for OpenG2P, structured for consumption by an LLM-based assistant — the [G2P Advisor](https://github.com/OpenG2P/g2p-advisor).
 
 The wiki is built **once at ingest time** from authoritative sources (the OpenG2P GitBook documentation, GitHub repositories under [github.com/OpenG2P](https://github.com/OpenG2P), and the OpenG2P website) into a graph of cross-referenced markdown pages. The advisor reads these pages at runtime; it does not perform vector retrieval against raw text.
 
@@ -23,7 +23,7 @@ The repository lives at [github.com/OpenG2P/g2p-wiki](https://github.com/OpenG2P
 
 Implementers, integrators, and government departments adopting OpenG2P need accurate, grounded answers from a single trusted surface. Vector-retrieval-only RAG systems often hallucinate because they search loose chunks of text without a stable structure. WikiLLM compiles the knowledge once into a curated graph, so the assistant reads from the same place every time and every claim can be traced back to its source.
 
-The [G2P Advisor (v2)](https://github.com/OpenG2P/g2p-advisor-v2) is the primary consumer:
+The [G2P Advisor](https://github.com/OpenG2P/g2p-advisor) is the primary consumer:
 
 * In **chat mode**, it reads `wiki/index.md`, drills into relevant pages, and synthesises an answer with `[[wiki-link]]` citations and links back to GitBook.
 * In **project mode**, it walks an implementer through phased implementation using the **playbook** pages in the wiki (e.g. the Registry use-case-implementation playbook) as the operating contract.
