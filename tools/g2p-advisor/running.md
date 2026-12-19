@@ -36,7 +36,8 @@ Minimum to run:
 DATABASE_URL=postgres://g2p:g2p@localhost:5432/g2p_advisor
 
 # At least one provider key
-ANTHROPIC_API_KEY=sk-ant-...        # recommended
+ADVISOR_ANTHROPIC_API_KEY=sk-ant-...  # recommended; ADVISOR_ prefix avoids clashing with the Claude Code CLI
+# ADVISOR_ANTHROPIC_MODEL=claude-haiku-4-5
 # OPENAI_API_KEY=sk-...
 # GEMINI_API_KEY=...
 # GROQ_API_KEY=gsk_...
