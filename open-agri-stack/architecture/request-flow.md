@@ -1,12 +1,14 @@
 ---
-description: One request, end to end.
+description: >-
+  One partner request through OpenAgriStack, hop by hop: what each component
+  sends and checks, and what comes back.
 ---
 
-# Request Flow
+# A Partner Request, Step by Step
 
-The farmer has already given the bank consent, as in [consent](consent.md#how-a-farmer-gives-consent). This page follows what happens when the bank uses it.
+This page follows one request through [OpenAgriStack](../README.md), from a partner's query to the answer it gets back: what each component sends, what it checks, and where the farmer's consent and the departments' policies are applied. The example goes through the Exchange (path B in the [architecture](README.md#data-sharing-paths)); the other paths are under [Variants](#variants).
 
-The worked example is path B ([architecture](README.md#data-sharing-paths)) in **Exchange mode**, the Composite's default: a bank asks for a farmer's `loan-profile@1`, with data from the Farmer Registry (Agriculture Department), the Crop Sown Registry (Crops Department) and the Livestock Registry (Livestock Department; optional).
+**The example.** A bank asks for a farmer's `loan-profile@1`, with data from the Farmer Registry (Agriculture Department), the Crop Sown Registry (Crops Department) and, optionally, the Livestock Registry (Livestock Department). The Composite runs in **Exchange mode**, its default. The farmer has already given the bank consent ([how a farmer gives consent](consent.md#how-a-farmer-gives-consent)).
 
 Solid arrows are requests; dashed arrows are replies.
 
@@ -41,4 +43,4 @@ What each part of the use case does (sources, scopes, templates, mapping, timeou
 ## Variants
 
 * **Path A: direct to a registry.** The bank calls one registry's partner API (DCI) itself: searching the farmer by ID with no consent (the registry's CM finds the consent it holds), or with a consent it signed, if allowed. The registry checks the signature at its own PM and the consent at its own CM, against the bank's scope policy for that registry in its PM. No Composite is involved.
-* **Path C: registry to registry** is not in use today ([registry data sync](../roadmap/registry-data-sync.md)).
+* **Path C: registry to registry.** A registry is a partner of another ([architecture](README.md#data-sharing-paths), [registry data sync](../roadmap/registry-data-sync.md)).

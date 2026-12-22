@@ -4,9 +4,9 @@ description: Installing the Exchange.
 
 # Exchange
 
-Step 2 of the [install steps](README.md#install-steps), in the namespace `agrix`, before or after the registries. What the Exchange is made of: [The Exchange](../architecture/README.md#the-exchange).
+Step 2 of the [install steps](README.md#install-steps), in the Exchange's own namespace (`agrix` in the example), before or after the registries. Names and URLs on this page are from the [example topology](README.md#example-topology); use your own. What the Exchange is made of: [The Exchange](../architecture/README.md#the-exchange).
 
-In Rancher, **Apps → Charts**, namespace `agrix`, install in this order: [Commons Base](#commons-base), [Commons Services](#commons-services), [Composite](#composite). For each, tick **Customize Helm options before install** and set **Timeout** to `1200` seconds, keeping **Wait** on ([Installing a chart on Rancher](README.md#installing-a-chart-on-rancher)). Start each once the one before has [installed successfully](README.md#a-successful-install): **Deployed** in **Installed Apps** and every Job **1/1** in **Workloads → Jobs**.
+In Rancher, **Apps → Charts**, in the Exchange's namespace, install in this order: [Commons Base](#commons-base), [Commons Services](#commons-services), [Composite](#composite). For each, tick **Customize Helm options before install** and set **Timeout** to `1200` seconds, keeping **Wait** on ([Installing a chart on Rancher](README.md#installing-a-chart-on-rancher)). Start each once the one before has [installed successfully](README.md#a-successful-install): **Deployed** in **Installed Apps** and every Job **1/1** in **Workloads → Jobs**.
 
 ## Commons Base
 
@@ -24,7 +24,7 @@ Chart **OpenG2P Commons Services** (`openg2p-commons-services`), release `common
 | Group | Field | Value |
 | --- | --- | --- |
 | Consent Manager | Exchange Role | **exchange** |
-| Consent Manager | Partner Consent Portal? | **Yes** |
+| Consent Manager | Partner Consent Portal? | **Yes**: also creates the portal's Keycloak realm `partner`, its client and roles, and the user attribute `partner_id` |
 | AWE | Install AWE? | **Yes** (the default): the catalogue's changes are approved in AWE |
 | Staff Portal | Install Staff Portal UI? | **Yes**: the staff's start page, with links to Keycloak, Partner Management, Master Data, the Consent Manager console, the AWE admin portal and the Composite console. Its Superset link leads nowhere: Superset is not installed at the Exchange |
 | ODK | Install ODK Central? | **No** |
@@ -67,7 +67,7 @@ Chart **Agri Stack Composite** (`openg2p-agri-composite`). Set or check these fi
 
 | Group | Field | Value | Notes |
 | --- | --- | --- | --- |
-| — | Namespace | `agrix` | The Exchange's namespace |
+| — | Namespace | The Exchange's namespace (`agrix` in the example) | |
 | — | Release name | `composite` | Keep it: the Exchange CM reads consent templates from `http://composite-api` (otherwise set `global.agriStackExchange.consentTemplateSourceUrl` in Commons Services, **Edit YAML**). The public hostnames and the partner ID stay `agri-composite` (below); only the in-cluster Services (`composite-api`, `composite-console`) take the release name |
 | General | Base Domain | Empty: `agrix.openg2p.org` | `<namespace>.openg2p.org` by default; set it if your domain differs |
 | General | Composite Hostname | Empty: `agri-composite-partner-api.agrix.openg2p.org` | The departments' Partner Management read the Composite's keys here |
@@ -89,7 +89,6 @@ curl -s https://consent-manager-partner-api.agrix.openg2p.org/api/consent-manage
 curl -s https://agri-composite-partner-api.agrix.openg2p.org/composite/v1/use-cases
 curl -s https://agri-composite-partner-api.agrix.openg2p.org/.well-known/jwks.json
 curl -s -o /dev/null -w '%{http_code}\n' 'https://agri-composite-partner-api.agrix.openg2p.org/composite/v1/internal/consent-templates?partner=bank-a'
-curl -s https://partner-management-partner-api.agrix.openg2p.org/keys/PARTNER_AGRI_COMPOSITE
 ```
 
 | Expect | If not |
@@ -99,6 +98,5 @@ curl -s https://partner-management-partner-api.agrix.openg2p.org/keys/PARTNER_AG
 | `loan-profile` listed | The Composite API's log |
 | The Composite's public key | Secret `agri-composite-signing` and the Composite API's log |
 | `404` for the internal path | Another code: an older Composite chart, or Istio older than 1.15 ([internal API](composite-chart-settings.md#hostnames-and-ingress)) |
-| Partner Management serving the same `kid` | **Exchange Role** not `exchange`; the PM staff API log ("Bootstrap") |
 
-The Partner Consent Portal opens at `https://partner-consent-portal.agrix.openg2p.org`. Next: step 3 of the [install steps](README.md#install-steps).
+The Partner Consent Portal opens at `https://partner-consent-portal.agrix.openg2p.org`. The Exchange's own Partner Management does not list the Composite: only the departments check its signature ([what connects the installs](README.md#what-connects-the-installs)). Next: step 3 of the [install steps](README.md#install-steps).

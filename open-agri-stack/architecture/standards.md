@@ -1,10 +1,10 @@
 ---
-description: Standards Agri Stack uses.
+description: Standards OpenAgriStack uses.
 ---
 
 # Standards
 
-Agri Stack is built from many OpenG2P components. This page lists, area by area, which open standard each part follows, which components use it, and where no standard is followed.
+[OpenAgriStack (OAS)](../README.md) is built from many OpenG2P components. This page lists, area by area, which open standard each part follows, which components use it, and where no standard is followed.
 
 **Components:** **RP** Registry Platform, and the registries built on it: **FR** Farmer Registry, **CSR** Crop Sown Registry, **LSR** Livestock Registry. **Composite** the Composite (partner entry point). **CM** Consent Manager. **PM** Partner Management. **Catalogue (MDS)** the catalogues of reference data. **AWE** Approval Workflow Engine. Plus Keycloak, the Audit Manager, Inji Certify, ODK Central and the cluster's Istio / Nginx.
 
@@ -46,7 +46,7 @@ Standards for consent itself (consent receipts, data-subject rights, artefact se
 | Staff and service authentication | Keycloak; RP, PM, CM, Catalogue (MDS), AWE, Composite | Keycloak | OAuth 2.0, OpenID Connect | **Used** | Client credentials for service-to-service admin calls. |
 | Farmer authentication | CM, eSignet | The national-ID login when a consent is given | OpenID Connect, authorization code with PKCE ([RFC 7636](https://www.rfc-editor.org/rfc/rfc7636)) | **Used** | The national ID returned by the login must match the one on the request exactly. See [national ID authentication](../../consent-management/design/consent-collection.md#national-id-authentication-in-the-partner-consent-portal). |
 | Transport | Istio (cluster) | Cluster | TLS; mutual TLS inside the mesh (Istio) | **Used** | |
-| National identity | RP (FR), Composite, CM | Farmer authentication | The country's national ID (in the Ethiopia example, the Fayda FAN, built on MOSIP) | **Used** | Used to authenticate the farmer. The farmer is identified across Agri Stack by the Farmer ID (`FR-…`), our own identifier, issued by the Farmer Registry and linked to the national ID ([Farmer ID across registries](../registries/README.md#farmer-id-across-registries)). |
+| National identity | RP (FR), Composite, CM | Farmer authentication | The country's national ID (in the Ethiopia example, the Fayda FAN, built on MOSIP) | **Used** | Used to authenticate the farmer. The farmer is identified across OAS by the Farmer ID (`FR-…`), our own identifier, issued by the Farmer Registry and linked to the national ID ([Farmer ID across registries](../registries/README.md#farmer-id-across-registries)). |
 | Certificates | RP (agent portal), Inji Certify | VC issuance (agent portal, Inji Certify) | [W3C Verifiable Credentials](https://www.w3.org/TR/vc-data-model-2.0/), [OpenID4VCI](https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html) | **Used** | See [VC issuance](../../platform/platform-services/vc-issuance/README.md). |
 | Credential status | Inji Certify, RP | Revoking a credential when its record changes | [W3C Bitstring Status List](https://www.w3.org/TR/vc-bitstring-status-list/) | **Partly** | Certify keeps a status list; using it when the source record is changed or corrected is an [Roadmap](../roadmap/README.md). |
 
@@ -61,7 +61,7 @@ Standards for consent itself (consent receipts, data-subject rights, artefact se
 | Purposes | CM, Composite, PM | PM policies, consents, use cases | [W3C DPV](https://w3c.github.io/dpv/) (Data Privacy Vocabulary) | **To explore** | Purpose codes (e.g. `credit-assessment`) are our own, kept in the country's Master Data dataset `CONSENT_PURPOSE`, from which Partner Management offers them in policies. |
 | Access policies | PM (held, approved), CM and Composite (enforced) | Partner Management | [W3C ODRL](https://www.w3.org/TR/odrl-model/) | **To explore** | Policies are our own model: scope policies (allowed scopes per registry, with purposes) and use-case policies (one per partner and use case, no purposes), each with subject ID types, signing algorithms and validity. The Composite enforces use-case policies and passes their limits to the CM. See [data-sharing policies](data-sharing-policies.md). |
 | Consent decision | CM (decision point), RP (enforcement point) | Registry ↔ CM | PDP / PEP pattern (XACML terminology) | **Partly** | The roles follow the pattern; the `/validate` API is our own. |
-| Exchange consent tokens | CM (exchange and department roles), Composite | Agri Stack Exchange → department CMs | Compact JWS (RFC 7515), header `typ: consent-token+jwt`; keys published as JWKS (RFC 7517) | **Partly** | A short-lived consent token (called a *receipt* in the API and settings), signed by the Exchange CM per registry grant and verified offline by department CMs; in the spirit of OAuth 2.0 token exchange ([RFC 8693](https://www.rfc-editor.org/rfc/rfc8693)), not an implementation of it. The claims are our own; `sub` is an object, so verify the JWS and read the claims rather than using a standard JWT validator. See [Exchange consent tokens](../../consent-management/design/exchange-consent-tokens.md). |
+| Exchange consent tokens | CM (exchange and department roles), Composite | OAS Exchange → department CMs | Compact JWS (RFC 7515), header `typ: consent-token+jwt`; keys published as JWKS (RFC 7517) | **Partly** | A short-lived consent token (called a *receipt* in the API and settings), signed by the Exchange CM per registry grant and verified offline by department CMs; in the spirit of OAuth 2.0 token exchange ([RFC 8693](https://www.rfc-editor.org/rfc/rfc8693)), not an implementation of it. The claims are our own; `sub` is an object, so verify the JWS and read the claims rather than using a standard JWT validator. See [Exchange consent tokens](../../consent-management/design/exchange-consent-tokens.md). |
 | Consent scopes | RP (scope catalogue, enforcement), CM, Composite | Each registry's [data scope catalogue](../../products/registry/registry/design/data-scopes.md) | — | **Own** | Scopes are named, versioned groups of a registry's own fields, independent of DCI or any other output format. To explore: DPV personal data categories. |
 
 ## Catalogues and reference data
@@ -128,7 +128,7 @@ For each dataset, the evaluation should record:
 | Area | Components | Where | Standard | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Deployment | All services | All services | Kubernetes, Helm, OCI container images | **Used** | See the [OpenG2P deployment model](../../deployment/openg2p-deployment-model.md). |
-| Object storage | Garage (commons); RP, Catalogue (MDS), ODK, Novu, CM | All services | Amazon S3 API | **Used** | Garage replaced MinIO; services use the S3 API in-cluster at `commons-garage:3900`. CM keeps consent evidence in bucket `consent-evidence`. |
+| Object storage | Commons S3 object store; RP, Catalogue (MDS), ODK, Novu, CM | All services | Amazon S3 API | **Used** | Replaces MinIO; services use the S3 API in-cluster at `commons-garage:3900`. CM keeps consent evidence in bucket `consent-evidence`. |
 | Service mesh and ingress | Istio, Nginx | Cluster | Istio, Nginx | **Used** | See [API Gateway](networking-and-gateway.md). |
 | Rate limits | Composite; Istio ingress gateway | The Composite's use-case API | HTTP `429 Too Many Requests` ([RFC 6585](https://www.rfc-editor.org/rfc/rfc6585)) | **Own** | Token buckets of our own design: per partner and use case in the Composite (Redis), and optionally Envoy's local rate limit at the gateway. See [Rate Limiting](../composite/rate-limiting.md). |
 | Audit events | Audit Manager; RP, Catalogue (MDS), CM, Composite emit events | Audit Manager | [CloudEvents 1.0](https://cloudevents.io/) | **Used** | See [Audit Manager](../../platform/platform-services/audit-manager/README.md). |

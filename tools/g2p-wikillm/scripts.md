@@ -37,8 +37,8 @@ Synthesis is **LLM-driven**. It reads `raw/` and writes `wiki/`. This is the onl
 | Command | What it does |
 |---|---|
 | `npm run synthesise:sources` | Per-source pass: turns each ingested document into a one-page summary in `wiki/sources/` (Origin, Summary, Key claims, Terminology, Cross-references, Notes for synthesis). **Incremental** — each source page records the SHA-256 of its input in frontmatter (`source_hash`); pages whose input is unchanged are skipped. Pages whose source no longer exists are removed. |
-| `npm run synthesise:entities` | Per-repo pass: turns each repo's structural files into an entity page in `wiki/entities/` (Purpose, Public surface, Data model, Dependencies, Deployment shape). Records the source `commit_sha` in frontmatter. |
-| `npm run synthesise:cross` | Cross-repo pass: reads `wiki/index.md` plus the entity pages, detects clusters (e.g., all `spar-*` repos), and produces or updates concept and comparison pages. |
+| `npm run synthesise:entities` | Per-repo pass: turns each repo's structural files into an entity page in `wiki/entities/` (Purpose, Public surface, Data model, Dependencies, Deployment shape). Records the source `commit_sha` in frontmatter. **Incremental** — each page records `input_hash` (SHA-256 of the exact prompt it was built from); repos whose extract is unchanged are skipped. Runs 3 repos in parallel (`ENTITY_CONCURRENCY`). `ENTITY_FORCE=1` regenerates every repo. |
+| `npm run synthesise:cross` | Cross-repo pass: reads the entity pages and source summaries, detects clusters (e.g., all `spar-*` repos), and produces or updates concept and comparison pages. Skipped when its inputs are unchanged. One call cannot emit every page, so a **refresh pass** then regenerates, in batches of 5 (`CROSS_REFRESH_BATCH`), any page whose `cross_input_hash` doesn't match the current inputs. Pages are never auto-removed when other pages still link to them or when their batch failed. Ends with the contradiction scan (`wiki/contradictions.md`), which re-runs until it succeeds for the current inputs. |
 
 ## Mirror script
 
@@ -64,6 +64,7 @@ The knowledge-elicitation loop — measure what the wiki is missing, turn the ga
 | `npm run index` | Rebuilds `wiki/index.md` from the current set of wiki pages. |
 | `npm run discover:gdrive` | Re-runs Google Drive link discovery without ingesting — useful for previewing what the next `ingest:gdrive` would fetch. |
 | `npm run backfill:hashes` | One-off maintenance: backfills `source_hash` frontmatter on existing source pages so subsequent `synthesise:sources` runs can skip unchanged inputs. |
+| `npm run usage` | **No LLM.** Summarises `tools/logs/llm-usage.jsonl`: per run and per kind of call (source / entity / cross / contradictions), the number of `claude` calls, tokens, and the **API-equivalent cost** the CLI reports. Not billed on a Claude subscription — it is the budget figure if synthesis moves to an API key. `--runs N`, `--run <id>`. |
 | `npm run typecheck` | TypeScript typecheck of the tools themselves. |
 
 You can also invoke the CLI directly: `npx tsx src/cli.ts <command> <subcommand>`.
@@ -113,6 +114,12 @@ Configuration via env (optional):
 
 * `OPENG2P_DOCS_PATH` — path to the `openg2p-documentation` clone (defaults to `../openg2p-documentation`).
 * `SYNTHESISE_INCLUDE_PREFIX` — narrow synthesis to a subtree.
+* `CLAUDE_MODEL` — model for every synthesis call (default `claude-sonnet-4-6`).
+* `CLAUDE_TIMEOUT_MS` — hard limit per `claude` call (default 30 min); a hung call fails instead of blocking the run.
+* `CLAUDE_LEAN=0` — revert to the old agent-mode CLI call. By default each call replaces Claude Code's own system prompt and disables tools, MCP, skills and settings sources, because synthesis is pure text-in/text-out. That cut per-call overhead from ~37K to under 1K tokens and a source page from ~$0.27 to ~$0.07 API-equivalent, with equivalent output.
+* `SYNTH_CONCURRENCY` / `ENTITY_CONCURRENCY` — parallel workers for sources (default 4) and entities (default 3).
+
+`update.sh` sets `DISABLE_AUTOUPDATER=1` for its own run, because a Claude Code self-update mid-run removes the `claude` binary and fails every remaining call.
 
 ## First run from empty state
 
@@ -128,4 +135,4 @@ npm run synthesise:cross
 npm run lint
 ```
 
-Each ingest is idempotent. Subsequent runs are incremental where supported (gitbook ingest, sources synthesis); entities, cross, and sites are full-rebuild for now.
+Each ingest is idempotent. Subsequent runs are incremental where supported (gitbook ingest, sources, entities and cross synthesis); the website snapshot is a full rebuild.

@@ -21,7 +21,7 @@ The import is the registry platform chart's `<release>-dashboards` Job, the same
 for every registry. It runs as the last step of the registry's install chain:
 
 ```
-40  bulk sample        generate demo records (optional)
+40  bulk sample        generate demo records (only in a registry that has a bulk generator)
 45  reporting views    create the views — hand-written, then generated
 50  dashboards         import into Superset, publish, enable embedding
 ```

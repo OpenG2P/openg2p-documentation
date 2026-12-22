@@ -72,9 +72,10 @@ A **crop season** is one crop on one plot in one season. It is identified by fou
 ```
 
 * **Intercropping** is two crop seasons on the same plot.
-* **A changed crop** is a new crop season that names the one it replaces. The old one is closed, and each points to the other.
+* **A changed crop** is a new crop season that names the one it replaces. The old one is closed, and each points to the other. Summaries, indicators and the performance views count only the new one.
+* **One farmer per crop season.** An activity for another farmer on the same plot, crop year, season and crop is refused.
 * **The crop year** is a year in the configured calendar. The seasons are set per country (Meher, Belg and Irrigation in the shipped configuration, with the Ethiopian calendar).
-* **The location** is the plot's district, the lowest administrative level (woreda in the shipped configuration). It is required on the plan and on the sowing. Later activities take it from their crop season.
+* **The location** is the plot's district, the lowest administrative level (woreda in the shipped configuration). It is required on the plan and on the sowing. Later activities take it from their crop season. Correcting it on the plan or the sowing moves the crop season.
 
 ### Activities
 
@@ -83,11 +84,15 @@ A **crop season** is one crop on one plot in one season. It is identified by fou
 | **Crop planned** | Variety, planned area, cropping system, planned sowing date, planned seed and fertilisers, expected yield | Once per crop season |
 | **Land prepared** | Preparation method, area, irrigation source and method, soil fertility | Once. A warning if there is no plan |
 | **Sown** | Area, variety, seed type, source and quantity, sowing method, fertilisers, compost or manure, machinery, a photo | Once. A warning if there is no plan. Due 0–60 days after the plan. **Verified by a supervisor** |
-| **Joined a cluster** | The Cluster ID | Once. The cluster must exist in the Cluster register |
-| **Growth observed** | Growth stage, crop condition, area under crop, estimated yield, a photo | Repeatable. Needs a sowing first |
-| **Pest, disease or weed reported** | Type, agent (e.g. fall armyworm, wheat rust, striga), severity, area, damage %, action taken, pesticide | Repeatable. Needs a sowing first |
-| **Crop damage reported** | Cause (drought, flood, hail, frost, wind, wildlife…), area, loss % | Repeatable. Needs a sowing first |
-| **Harvested** | Area, quantity in the configured unit (quintals ship), yield (computed), post-harvest loss, stored, sold, consumed and kept as seed, sale price | Once. Needs a sowing first. Due 90–180 days after sowing. **Verified by a supervisor** |
+| **Joined a cluster** | The Cluster ID | Once per crop season (a cluster has many crop seasons). The cluster must exist in the Cluster register |
+| **Growth observed** | Growth stage, crop condition, area under crop, estimated yield, a photo | Repeatable, once a day per growth stage. Needs a sowing first; a warning while the sowing awaits verification |
+| **Pest, disease or weed reported** | Type, agent (e.g. fall armyworm, wheat rust, striga), severity, area, damage %, action taken, pesticide | Repeatable, once a day per agent. Needs a sowing first; a warning while the sowing awaits verification |
+| **Crop damage reported** | Cause (drought, flood, hail, frost, wind, wildlife…), area, loss % | Repeatable, once a day per cause. Needs a sowing first; a warning while the sowing awaits verification |
+| **Harvested** | Area, quantity in the configured unit (quintals ship), yield (computed), post-harvest loss, stored, sold, consumed and kept as seed, sale price | Once. Needs a **verified** sowing first. Due 90–180 days after sowing. **Verified by a supervisor** |
+
+Only **Crop planned** and **Sown** can name the crop season they replace. A crop, pest or damage cause of "Other" needs its name, so two different "other" pests on one day are two reports.
+
+A once-only activity that was rejected must be corrected or voided before another of its type is recorded. If a correction is rejected, the activity it corrected is current again (for example a verified harvest keeps its figures).
 
 Each activity also carries the farmer ID, the plot ID, the development agent's ID and, if known, a GPS point.
 
@@ -98,7 +103,9 @@ The fields follow the FAO World Programme for the Census of Agriculture 2020 cro
 * area sown more than 1.5 × the area planned;
 * an observation, report or harvest covering more than the area sown;
 * a yield above the configured limit (150 quintals per hectare ships);
-* stored, sold, consumed and seed quantities adding up to more than the harvest less losses.
+* stored, sold, consumed and seed quantities adding up to more than the harvest less losses;
+* a sowing in a different district from the plan;
+* an activity dated outside its crop year and season.
 
 **Lists.** Every coded field (crop, season, variety, seed type, fertiliser, pest, severity, damage cause…) is checked against **Master Data** when the entry is made. The registry keeps no lists of its own. They come from the agriculture domain of the country pack in use (ETH ships). See [Customisation](customisation.md#lists-in-master-data).
 
@@ -106,7 +113,7 @@ The fields follow the FAO World Programme for the Census of Agriculture 2020 cro
 
 A cluster is an ordinary entity register, maintained like the Farmer Registry's registers:
 
-* **fields:** Cluster ID, programme cluster code, name, crop, district, agro-ecological zone, water source, area, number of smallholders, year established, coordinator's name and phone;
+* **fields:** Cluster ID, programme cluster code, name, crop, district, agro-ecological zone, water source, area, number of smallholders, year established, coordinator's name and phone (an optional + and 7 to 20 digits or spaces);
 * **Cluster ID:** generated when the registration is approved, e.g. `CL-4729318560`. Staff never type it. The cluster programme's own code (e.g. `CL-ET0406-001`) is kept in the searchable **Programme Cluster Code** field;
 * **changes:** a new cluster is registered through an intake form; later changes are change requests. Both are approved in two stages in the Approval Workflow Engine (AWE).
 
@@ -118,7 +125,7 @@ From the activities, the registry keeps four things up to date. Staff see them i
 
 | Output | One per | Holds |
 | --- | --- | --- |
-| **Crop season status** | Crop season | Furthest stage reached (planned → land prepared → sown → growing → harvested), planned and sown area, sowing date, seed type, whether sowing and harvest were verified, latest growth stage and condition, pest and damage counts with the worst severity and loss, harvest, yield, activities awaiting verification, and the crop season it replaced or was replaced by |
+| **Crop season status** | Crop season | Furthest stage reached (planned → land prepared → sown → growing → harvested; with no current sowing, at most land prepared), planned and sown area, sowing date, seed type, whether sowing and harvest were verified, latest growth stage and condition, pest and damage counts with the worst severity and loss, harvest, yield, activities awaiting verification, and the crop season it replaced or was replaced by |
 | **Farmer's season summary** | Farmer, crop year and season | Across all the farmer's plots and crops: crop seasons, plots, planned, sown and harvested area, quantity, yield, pest and damage counts, and a breakdown by crop |
 | **Indicators** | Crop year and season | Area sown, quantity harvested and average yield by crop; crops by stage; farmers reporting; crops with pests, diseases or weeds. Also area sown by each administrative level; harvest and yield by the top level; farmers reporting by district |
 | **Reporting views** | Crop season, or crop and area | `csr_rpt_crop_season` and `csr_rpt_crop_performance_region`, `_zone`, `_woreda`, for Superset and SQL users |
@@ -134,8 +141,20 @@ From the activities, the registry keeps four things up to date. Staff see them i
 It is recomputed after every change, including corrections, and its history is kept. A crop season's state is updated as each activity is saved; the season summary follows in the background, within seconds (every 20 seconds by default). It becomes **final** when an administrator locks the period in the register's **Settings**. A programme that pays on a season's figures should read final summaries.
 
 {% hint style="info" %}
-**Not built yet:** Superset dashboards and Insights maps on the reporting views. The views are in place and need no refresh.
+**Not built yet:** Insights maps on the reporting views, planned for [OpenAgriStack 1.1.0](../../../open-agri-stack/roadmap/README.md#openagristack-1.1.0). The views are in place and need no refresh.
 {% endhint %}
+
+
+### Dashboards
+
+Two sample Superset dashboards on the crop season view, imported into the namespace's Superset at install (on by default; skipped when there is no Superset). They show what agriculture ministries and crop statistics report. Each has the filters **Crop year**, **Season**, **Region** and **Crop**, and leaves out crop seasons replaced by a correction.
+
+| Dashboard | Shows |
+| --- | --- |
+| **Crop Area, Production and Yield** | Area sown, production, yield (production over harvested area) and farmers; area sown and yield by crop; area sown by region and crop, and by crop and seed type (local or improved); a table of farmers, areas, production and yield by region and crop |
+| **Season Progress and Crop Health** | The share of planned area sown and of crop seasons harvested; crop seasons with pests or disease and with damage; crop seasons by crop and stage; area sown by month; the latest crop condition; pests, disease and damage by crop; a progress table by region, with the share of sowings verified and the average loss where damaged |
+
+Crops, seasons, seed types and crop conditions show as the country pack's codes (e.g. `CROP_TEFF`). They are titled `<release> · <title>` (e.g. `csr · Crop Area, Production and Yield`), on a connection named after the release, so several installs can share one Superset ([Several installs in one Superset](../../../platform/platform-services/reporting-and-analytics/dashboards.md#several-installs-in-one-superset)). The views bypass the registry's data policies, so give these dashboards only to roles that may see every location. Changing them: [Customisation](customisation.md#dashboards).
 
 ## How data comes in
 
@@ -210,10 +229,10 @@ The Crop Sown Registry is a thin extension of the Registry Platform. How domain 
   | `db-seed` | Install and upgrade Job | The seed SQL, DCI templates, Cluster approval policies and the sample cluster loader |
 
   The staff portal UI is built here too (`staff-ui`): the platform's UI with this registry's overrides ([UI Extendability](../registry/design/ui-engineering-design/ui-extendability.md)). The sanity tests are the platform's image, used as is, and run its smoke tier only.
-* **The chart** `openg2p-crop-sown-registry` has no templates of its own. It is a values overlay that sets the registry variant (`crop-sown-registry`, also the consent data controller), the four images, the ID generator with one pool (`cluster`), IAM registration as a regular Job, and the ODK pull and sample crop seasons switches (both off). Its own questions (**Crop Sown Registry** group) are in `questions.own.yaml`.
-* **No dashboards yet.** The reporting views are plain SQL views created by db-seed; they need no refresh Job.
+* **The chart** `openg2p-crop-sown-registry` has one template of its own, the dashboard bundle's ConfigMap. It is a values overlay that sets the registry variant (`crop-sown-registry`, also the consent data controller), the four images, the ID generator with one pool (`cluster`), IAM registration as a regular Job, and the ODK pull and sample crop seasons switches (both off). Its own questions (**Crop Sown Registry** group) are in `questions.own.yaml`.
+* **The Superset dashboard bundle** (`files/csr-dashboards.zip`, built by `scripts/build_dashboards.py`), which the platform chart's dashboards Job imports. The reporting views are plain SQL views created by db-seed; they need no refresh Job.
 * **Extra CI checks**, without Docker: the generated seed SQL matches `scripts/activity_definitions.py`, and every list and code the activity definitions use is in the shipped country pack (ETH).
 
-## In Agri Stack
+## In OpenAgriStack
 
-In [Agri Stack](../../../open-agri-stack/README.md), the Crop Sown Registry is the crop department's registry. The Agri Stack Composite reads its crop seasons and season summaries, with consent tokens from the Agri Stack Exchange, alongside the Farmer Registry. Its role there: [Registries in Agri Stack](../../../open-agri-stack/registries/README.md). How it is set up for Agri Stack is in [Agri Stack → Deployment → Crop Sown Registry](../../../open-agri-stack/deployment/crop-sown-registry.md).
+In [OpenAgriStack (OAS)](../../../open-agri-stack/README.md), the Crop Sown Registry is the crop department's registry. The OAS Composite reads its crop seasons and season summaries, with consent tokens from the OAS Exchange, alongside the Farmer Registry. Its role there: [Registries in OAS](../../../open-agri-stack/registries/README.md). How it is set up for OAS is in [OAS → Deployment → Crop Sown Registry](../../../open-agri-stack/deployment/crop-sown-registry.md).

@@ -136,7 +136,7 @@ IAM_URL="https://staff-iam.dev.openg2p.org"
 LOGIN_PROVIDER_ID="1"
 APPLICATION_MNEMONIC="farmer-registry-staff-portal"
 COOKIE_DOMAIN=".dev.openg2p.org"
-CSP_SRC_IMG="self blob: data: https://minio-api.dev.openg2p.org"
+CSP_SRC_IMG="self blob: data: https://<s3-public-host>"
 ```
 
 Adjust URLs and `APPLICATION_MNEMONIC` for the registry environment you are targeting. See `ui/staff-ui/.env.example` for the full set of optional variables.

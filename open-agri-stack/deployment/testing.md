@@ -4,9 +4,9 @@ description: A basic end-to-end sanity test.
 
 # Testing
 
-Step 4 of the [install steps](README.md#install-steps). [`scripts/test_install.py`](https://github.com/openg2p/agri-stack/blob/develop/scripts/test_install.py) (in the [agri-stack](https://github.com/openg2p/agri-stack) repository) is a **basic end-to-end sanity check**: one test partner makes one query for one farmer through every registry of a use case, and the script checks the answer and its signature. If it passes, the install is wired together.
+Step 4 of the [install steps](README.md#install-steps). [`scripts/test_install.py`](https://github.com/openg2p/open-agri-stack/blob/develop/scripts/test_install.py) (in the [open-agri-stack](https://github.com/openg2p/open-agri-stack) repository) is a **basic end-to-end sanity check**: one test partner makes one query for one farmer through every registry of a use case, and the script checks the answer and its signature. If it passes, the install is wired together.
 
-It is not a tool for running Agri Stack: real partners, consents, policies and keys are handled by hand, by the administrators ([Administration](../administration/README.md)). To pass, it sets up what it needs for its own test partner; on an install that will go live, [clean up](#clean-up) after it.
+It is not a tool for running [OpenAgriStack](../README.md): real partners, consents, policies and keys are handled by hand, by the administrators ([Administration](../administration/README.md)). To pass, it sets up what it needs for its own test partner; on an install that will go live, [clean up](#clean-up) after it.
 
 ## Run it
 
@@ -24,7 +24,7 @@ It needs Python 3, the hostnames of the installs, and the admin credentials: rea
 
 ## Configuration
 
-[`scripts/test_install.yaml`](https://github.com/openg2p/agri-stack/blob/develop/scripts/test_install.yaml) is the reference install's file, with every field commented. Nothing about namespaces, releases or service names is fixed in the script.
+[`scripts/test_install.yaml`](https://github.com/openg2p/open-agri-stack/blob/develop/scripts/test_install.yaml) is the reference install's file, with every field commented. Nothing about namespaces, releases or service names is fixed in the script.
 
 | Section | What it names |
 | --- | --- |
@@ -88,6 +88,7 @@ On an install that will go live, remove what the test created:
 | Step 1: a Partner Management does not serve `PARTNER_AGRI_COMPOSITE` | That install's Commons Services has no **Exchange Role**, or cannot reach the Composite's JWKS URL | [Farmer Registry: check](farmer-registry.md#check) |
 | Step 1: a Partner Management serves other keys for `PARTNER_AGRI_COMPOSITE` | An install older than the generated key holds a key of its own | [Keys: an older install](../administration/keys.md#an-older-install) |
 | Admin token: HTTP 401 | Wrong client secret, or a secret from another install | Check the credential in the configuration |
+| Step 5: Keycloak `GET users` HTTP 404, `Realm not found` (realm `partner`) | The Exchange's Commons Services was installed with **Partner Consent Portal?** off (the default), so the realm was never created | Upgrade the Exchange's Commons Services with **Partner Consent Portal?** on ([Exchange](exchange.md#commons-services)), then rerun |
 | The query fails with 403 `partner_not_allowed` | The partner has no policy for the use case (`name@major`) | Rerun; or **Add policy** for the use case on the partner |
 | The query fails with 403 `consent_denied` (`partner_consent_not_accepted`) | The partner signed its own consent but its policy does not allow it | Rerun with `test.consent: sign` (the script then allows it), or tick **May present its own signed consents** on the policy |
 | A source `denied` | The department's scope policy for the Composite does not cover the use case, or the department CM has no **Exchange Role** `department` | [Releasing Registry Data to the Composite](../administration/releasing-data-to-the-composite.md); the department's Commons Services |

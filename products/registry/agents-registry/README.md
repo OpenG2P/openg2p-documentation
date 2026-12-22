@@ -17,7 +17,7 @@ Farmers are served by agents: extension agents, development agents, animal healt
 
 The **OpenG2P Agents Registry** keeps that record. It is a **reference registry**: generic fields and lists that a system integrator customises for a country ([Customisation](customisation.md)).
 
-It is built on the [OpenG2P Registry Platform](../../../products/registry/registry/README.md), like the [Farmer Registry](../../../products/registry/farmer-registry/README.md) and the [Crop Sown Registry](../../../products/registry/crop-sown-registry/README.md): an **entity register** for the agents and an **[activity register](../../../products/registry/registry/features/activity-register.md)** for their trainings, in one registry.
+It is built on the [OpenG2P Registry Platform](../registry/README.md), like the [Farmer Registry](../farmer-registry/README.md) and the [Crop Sown Registry](../crop-sown-registry/README.md): an **entity register** for the agents and an **[activity register](../registry/features/activity-register.md)** for their trainings, in one registry.
 
 ## At a glance
 
@@ -70,7 +70,7 @@ The Agent register inherits the platform's person fields and location fields. It
 
 In the staff portal the record has four tabs: **Profile**, **Employment and assignment**, **Specializations and qualifications**, and **Documents**. A new agent is registered through the **agent intake form**, which has the same sections.
 
-The current assignment is held on the record, not as a list of postings: each posting replaces it, and the record's [version history](../../../products/registry/registry/features/version-history.md) keeps every earlier one with its dates.
+The current assignment is held on the record, not as a list of postings: each posting replaces it, and the record's [version history](../registry/features/version-history.md) keeps every earlier one with its dates.
 
 ### Agent ID
 
@@ -81,7 +81,7 @@ The current assignment is held on the record, not as a list of postings: each po
 ### National ID and duplicates
 
 * The national ID is a plain field, **not verified** against a national ID system by default.
-* The platform's [deduplication](../../../products/registry/registry/features/deduplication.md) flags likely duplicates on the national ID, name and date of birth.
+* The platform's [deduplication](../registry/features/deduplication.md) flags likely duplicates on the national ID, name and date of birth.
 * A country with an online ID service can switch on the platform's registrant authentication (for example through eSignet) for the register.
 
 ### Checks
@@ -97,7 +97,7 @@ Every country's records pass these:
 
 ## Lifecycle and approvals
 
-Every change to an agent is a **change request**, approved in [AWE](../../../products/registry/registry/features/change-management-and-approval-workflow.md); a new agent comes in through the intake form, approved the same way. The shipped policies, two stages with demo approvers, are sample data, loaded only with **Load Sample Data**; a country sets up its own in AWE, for example the district office, then the regional office ([Customisation](customisation.md#approvals)).
+Every change to an agent is a **change request**, approved in [AWE](../registry/features/change-management-and-approval-workflow.md); a new agent comes in through the intake form, approved the same way. The shipped policies, two stages with demo approvers, are sample data, loaded only with **Load Sample Data**; a country sets up its own in AWE, for example the district office, then the regional office ([Customisation](customisation.md#approvals)).
 
 | Lifecycle event | What the change request changes |
 | --- | --- |
@@ -125,7 +125,8 @@ The history is the audit trail: each approved change is a version, with who aske
   * an unknown agent, delivery mode or result is rejected;
   * a topic another system sends that is not in the list is accepted with a warning;
   * a course that ends before it starts is rejected;
-  * more than 12 hours a day, or a failed course with no score, is a warning.
+  * more than 12 hours a day, or a failed course with no score, is a warning;
+  * the same course, or the same certification, twice on one day is rejected as a duplicate.
 * **Corrections** are a supersede or a void with a reason, as in every activity register. Verification is off; a country can require a supervisor's verification per activity type.
 
 ### How trainings come in
@@ -152,26 +153,26 @@ Not built yet: dashboards, and areas with no active agent (the list of areas is 
 The registry can issue an agent a **verifiable credential**, their ID card, at the counter, as the Farmer Registry does for farmers ([VC Issuance](../../../platform/platform-services/vc-issuance/README.md), Phase 1: a printed card with a signed QR). It is **off by default**.
 
 * **Who:** an active agent, in service (a retired, suspended or separated agent gets no card).
-* **How:** the agent authenticates with the national ID system (eSignet), then staff in the Agent Portal issue the credential.
+* **How:** the agent authenticates with the national ID system (eSignet), then a user of the Agent Portal (the Keycloak `agent` realm, not staff) issues the credential.
 * **Claims:** Agent ID, full name, date of birth, gender, position, service point and assigned area, from the view `agent_vc_view`. The QR carries name, date of birth, gender and the Agent ID; employment terms, qualifications and trainings are never on the card.
 * **Packaging:** the Agent Portal API image `openg2p-agents-registry-agent-portal-api`, the credential definition `OpenG2PAgentCredential` and the card design `agent-card.svg` in the chart. Turning it on: [Deploying on Rancher](deployment/rancher.md#verifiable-credentials).
 
 ## What it shares
 
-Nothing with partners. No bank, insurer or OAN service reads agents through the [Exchange](../../architecture/exchange.md), so the registry has no partner search output and no data scopes, and **consent enforcement is off**. The partner API is deployed only to take data in: a learning platform's trainings, and an existing agent system's records through `ingest_data`. Partner signatures are still checked.
+Nothing with partners. No bank, insurer or OAN service reads agents through the [Exchange](../../../open-agri-stack/architecture/exchange.md), so the registry has no partner search output and no data scopes, and **consent enforcement is off**. The partner API is deployed only to take data in: a learning platform's trainings, and an existing agent system's records through `ingest_data`. Partner signatures are still checked.
 
 ## How it relates to other registries
 
-* **Farmers.** Which farmers an agent serves is **not stored**: the agent's assigned area and a farmer's location in the [Farmer Registry](../../../products/registry/farmer-registry/README.md) give the link when a service needs it. The registries stay independent, and no list of farmers per agent goes out of date.
+* **Farmers.** Which farmers an agent serves is **not stored**: the agent's assigned area and a farmer's location in the [Farmer Registry](../farmer-registry/README.md) give the link when a service needs it. The registries stay independent, and no list of farmers per agent goes out of date.
 * **Crop Sown Registry.** Its activities carry the agent's ID as an identifier held by another system, checked by format only.
 
 ## How it is packaged
 
-A thin **extension** of the Registry Platform, like the other registries ([Packaging](../../../products/registry/registry/deployment/README.md#domain-registry-charts)). The `agents-registry` repository adds:
+A thin **extension** of the Registry Platform, like the other registries ([Packaging](../registry/deployment/README.md#domain-registry-charts)). The `agents-registry` repository adds:
 
 * the `agents-extension` package: models, domain services (checks, record names, the training context and summary, sample trainings), seed metadata and the training register's configuration;
 * `scripts/agents_definitions.py`: the registers, sections, tabs, intake form, search, duplicate check, approval bindings, activity types and indicators in one file, from which `scripts/build_seed_sql.py` generates the seed SQL (CI checks the two match);
-* five images, each a `FROM` of the matching platform image plus the extension: `staff-api`, `partner-api`, `celery`, `db-seed` and `agent-portal-api` (VC issuance), and two UI images, `staff-ui` and `agent-ui`: the platform's staff portal and Agent Portal UIs built with this registry's overrides ([UI Extendability](../../../products/registry/registry/design/ui-engineering-design/ui-extendability.md));
+* five images, each a `FROM` of the matching platform image plus the extension: `staff-api`, `partner-api`, `celery`, `db-seed` and `agent-portal-api` (VC issuance), and two UI images, `staff-ui` and `agent-ui`: the platform's staff portal and Agent Portal UIs built with this registry's overrides ([UI Extendability](../registry/design/ui-engineering-design/ui-extendability.md));
 * the `openg2p-agents-registry` chart, a values overlay over the platform's `openg2p-registry` chart, plus the credential card design.
 
 ## Pages

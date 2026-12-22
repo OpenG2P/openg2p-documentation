@@ -116,15 +116,40 @@ The file is read from the extension package, so a change needs new images. The f
 
 Scopes are defined in `meta_data/data-scopes/` (`10_crop_sown.json`, `20_cluster.json`); a scope is a named list of fields, independent of the DCI layout. The scopes that ship, and the rules for changing them: [Data Scopes](data-scopes.md).
 
+## Dashboards
+
+The [dashboards](README.md#dashboards) are defined in `scripts/build_dashboards.py`, which writes the bundle `helm/openg2p-crop-sown-registry/files/csr-dashboards.zip`. They read only the crop season view (`csr_rpt_crop_season`); a chart is a grouping and its metrics. To change one, edit the script and rebuild the bundle against a database that has the current view (it reads its columns):
+
+```bash
+PGHOST=<host> PGPORT=5432 PGUSER=<user> PGPASSWORD=<password> CSR_DB=<database> \
+  python3 scripts/build_dashboards.py
+```
+
+The bundle is deterministic: the same script and view give the same file. Upgrade the release to import it; an upgrade updates the release's own copy in Superset. Use only the chart types the bundle already uses (big number, pie, bar, table). Compare only values the registry sets (such as the stage `HARVESTED`), never the country pack's codes, so the dashboards work with any pack. A view that changes needs the bundle rebuilt; `test/integration/test_dashboards.py` fails until it is.
+
 ## Branding and languages
 
 The registry name and logo are in `meta_data/registry-configurations/g2p_registry_configuration.sql`. It ships one language, English.
+
+**Screen labels.** The Cluster list's column headers, and the tab and section a change request names, are looked up in the registry's translations (`meta_data/registry-configurations/g2p_registry_languages.sql`) by field name, tab label and section mnemonic, e.g. `cluster_name` → "Cluster Name", `csr_cluster_details` → "Cluster". A key with no translation shows as it is. Add a translation for every field, tab or section you add. That file updates the installed translations on every upgrade.
 
 **Theme.** The registry ships its own theme, **Crop Sown Registry Theme**: a leaf green background (`#86B94A`) with a deep green accent (`#2E5E1E`), and as the home page's illustration (the theme's **Dashboard Image**) crop fields in rows, a harvest and a cluster coordinator recording the season. The illustration's source is `assets/dashboard_image.svg` at the repository's root; the seed carries it base64-encoded in `g2p_registry_theme_values.sql`. To change it, edit the SVG and regenerate that value.
 
 * **An administrator** can switch to another theme (e.g. the factory **OpenG2P-Theme**), edit this one or create one in the staff portal, under **Configuration → Registry**, with the Technical Administrator role. Upgrades keep those choices: the seed inserts the theme only when it is missing, and sets the registry's theme on the first install only.
 * **An install from before the theme** gets it once on upgrade (`meta_data/zz-upgrades/registry_theme.sql`), only while it still uses the OpenG2P theme.
 * **The login page** is not the registry's: every registry in a namespace shares the Keycloak `staff` realm and its one login theme.
+
+## Checking a change
+
+The integration tests in `test/integration/` load the registry's seed SQL over the platform's own tables in a throwaway PostgreSQL. They then run the crop seasons, summaries, DCI queries and the Cluster register through the platform's activity services, with nothing mocked; that is what makes them integration tests. CI runs only the version pin and code-list checks, so run the integration tests before handing over a change to the seed SQL, the activity configuration or the extension:
+
+```bash
+docker run -d --name csr-pg -e POSTGRES_PASSWORD=postgres -p 55432:5432 postgres:16
+docker exec csr-pg psql -U postgres -c "create database csr_test"
+CSR_TEST_DB_URL=postgresql+asyncpg://postgres:postgres@localhost:55432/csr_test pytest test/integration
+```
+
+They need the Registry Platform core and this extension installed in the environment, and the `openg2p-data` repository checked out beside this one (or `OPENG2P_DATA_DIR`). The Cluster register's sample-data test also needs the platform's `docker/db-seed` (`RP_DB_SEED_DIR`).
 
 ## What not to change
 

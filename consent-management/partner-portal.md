@@ -24,7 +24,7 @@ The scenarios and their rules: [consent collection](design/consent-collection.md
 
 ## At an Exchange
 
-At an Exchange CM (a CM in the [exchange role](design/exchange-consent-tokens.md)), the portal works **by consent template**. A consent template is a code, a title, a purpose, the scopes per registry (required and optional) and limits (subject ID types, longest validity, partner-signed consents allowed). The CM reads the templates offered to the partner from a **template source** set at install; at the Agri Stack Exchange that is the Composite, which publishes each use case granted to the partner as a template ([Consent](../open-agri-stack/architecture/consent.md#consent-templates)).
+At an Exchange CM (a CM in the [exchange role](design/exchange-consent-tokens.md)), the portal works **by consent template**. A consent template is a code, a title, a purpose, the scopes per registry (required and optional) and limits (subject ID types, longest validity, partner-signed consents allowed). The CM reads the templates offered to the partner from a **template source** set at install; at the [OpenAgriStack (OAS)](../open-agri-stack/README.md) Exchange that is the Composite, which publishes each use case granted to the partner as a template ([Consent](../open-agri-stack/architecture/consent.md#consent-templates)).
 
 | Step | What happens |
 | --- | --- |
@@ -34,6 +34,14 @@ At an Exchange CM (a CM in the [exchange role](design/exchange-consent-tokens.md
 | The consent | Records the purpose and the scopes per registry. The template code is kept as a label. The consent is used through the Composite, not by a direct call by registry. |
 | Use | The Composite presents the consent for any use case with the same purpose. The partner need not keep the consent ID: a request to the Composite may carry no consent, and the Exchange CM finds the partner's most recent active consent for the subject and purpose ([consent by lookup](design/verification-and-enforcement.md#caller-terms-mode)). |
 | Source down | No request can be raised or approved (`503`, fail closed). |
+
+## At an OpenAgriStack department
+
+A department's CM (exchange role `department`) can run the portal too: the role is additive, and the CM still checks the consents stored in it, besides the Exchange's consent tokens. A consent collected there serves only partners that call that department's registries directly, by consent ID; the Composite never uses it, because the Composite asks the Exchange's CM. So the portal is off by default in a department, and turned on only where partners call a registry directly. When it is on there:
+
+* Turn on the national-ID login as well (`partnerPortal.subjectAuth.enabled`; it needs eSignet in that install). It is always on at an Exchange and off by default elsewhere, and without it the portal records consents without the subject proving who they are.
+* Requests follow the partner's scope policies in that install's Partner Management (the **Data access** tab), not consent templates.
+* Partner users are added in that install's `partner` realm ([Users and sign-in](#users-and-sign-in)).
 
 ## Purposes and subject ID types
 
@@ -48,4 +56,4 @@ The partner's policy still limits both (an empty allowed list in the policy mean
 
 ## Users and sign-in
 
-Partner staff sign in through the Keycloak realm `partner`. The install creates the realm, the client `consent-partner-portal`, its roles `PARTNER_OPERATOR` and `PARTNER_ADMIN` (the CM treats them alike) and the `partner_id` attribute; each user is created by hand, with the partner's ID in `partner_id`. Setup: [Deployment](deployment/README.md#partner-consent-portal-and-consent-evidence-optional); step by step in Agri Stack: [Managing Partners: Partner Consent Portal accounts](../open-agri-stack/administration/managing-partners.md#partner-consent-portal-accounts).
+Partner staff sign in through the Keycloak realm `partner`. The install creates the realm, the client `consent-partner-portal`, its roles `PARTNER_OPERATOR` and `PARTNER_ADMIN` (the CM treats them alike) and the `partner_id` attribute; each user is created by hand, with the partner's ID in `partner_id`. Setup: [Deployment](deployment/README.md#partner-consent-portal-and-consent-evidence-optional); step by step in OAS: [Managing Partners: Partner Consent Portal accounts](../open-agri-stack/administration/managing-partners.md#partner-consent-portal-accounts).

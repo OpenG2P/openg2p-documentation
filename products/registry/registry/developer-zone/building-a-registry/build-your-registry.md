@@ -93,16 +93,17 @@ In `src/openg2p_registry_<domain>_extension/`:
 3. **`register_domain/services/`** — `G2PRegisterDomainService{Mnemonic}` per register.
 4. **`register_domain/factory/`** — map each mnemonic to your classes. Alongside it, `register_domain/id_generator/` returns the prefix/suffix for each register that mints functional IDs. It branches on the **lowercased mnemonic**, and those branches must match the ID pools you declare in the chart — see [Functional-ID pools](build-your-registry.md#functional-id-pools) in step 5.
 5. **`meta_data/register-metadata/`** — the seed SQL, in this order: register definitions → sections → schemas → UI tabs → tab-sections → intake equivalents.
-6. **Dropdowns** — bind each coded field to its Master Data list in the section JSON (`widget-data-source` with an `attribute_id`). The extension ships **no dataset SQL**; the options come from Master Data live. See [Contracts that fail silently §9](contracts-that-fail-silently.md#id-9.-datasets-and-enums-must-agree).
-7. **`templates/`** — your DCI templates.
-8. **`awe_meta_data/`** — your sample approval policy, stages and approvers. Sample data: db-seed applies it only with **Load Sample Data**; in production the country sets its policies up in AWE ([Approval policies and demo staff](../../deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
+6. **`meta_data/registry-inbound-message-rules/`** — partner-ingest seed, applied with the other `meta_data/` SQL: `incoming_model_key_paths`, `incoming_model_semantic_patterns` (intake form for ADD, section for UPDATE), `incoming_model_register_semantic_patterns` (pass 1: register + `key_path_for_record_identifier`), `incoming_templates`. Forgetting the register-pattern rows means every partner ingest for that data model is an ADD. See [Partner-ingest classification](anatomy-of-an-extension.md#partner-ingest-classification) and [Ingestion pipeline](../../design/ingestion-pipeline.md).
+7. **Dropdowns** — bind each coded field to its Master Data list in the section JSON (`widget-data-source` with an `attribute_id`). The extension ships **no dataset SQL**; the options come from Master Data live. See [Contracts that fail silently §8](contracts-that-fail-silently.md#id-8.-datasets-and-enums-must-agree).
+8. **`templates/`** — your DCI templates.
+9. **`awe_meta_data/`** — your sample approval policy, stages and approvers. Sample data: db-seed applies it only with **Load Sample Data**; in production the country sets its policies up in AWE ([Approval policies and demo staff](../../deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
 
 Reference: [Extensions contract](concepts/registry-extensions/extensions-contract.md) for class names, [Base models](concepts/base-models.md) for inherited fields, [Register metadata](concepts/registry-and-register-metadata/) for each metadata table.
 
 {% hint style="danger" %}
 **This is where the platform's one real hazard lives.** Almost everything in this step is names matching across files that never import one another, and when they do not match **nothing raises**:
 
-Read [Contracts that fail silently](contracts-that-fail-silently.md) **before** writing the metadata, and add its check suite as `test/test_metadata_consistency.py` while you go. It needs no cluster and no database, so it runs on every push and catches all six on the first `pytest`.
+Read [Contracts that fail silently](contracts-that-fail-silently.md) **before** writing the metadata, and add its check suite as `test/test_metadata_consistency.py` while you go. It needs no cluster and no database, so it runs on every push and catches the first six rows on the first `pytest`. The last row is not one of those checks: classification still completes, and every partner ingest is an ADD.
 {% endhint %}
 
 | Mismatch                                | What you see                                           |
@@ -113,6 +114,7 @@ Read [Contracts that fail silently](contracts-that-fail-silently.md) **before** 
 | inbound template key ↔ section mnemonic | ingested records arrive with empty tables              |
 | consent scope ↔ data scope catalogue    | every shared record renders empty                      |
 | seed `INSERT` with no `ON CONFLICT`     | the second install half-applies metadata and exits `0` |
+| no register semantic patterns for the data model | every partner ingest is an ADD                  |
 
 Two habits that remove whole categories of this:
 
@@ -154,7 +156,7 @@ COPY <domain>-extension/src/openg2p_registry_<domain>_extension/templates/     /
 COPY docker/db-seed/seed-data/                                                 /seed/seed-data/
 ```
 
-**`sanity-tests`** layers your field tests onto the platform suite — see step 6.
+No sanity image of your own: the platform's `openg2p-registry-sanity-tests` (smoke checks) runs as it is.
 
 `staff-ui` and `bene-api` carry no domain code: use the platform images as-is.
 
@@ -207,10 +209,10 @@ A variant loader has to do four things the ORM would otherwise do for it:
 
 See [Contracts that fail silently](contracts-that-fail-silently.md).
 
-**Done when** all five images build from a clean checkout **and the three Python images actually boot**:
+**Done when** all four images build from a clean checkout **and the three Python images actually boot**:
 
 ```bash
-for i in staff-api partner-api celery db-seed sanity-tests; do
+for i in staff-api partner-api celery db-seed; do
   docker build -f "docker/${i}/Dockerfile" -t "<domain>/${i}:dev" . || exit 1
 done
 
@@ -364,40 +366,14 @@ helm template test ./helm/openg2p-<domain> > /tmp/render.yaml
 grep -q "openg2p/openg2p-<your-repo>-staff-api" /tmp/render.yaml
 ```
 
-## 6. Narrow the sanity tests
+## 6. Write the repository guards
 
-The platform's sanity image already contains the harness and the extension-independent tests. Add only the files whose assertions are shaped by _your_ fields — typically `sanity/fixtures.py`, `sanity/data_seed.py` and the two e2e tests — and layer them on:
-
-```dockerfile
-FROM openg2p/openg2p-registry-sanity-tests:${RP_VERSION}
-COPY test/sanity/sanity/fixtures.py               /app/sanity/fixtures.py
-COPY test/sanity/sanity/data_seed.py              /app/sanity/data_seed.py
-COPY test/sanity/tests/test_e2e_dci.py            /app/tests/test_e2e_dci.py
-COPY test/sanity/tests/test_e2e_change_request.py /app/tests/test_e2e_change_request.py
-```
-
-{% hint style="danger" %}
-`fixtures.py` is a **contract**. Inherited modules import its symbols by name (`FARMER_INTERNAL_ID` and friends — historical names meaning "the seeded sanity record"). Change the _values_, never the _names_, or the whole suite dies at collection.
-{% endhint %}
-
-**The chart side is a contract too, and three of its keys mislead.** The suite is configured entirely through `registry.sanity.*`; left at the defaults, these are the _reference registry's_ values, and the suite then passes or fails for reasons that have nothing to do with your registry:
-
-| Key                          | Note                                                                                                                                                             |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `farmerRegisterId`           | **This is the register id**, whatever your registry is about. Same historical naming as `fixtures.py`; the subchart helpers and every variant use this spelling  |
-| `dataScopes`, `deniedScopes` | **Comma-separated strings**, not YAML lists — a list renders into the env var as Go map syntax. Both must name [data scopes](../../design/data-scopes.md) in your catalogue (signed `POST /partner/data_scopes`) |
-| `regType`, `regRecordType`   | Your register mnemonic and DCI record type                                                                                                                       |
-| `crTabId`, `crSectionId`     | A real, **editable** section of yours, or the change-request test's write is rejected                                                                            |
-| `searchText`                 | The injected record's `functional_record_id` — must equal what your `data_seed.py` writes                                                                        |
-
-**Also write the repository guards.** The sanity suite proves a _deployed_ registry works and needs a cluster, commons-services and Keycloak admin. A second, much cheaper set proves the _repository_ is coherent — field names resolving, datasets existing, scopes matching the template, seed SQL re-runnable — and runs in CI on every push, before anything is published. Those are the checks that catch the silent failures listed in step 3.
+The platform's sanity suite proves a _deployed_ registry is serving, and needs nothing from you: its smoke checks do not depend on your fields. A much cheaper set of your own proves the _repository_ is coherent — field names resolving, datasets existing, scopes matching the template, seed SQL re-runnable — and runs in CI on every push, before anything is published. Those are the checks that catch the silent failures listed in step 3.
 
 **Done when:**
 
 ```bash
 pytest test/test_rp_pin_lockstep.py test/test_metadata_consistency.py -q
-helm template test ./helm/openg2p-<domain> \
-  | grep -E "SANITY_FARMER_REGISTER_ID|SANITY_DCI_REG_TYPE"   # your values, not the defaults
 ```
 
 Full model: [Testing & the sanity suite](../../deployment/testing-and-sanity-suite.md).
@@ -418,10 +394,9 @@ variables:
     [ {"name": "staff-api",    "dockerfile": "docker/staff-api/Dockerfile"},
       {"name": "partner-api",  "dockerfile": "docker/partner-api/Dockerfile"},
       {"name": "celery",       "dockerfile": "docker/celery/Dockerfile"},
-      {"name": "db-seed",      "dockerfile": "docker/db-seed/Dockerfile"},
-      {"name": "sanity-tests", "dockerfile": "docker/sanity-tests/Dockerfile"} ]
+      {"name": "db-seed",      "dockerfile": "docker/db-seed/Dockerfile"} ]
   CHART_PATH: helm/openg2p-<domain>
-  CHART_IMAGE_PATHS: '[".registry.staffApi.image.tag", ".registry.partnerApi.image.tag", ".registry.celeryWorker.image.tag", ".registry.celeryBeat.image.tag", ".registry.dbSeed.image.tag", ".registry.sanity.image.tag"]'
+  CHART_IMAGE_PATHS: '[".registry.staffApi.image.tag", ".registry.partnerApi.image.tag", ".registry.celeryWorker.image.tag", ".registry.celeryBeat.image.tag", ".registry.dbSeed.image.tag"]'
   CHART_INHERIT_QUESTIONS: '{"dependency":"openg2p-registry","alias":"registry"}'
   CHART_GITLAB_PROJECT: openg2p/charts
 ```
@@ -461,10 +436,8 @@ checks:
   stage: version          # NOT `test` — see above
   image: python:3.11-slim
   script:
-    # test/sanity is excluded: those tests import the platform sanity harness,
-    # which only exists inside the sanity image. They run in-cluster.
     - pip install --no-cache-dir pytest pyyaml
-    - pytest test/ --ignore=test/sanity -v
+    - pytest test/ -v
   rules:
     - if: $CI_COMMIT_BRANCH
     - if: $CI_MERGE_REQUEST_IID
@@ -497,7 +470,7 @@ EOF
 
 * `scripts/bump-rp-version.sh` — moves the platform pin in the Dockerfiles **and** the chart dependency together (`-n` previews, `<version>` pins explicitly).
 * `test/test_rp_pin_lockstep.py` — fails the build if those two ever drift. This has caught real breakage: a chart on one platform version with images built against another produces an overlay landing on a harness it does not match.
-* `scripts/uninstall-registry.sh` — a **clean** teardown. `helm uninstall` leaves the PVCs, the database, the MinIO buckets and the Keycloak clients behind, so a reinstall into the same namespace inherits stale state. Every OpenG2P service is expected to ship one.
+* `scripts/uninstall-registry.sh` — a **clean** teardown. `helm uninstall` leaves the PVCs, the database, the S3 buckets and the Keycloak clients behind, so a reinstall into the same namespace inherits stale state. Every OpenG2P service is expected to ship one.
 
 **Done when:**
 
@@ -537,9 +510,7 @@ Confirm before moving on:
 **Done when** this exits zero from a clean checkout:
 
 ```bash
-# --ignore=test/sanity is required: the sanity tests import the platform
-# harness, which only exists inside the sanity image. They run in-cluster.
-pytest test/ --ignore=test/sanity -q               # pin lockstep + metadata guards
+pytest test/ -q                                    # pin lockstep + metadata guards
 ./scripts/bump-rp-version.sh -n                    # no drift
 helm dependency update ./helm/openg2p-<domain>
 helm lint  ./helm/openg2p-<domain>

@@ -13,11 +13,11 @@ This page lists the order and what runs on install. What the Livestock Registry 
 2. **commons-base**, then **commons-services**, in the namespace ([Commons Helm Chart](../../../../deployment/openg2p-commons-helm-chart.md)). Which commons-services settings it needs: [Prerequisites](rancher.md#prerequisites).
 3. The Livestock Registry: [Deploying on Rancher](rancher.md).
 
-No other registry is needed: the owner's Farmer ID is checked by format only. To share animals through the Exchange, the registry is added to a use case afterwards ([Adding a Registry](../../adding-a-registry.md)).
+No other registry is needed: the owner's Farmer ID is checked by format only. To share animals through the Exchange, the registry is added to a use case afterwards ([Adding a Registry](../../../../open-agri-stack/registries/adding-a-registry.md)).
 
 ## What happens on install
 
-The install runs the platform's Kubernetes Jobs. Which run, in what order and why: [Kubernetes Jobs](../../../../products/registry/registry/deployment/README.md#kubernetes-jobs) (column **LSR**). What is particular to the Livestock Registry:
+The install runs the platform's Kubernetes Jobs. Which run, in what order and why: [Kubernetes Jobs](../../registry/deployment/README.md#kubernetes-jobs) (column **LSR**). What is particular to the Livestock Registry:
 
 * **`db-seed`** loads the registers, the Animal and Veterinarian screens, search and intake forms, the event types and indicators, the DCI output and its templates, the theme, and the reporting views. With **Load Sample Data**, also the sample vets and animals, the sample approval policies and the demo staff users they name.
 * **`activity-samples`**, only with **Load sample events**, records the sample births, vaccinations, treatments, sale and death.

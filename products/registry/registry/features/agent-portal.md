@@ -29,15 +29,18 @@ job: a **field agent** standing at a counter with a citizen in front of them,
 rather than a back-office user working through a queue.
 
 It ships with the platform, so every registry manifestation (Farmer Registry,
-National Social Registry, …) inherits it. It is **off by default** —
+National Social Registry, …) inherits it. It is **off in the platform chart** —
 `agentPortalApi.enabled` and `agentPortalUi.enabled` — because a deployment
-that has no agents should expose no agent surface.
+that has no agents should expose no agent surface. The Farmer Registry's chart
+turns both on.
 
 ## A generic portal, not a credential tool
 
-Today the portal carries exactly one capability: **issuing a Verifiable
-Credential** to an authenticated beneficiary. That is the first task, not the
-definition of the product.
+Today the portal carries three capabilities, all about Verifiable Credentials:
+**Issue Verifiable Credentials** (a printed card), **Issue to a Mobile Wallet**,
+and **Verify Verifiable Credentials**. Both issuing tasks need
+`register:issue_credential`; verifying needs `register:verify_credential`. These
+are the first tasks, not the definition of the product.
 
 The landing page is therefore a **list of tasks**, one card per capability,
 rather than the issuance form itself. Adding a capability means adding a card;
@@ -62,7 +65,7 @@ without either side having to be careful about role naming.
 | Keycloak realm | `staff` | `agent` |
 | Confidential client | `staff-portal` | `agent-portal` |
 | Login theme | `staff-portal` | `agent-portal` |
-| Permission | the full registry catalogue | `register:issue_credential` |
+| Permission | the full registry catalogue | `register:issue_credential`, `register:verify_credential` |
 
 The realm, its confidential client and the client's Secret are created by
 **commons-services**' `keycloak-init`, exactly as the `staff` realm is. The
@@ -217,7 +220,7 @@ definition the flow is unchanged.
 
 ## Current functionality: Verifiable Credential verification
 
-A second card, **Verify VC**, gated by `register:verify_credential`.
+A separate card, **Verify Verifiable Credentials**, gated by `register:verify_credential`.
 
 The agent uploads the printed credential (PDF) or a photo of it, and gets a
 verdict plus the credential's contents.

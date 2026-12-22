@@ -17,7 +17,7 @@ The livestock department needs to know which animals there are, whose they are, 
 
 The **OpenG2P Livestock Registry** keeps it. It is a reference registry: generic fields and lists that a system integrator customises for a country ([Customisation](customisation.md)).
 
-It is built on the [OpenG2P Registry Platform](../../../products/registry/registry/README.md), like the other Agri Stack registries, and combines the platform's two register kinds: **entity registers** for the animals and the vets, and an **[activity register](../../../products/registry/registry/features/activity-register.md)** for what happens to the animals. How each kind works (append-only activities, contexts, current state, corrections, participants) is in the activity register [feature](../../../products/registry/registry/features/activity-register.md) and [design](../../../products/registry/registry/design/activity-register.md) pages; this page says what the Livestock Registry puts in them.
+It is built on the [OpenG2P Registry Platform](../registry/README.md), like the other [OpenAgriStack](../../../open-agri-stack/README.md) registries, and combines the platform's two register kinds: **entity registers** for the animals and the vets, and an **[activity register](../registry/features/activity-register.md)** for what happens to the animals. How each kind works (append-only activities, contexts, current state, corrections, participants) is in the activity register [feature](../registry/features/activity-register.md) and [design](../registry/design/activity-register.md) pages; this page says what the Livestock Registry puts in them.
 
 ## At a glance
 
@@ -85,19 +85,19 @@ Every country's records pass these:
 * identifiers (ear tag, mother, the owner's Farmer ID and national ID) hold only letters, digits and hyphens;
 * a vet's date of birth is in the past, and their email and phone are well formed.
 
-The platform's [deduplication](../../../products/registry/registry/features/deduplication.md) flags a likely duplicate animal on the ear tag, and a likely duplicate vet on the national ID, licence, name and date of birth.
+The platform's [deduplication](../registry/features/deduplication.md) flags a likely duplicate animal on the ear tag, and a likely duplicate vet on the national ID, licence, name and date of birth.
 
 ## The owner
 
-The owner is the **Farmer Registry's Farmer ID**, with the owner's **national ID** alongside, as in the [Crop Sown Registry](../README.md#farmer-id-across-registries).
+The owner is the **Farmer Registry's Farmer ID**, with the owner's **national ID** alongside, as in the [Crop Sown Registry](../../../open-agri-stack/registries/README.md#farmer-id-across-registries).
 
 * The Farmer Registry runs in another department: the Farmer ID is checked by format only, never looked up. The farmer is registered in the Farmer Registry first.
-* The owner held here is authoritative. A sale changes it through the Animal register's change request, approved in AWE; the record's [version history](../../../products/registry/registry/features/version-history.md) keeps every earlier owner.
+* The owner held here is authoritative. A sale changes it through the Animal register's change request, approved in AWE; the record's [version history](../registry/features/version-history.md) keeps every earlier owner.
 * The national ID is what a farmer's consent names: it links the animals to the consent ([What it shares](#what-it-shares)).
 
 ## Lifecycle and approvals
 
-Every change to an animal or a vet is a **change request**, approved in [AWE](../../../products/registry/registry/features/change-management-and-approval-workflow.md); a new animal or vet comes in through its intake form, approved the same way. The shipped policies, two stages with demo approvers, are sample data, loaded only with **Load Sample Data**; a country sets up its own in AWE ([Customisation](customisation.md#approvals)).
+Every change to an animal or a vet is a **change request**, approved in [AWE](../registry/features/change-management-and-approval-workflow.md); a new animal or vet comes in through its intake form, approved the same way. The shipped policies, two stages with demo approvers, are sample data, loaded only with **Load Sample Data**; a country sets up its own in AWE ([Customisation](customisation.md#approvals)).
 
 ## Events
 
@@ -111,7 +111,7 @@ Every change to an animal or a vet is a **change request**, approved in [AWE](..
 | **Sold** | Animal (primary), seller (the farmer), buyer | Buyer (`LIVESTOCK_BUYER_TYPE`), buyer's Farmer ID (if a farmer), buyer's name, price, market | The date of sale |
 | **Died or slaughtered** | Animal (primary), farmer | Cause (`LIVESTOCK_DEATH_CAUSE`), disease (if known) | The day it died |
 
-Every event also carries the **owner when it happened** (Farmer ID and national ID), where it happened, and the platform's provenance: when and by whom it was recorded, the channel and the partner it came through. Born and Died occur once per animal; the others may repeat.
+Every event also carries the **owner when it happened** (Farmer ID and national ID), where it happened, and the platform's provenance: when and by whom it was recorded, the channel and the partner it came through. Born and Died occur once per animal; the others may repeat, but not twice on one day: one vaccination per vaccine, one treatment per condition and treatment, and one sale.
 
 ### Entities first
 
@@ -144,7 +144,8 @@ The events are the history. Each animal's **current state** is worked out from t
 ### Verification and corrections
 
 * **Vaccinations and treatments are verified** by a supervisor (the platform's verification); births, sales and deaths are not. An event can be stored before it is verified, and verification never changes it.
-* Verification by a **trusted source** (a vet's authenticated system) is part of the platform's [Verification and Correction proposal](../../../products/registry/registry/design/verification-and-correction.md), not built yet.
+* **Who can verify:** staff with the `activity:verify` permission, which comes with the **Intake Validator**, **Data Validator**, **Data Supervisor** and **Technical Administrator** roles (table below). They verify or reject an event in the staff portal.
+* Verification by a **trusted source** (a vet's authenticated system) is part of the platform's [Verification and Correction proposal](../registry/design/verification-and-correction.md), not built yet.
 * An event is never edited: it is **superseded** (a wrong vaccine, batch, dose or date) or **voided** (it did not happen), with a reason; the original stays for audit. A partner corrects only the events it sent. A wrong identity, sex or owner is a change request on the Animal register.
 
 | Situation | Correction |
@@ -155,6 +156,18 @@ The events are the history. Each animal's **current state** is worked out from t
 | A sale was wrongly recorded | Supersede or void the Sold event, and correct the owner through the Animal register's change request |
 | Wrong birth details | Supersede the Born event. The animal stays |
 | A death was wrongly recorded | Void the death |
+
+**Who can do what.** The event permissions come with the platform's staff roles. Each role is a Keycloak client role on the registry's staff client (`<release>-staff-portal`, in the `staff` realm), registered by the chart's IAM registration and given to users in IAM:
+
+| Permission | Lets a user | Roles that have it |
+| --- | --- | --- |
+| `activity:view` | See events | Intake Officer, Intake Validator, Data Editor, Data Validator, Data Supervisor, Operations Administrator, Technical Administrator |
+| `activity:create` | Record events | Intake Officer, Data Editor, Data Supervisor, Technical Administrator |
+| `activity:correct` | Supersede or void an event | Data Editor, Data Supervisor, Technical Administrator |
+| `activity:verify` | Verify or reject a vaccination or treatment | Intake Validator, Data Validator, Data Supervisor, Technical Administrator |
+| `activity:configure` | Lock periods | Operations Administrator, Technical Administrator |
+
+Registrations and changes of animals and vets are approved in AWE instead, by the approvers its policies name ([Customisation: Approvals](customisation.md#approvals)).
 
 ### Approval
 
@@ -190,9 +203,9 @@ Scope IDs are `livestock-registry.<name>`. Only these are offered: the registers
 | `events` | Events | Each event: which animal, what and when, the vaccine, treatment, disease or cause, the vet, its verification |
 | `event_details` | Event details | Everything recorded with each event: batch, dose, medicine, withdrawal, a sale's price and buyer |
 
-The catalogue is `meta_data/data-scopes/10_livestock.json`. How scopes work: [Data Scopes](../../../products/registry/registry/design/data-scopes.md).
+The catalogue is `meta_data/data-scopes/10_livestock.json`. How scopes work: [Data Scopes](../registry/design/data-scopes.md).
 
-In the Exchange, `loan-profile` (from version 1.1.0) reads a farmer's animals from it, as an optional source: species, breed, sex and date of birth, found by the owner's Farmer ID ([the use case](../../composite/use-case-configuration.md#the-loan-profile-use-case)). It needs the registry's search URL in the Composite (`composite.registries.livestock-registry.url`), and in the department's Partner Management a scope policy for the Composite with `livestock-registry.owner_reference` and `livestock-registry.animals` ([Adding a Registry](../adding-a-registry.md)).
+In the Exchange, `loan-profile` (from version 1.1.0) reads a farmer's animals from it, as an optional source: species, breed, sex and date of birth, found by the owner's Farmer ID ([the use case](../../../open-agri-stack/composite/use-case-configuration.md#the-loan-profile-use-case)). It needs the registry's search URL in the Composite (`composite.registries.livestock-registry.url`), and in the department's Partner Management a scope policy for the Composite with `livestock-registry.owner_reference` and `livestock-registry.animals` ([Adding a Registry](../../../open-agri-stack/registries/adding-a-registry.md)).
 
 ## Reports
 
@@ -221,17 +234,17 @@ They are titled `<release> · <title>` (e.g. `lsr · Livestock Overview`), on a 
 
 ## How it relates to other registries
 
-* **Farmer Registry.** The owner is the Farmer Registry's Farmer ID, never looked up. The Farmer Registry still has its own Livestock section, per herd (type, breed, head count, livestock system), not per animal ([domain models](../../../products/registry/farmer-registry/README.md#domain-models)). Where the Livestock Registry is installed, that section should be reduced to a declared summary or removed, so each fact has one authoritative registry; that is not done yet. Their sample data agree: the Farmer Registry's sample herds count this registry's sample animals, both read from the country pack's `samples/animals.json`, with the same Master Data codes.
-* **Basic farmer details** (location, household size), to search and filter animals by them, would be a mirror of the Farmer Registry's data ([Registry Data Sync](../../roadmap/registry-data-sync.md#the-other-direction-mirrors-of-farmer-data)); not built.
+* **Farmer Registry.** The owner is the Farmer Registry's Farmer ID, never looked up. The Farmer Registry still has its own Livestock section, per herd (type, breed, head count, livestock system), not per animal ([domain models](../farmer-registry/README.md#domain-models)). Where the Livestock Registry is installed, that section should be reduced to a declared summary or removed, so each fact has one authoritative registry; that is not done yet. Their sample data agree: the Farmer Registry's sample herds count this registry's sample animals, both read from the country pack's `samples/animals.json`, with the same Master Data codes.
+* **Basic farmer details** (location, household size), to search and filter animals by them, would be a mirror of the Farmer Registry's data ([Registry Data Sync](../../../open-agri-stack/roadmap/registry-data-sync.md#the-other-direction-mirrors-of-farmer-data)); not built.
 * **Agents Registry.** Animal health workers who are extension agents may also be in the [Agents Registry](../agents-registry/README.md); the Veterinarian register here is independent of it.
 
 ## How it is packaged
 
-A thin **extension** of the Registry Platform, like the other registries ([Packaging](../../../products/registry/registry/deployment/README.md#domain-registry-charts)). The `live-stock-registry` repository adds:
+A thin **extension** of the Registry Platform, like the other registries ([Packaging](../registry/deployment/README.md#domain-registry-charts)). The `live-stock-registry` repository adds:
 
 * the `livestock-extension` package: models, domain services (checks, record names, the event context, checks and current state, sample events), seed metadata, the events register's configuration, the data scope catalogue and the DCI templates;
 * `scripts/livestock_definitions.py`: the registers, sections, tabs, intake forms, search, duplicate checks, approval bindings, event types and indicators in one file, from which `scripts/build_seed_sql.py` generates the seed SQL (CI checks the two match);
-* five images: `staff-api`, `partner-api`, `celery` and `db-seed`, each a `FROM` of the matching platform image plus the extension, and `staff-ui`, the platform's staff portal UI built with this registry's overrides ([UI Extendability](../../../products/registry/registry/design/ui-engineering-design/ui-extendability.md));
+* five images: `staff-api`, `partner-api`, `celery` and `db-seed`, each a `FROM` of the matching platform image plus the extension, and `staff-ui`, the platform's staff portal UI built with this registry's overrides ([UI Extendability](../registry/design/ui-engineering-design/ui-extendability.md));
 * the `openg2p-livestock-registry` chart, a values overlay over the platform's `openg2p-registry` chart, and the Superset dashboard bundle (`files/lsr-dashboards.zip`, built by `scripts/build_dashboards.py`), which the platform chart's dashboards Job imports.
 
 ## Pages

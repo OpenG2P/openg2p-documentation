@@ -4,7 +4,7 @@ description: Installing the Farmer Registry.
 
 # Farmer Registry
 
-Step 1 of the [install steps](README.md#install-steps), in the namespace `trial`.
+Step 1 of the [install steps](README.md#install-steps), in the Agriculture Department's namespace (`trial` in the example). Names and URLs on this page are from the [example topology](README.md#example-topology); use your own.
 
 ## Install
 

@@ -1,6 +1,6 @@
 ---
 description: >-
-  The sample data a demo install of Agri Stack loads: where it comes from, the
+  The sample data a demo install of OpenAgriStack loads: where it comes from, the
   switch in each install, how the registries' samples line up, and why a
   production install loads none.
 ---
@@ -41,12 +41,12 @@ The demo staff users (`alex.carter`, `nina.patel`…) get the password set in ea
 The registries' samples describe the same people:
 
 * Sample person `ETH-IND-0007` is farmer `FR-0007` in the Farmer Registry, with lands `LAND-0007-1`, `LAND-0007-2`…
-* The Crop Sown Registry's crop seasons are for the same farmers and plots, so a `loan-profile` query returns both for the same farmer. The test queries this farmer ([`test_install.yaml`](https://github.com/openg2p/agri-stack/blob/develop/scripts/test_install.yaml)).
+* The Crop Sown Registry's crop seasons are for the same farmers and plots, so a `loan-profile` query returns both for the same farmer. The test queries this farmer ([`test_install.yaml`](https://github.com/openg2p/open-agri-stack/blob/develop/scripts/test_install.yaml)).
 * The mock identity system holds the same people, so a sample farmer can log in with their national ID in the Partner Consent Portal.
 * The sample agents are posted in the areas of the sample farmers.
 * The Livestock Registry's sample animals belong to the same farmers (`FR-0007`, with the person's national ID), and its sample vets serve their woredas. They are the pack's `animals.json`, which the Farmer Registry reads too: its herds count the same animals (farmer `FR-0007`'s herd of 2 local sheep is the Livestock Registry's two sheep of `FR-0007`), with the same Master Data codes.
 
-They match by convention (`FR-<n>`, `LAND-<n>-<k>`) and, for livestock, by reading the same file: neither registry reads the other, and a change to either registry's sample IDs must be made in both. Details: [Farmer Registry](../../products/registry/farmer-registry/deployment/data-seeding.md#sample-data), [Crop Sown Registry](../../products/registry/crop-sown-registry/deployment/rancher.md#sample-data), [Agents Registry](../registries/agents-registry/deployment/rancher.md#sample-data), [Livestock Registry](../registries/livestock-registry/deployment/rancher.md#sample-data).
+They match by convention (`FR-<n>`, `LAND-<n>-<k>`) and, for livestock, by reading the same file: neither registry reads the other, and a change to either registry's sample IDs must be made in both. Details: [Farmer Registry](../../products/registry/farmer-registry/deployment/data-seeding.md#sample-data), [Crop Sown Registry](../../products/registry/crop-sown-registry/deployment/rancher.md#sample-data), [Agents Registry](../../products/registry/agents-registry/deployment/rancher.md#sample-data), [Livestock Registry](../../products/registry/livestock-registry/deployment/rancher.md#sample-data).
 
 ## When samples cannot be loaded
 

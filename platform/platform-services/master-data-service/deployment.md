@@ -18,7 +18,7 @@ MDS is **not installed on its own**. It ships as part of the
 {% hint style="warning" %}
 **Version bumps must be made in `commons-services`.** Publishing a new MDS chart
 or image does not change any deployment by itself: the version pinned in
-`commons-services` is what an install gets. See [Software Versions](versions.md).
+`commons-services` is what an install gets. See [Versions](versions.md).
 {% endhint %}
 
 ## One deployment serves one country
@@ -59,6 +59,7 @@ shows the first four in the **Country Pack** group.
 | `masterDataAPI.catalogue.auditManagerUrl` | — | The Audit Manager; by default the one in `commons-services`. Empty turns audit off |
 | `masterDataAPI.catalogue.websubHubUrl` | — | The WebSub hub for version notifications. `commons-services` points it at its own hub (`http://<release>-websub/hub`; installed by default). The MDS chart alone leaves it empty, which turns notifications off |
 | `masterDataAPI.catalogue.public.*` | Public catalogue (MDS chart form only) | Off by default. See [Public catalogue host](#public-catalogue-host) |
+| `masterDataUi.image.repository`, `masterDataUi.image.tag` | Master Data Console Image, Master Data Console Image Tag | The admin UI's image. Empty in the `commons-services` form: the standard `openg2p/master-data-ui` at the chart's version. Set both to run a customised UI; see [UI Customisations](ui-customisations.md) |
 | `iamRegister.runAsHook` | — | MDS chart default `true` (a Helm hook); `commons-services` sets `false`, because an umbrella chart chains or skips hooks |
 
 Each `geoSeed` setting also has a loader command-line flag and environment
@@ -83,9 +84,8 @@ variables under `masterDataAPI.envVars`:
 
 ## Object store for boundaries
 
-Boundary files (GeoJSON) are kept in an **S3-compatible object store**: Garage in
-the commons install (see
-[Object store (Garage)](../../../deployment/openg2p-commons-helm-chart.md#object-store-garage)).
+Boundary files (GeoJSON) are kept in the commons **S3 object store** (see
+[Object store (S3)](../../../deployment/openg2p-commons-helm-chart.md#object-store-s3)).
 Database rows hold only each file's key. The country-pack loader uploads the
 files, and the API serves and accepts them. Both have their own settings; **keep
 them in step**:
@@ -97,7 +97,7 @@ them in step**:
 | Bucket | `openg2p-geo` | the same |
 | Credentials | Secret `global.s3Secret`, i.e. `commons-s3` (`root-user`, `root-password`) | the same, always from `global.s3Secret` |
 
-The commons Garage init job writes the credentials to the `commons-s3` Secret.
+The commons S3 init job writes the credentials to the `commons-s3` Secret.
 The chart's own `global` defaults (`commons-garage`, `3900`, `commons-s3`) match
 a commons release named `commons`, so it also works outside `commons-services`;
 change the three `global` values for any other store. Set `publicBaseUrl` when

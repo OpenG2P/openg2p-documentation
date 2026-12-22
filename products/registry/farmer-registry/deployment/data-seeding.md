@@ -1,7 +1,7 @@
 ---
 description: >-
-  Turning on the Farmer Registry's sample, bulk and sanity data, the reporting
-  views and the dashboards, and the install Jobs in the order they run.
+  Turning on the Farmer Registry's sample data, the reporting views and the
+  dashboards, and the install Jobs in the order they run.
 ---
 
 # Data seeding
@@ -35,19 +35,6 @@ The Farmer Registry's Jobs read Master Data through its API, with the `<release>
 **The sample farmers are Master Data's sample people, with no fallback.** If Master Data is not reachable, or holds no geography or no sample people (**Load Sample People** off on commons-services, or a pack without samples such as `XKM`), db-seed stops with the reason in its log and the release fails. Turn on **Load Sample People** and upgrade commons-services, or turn **Load Sample Data** off.
 {% endhint %}
 
-## Bulk data
-
-1. On the form, under **Analytics**, turn on **Generate bulk demo data**.
-2. Set **Bulk demo farmers** if 100,000 is not the size you want.
-3. Optional, in YAML: set `analytics.bulkSample.expectedCountry` (e.g. `ETH`) so the Job fails if Master Data holds another country.
-4. Install or upgrade. Check the `<release>-fr-bulk-sample` Job completed.
-
-Bulk generation needs Master Data's geography; the Job fails if it is not there.
-
-## Sanity data
-
-Sanity data is created only with **Sanity - Run Full E2E** on. It needs **Load Sample Data**: its test user is added as an approver to the sample approval policies. Its fixtures are never deleted, so use it only on a test environment. Steps: [Sanity testing](sanity-testing.md).
-
 ## Reporting views
 
 On by default (**Build reporting views**). Choose the refresh interval in **Reporting data refresh** (cron, hourly by default; empty means never). Between refreshes, new farmers are not in reports.
@@ -75,22 +62,20 @@ Which Jobs an install runs, in what order and why: [Kubernetes Jobs](../../regis
 | Job | Field |
 | --- | --- |
 | `<release>-db-seed` | **Enable DB Seed** (on) |
-| `<release>-sanity-pm-seed`, `<release>-sanity-data-seed` | **Sanity - Run Full E2E** |
 | `<release>-registrant-auth-bootstrap`, `<release>-agent-vc-register` | Credential issuance (on) |
 | `<release>-sanity` | **Run Sanity Tests** (on) |
-| `<release>-fr-bulk-sample` | **Generate bulk demo data** |
 | `<release>-fr-reporting-views` and the hourly refresh | **Build reporting views** (on) |
 | `<release>-dashboards` | `registry.dashboards.enabled` (on) |
 
 Two dependencies are on other releases, which Helm cannot order:
 
-* **Master Data** must be seeded before db-seed (weight 10) and bulk generation (weight 40). Both wait for it, then fail with a clear message.
+* **Master Data** must be seeded before db-seed (weight 10). db-seed waits for it, then fails with a clear message.
 * **Superset** must be reachable for the dashboard import (weight 50). The Job waits, then skips.
 
 {% hint style="warning" %}
-If Superset has no dashboards after an install, check the **earlier** Jobs first. A failed bulk Job (weight 40) stops the reporting views and the dashboard import from running.
+If Superset has no dashboards after an install, check the **earlier** Jobs first. A failed reporting-views Job (weight 45) stops the dashboard import from running.
 {% endhint %}
 
 ## For production
 
-Keep sample data, sample images, bulk data and the full e2e off. Keep **Enable DB Seed** on: it also uploads the templates (on Registry Platform `0.0.0-develop.847` or older, keep **Load Templates to Object Store** on too). Details: [An empty install](../../registry/deployment/country-data-and-seeding.md#an-empty-install-for-production).
+Keep sample data and sample images off. Keep **Enable DB Seed** on: it also uploads the templates (on Registry Platform `0.0.0-develop.847` or older, keep **Load Templates to Object Store** on too). Details: [An empty install](../../registry/deployment/country-data-and-seeding.md#an-empty-install-for-production).

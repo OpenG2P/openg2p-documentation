@@ -11,7 +11,7 @@ After login, users may access the following modules (based on roles):
 * Rancher
 * Superset Dashboard
 * Keycloak Admin Console
-* MinIO
+* S3 object store
 * ODK
 
 ### Authentication Flow – Staff Portal Login

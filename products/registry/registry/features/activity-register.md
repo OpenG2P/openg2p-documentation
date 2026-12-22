@@ -48,9 +48,9 @@ An activity has a type, such as `VISITED` or `HARVESTED`. Each activity type is 
 | Payload schema | A JSON Schema the activity's data must satisfy. The staff portal builds its form from it. |
 | Schema version | Increases whenever the schema changes. Each activity keeps the version it was checked against. |
 | Reference rules | Checks on fields that point elsewhere: a Master Data list value, a geography unit, a record in this registry, or an ID held by another system. Each rule is strict (reject), lenient (warn) or off. |
-| Repeatable | Whether the type may occur more than once in a context. |
-| Uniqueness fields | Payload fields that must be unique among current activities of the type in a context. |
-| Prior types | Types that must come first in the context. A breach warns or rejects, as configured. |
+| Repeatable | Whether the type may occur more than once in a context. A once-only type that was rejected must be corrected or voided before it is recorded again. |
+| Uniqueness fields | Payload fields that must be unique among current activities of the type in a context. `occurred_on` stands for the day the activity happened: `occurred_on` with `cause` allows one report per cause per day. |
+| Prior types | Types that must come first in the context. A breach warns or rejects, as configured. A type can also require them to be verified; otherwise a prior that awaits verification only adds a warning. |
 | Due rule | When the type falls due after another (for example 90 to 150 days after sowing). Feeds the staff work list. |
 | Dates | How far back an activity may be dated, and whether future dates are allowed. |
 | Verification | Whether a supervisor must verify or reject the activity. |
@@ -63,13 +63,25 @@ An activity is never edited. To fix one:
 * **Supersede** it: a new activity replaces it. The old one stays, marked superseded.
 * **Void** it: it did not happen. It stays, marked voided.
 
-Both need a reason. Neither is allowed inside a closed period. **Verification** is separate: it records whether the activity is true and never changes its data.
+Both need a reason. Neither is allowed inside a closed period. A correction can change when the activity happened. The backdating limit applies only to a new date, so an old activity can still be corrected.
+
+**Verification** is separate: it records whether the activity is true and never changes its data. Verifying and rejecting are not allowed inside a closed period either. A correction that is rejected is voided, and the activity it corrected is current again, with its verification. The rejection is refused if bringing that activity back would break a rule, for example when the same report has been recorded again since. Correct or void the correction instead.
+
+### Activity states
+
+| State | Counts in current state and indicators | What can happen next |
+| --- | --- | --- |
+| **Current** | Yes | Correct or void |
+| **Awaiting verification** | Yes. An activity that needs it first gets a warning, or is refused if its type needs it verified | Verify, reject, correct or void |
+| **Rejected** | No | Correct or void. A once-only type is not recorded again until then |
+| **Superseded** | No | Nothing. It is current again if its correction is rejected |
+| **Voided** | No | Nothing |
 
 ## Contexts and current state
 
 Activities are grouped into **contexts**. A context is a key built from the activity, such as "this plot, this season, this crop" or "this training session". The extension decides how the key is built. A caller can also name the context.
 
-A context is open or closed. No activity can be added to a closed context.
+A context is open or closed. No activity can be added to a closed context. Each close and reopen is kept, with who, when and why. A context replaced by another (for example a crop season whose crop changed) cannot be reopened, and indicators count only its replacement.
 
 Each context has a **current state** (a projection): one row with the figures that matter, such as the current stage, the area sown or the number of sessions attended. It is recomputed from the context's current activities in the same transaction as each write, so it is never out of step.
 
@@ -103,14 +115,14 @@ Activity registers are listed with the other registers. The home page's Register
 | Tab | Shows | Permission |
 | --- | --- | --- |
 | **Activities** | Activities with filters; a detail panel with participants, warnings, enrichment and the verify, reject, correct and void actions | `activity:view` |
-| **Current state** | One row per context (named **Contexts** when the register has no current-state table) | `activity:view` |
+| **Current state** | One row per context (named **Contexts** when the register has no current-state table), filtered by status. A **Columns** menu picks the columns shown; the browser remembers the choice | `activity:view` |
 | **Work list** | Activities due or overdue, from each type's due rule | `activity:view` |
 | **Summaries** | Aggregates and their history | `activity:view` |
 | **Indicators** | The register's indicators | `activity:view` |
-| **Record** | Single or batch entry. The form is built from the type's JSON Schema, with lists as dropdowns, a geography picker and an Ethiopian-calendar date picker. It is prefilled from the latest activity of the type. Batch entry carries chosen fields from row to row | `activity:create` |
+| **Record** | Single or batch entry. The form is built from the type's JSON Schema, with lists as dropdowns, a geography picker and an Ethiopian-calendar date picker. It is prefilled from the latest activity of the type. Batch entry carries chosen fields from row to row. Required fields are marked `*`; **Save** stays disabled, and the form lists what is missing, until they are filled. Text in fields that refer to a record, code or location is trimmed of stray spaces before it is checked | `activity:create` |
 | **Settings** | Closed periods (lock and reopen), temporary IDs awaiting resolution, rebuilding the current state | `activity:configure` |
 
-A context has its own page: its current state, a timeline of its activities, and the context it replaced or was replaced by. From there staff can record the next activity (`activity:create`) and close or reopen the context (`activity:correct`). Records in the same registry show an **Activities** tab (see [Linking to a subject](#linking-to-a-subject)).
+A context has its own page: its current state, its status history, a timeline of its activities, and the context it replaced or was replaced by. From there staff can record the next activity (`activity:create`); once-only activities already recorded there are listed as unavailable, and close or reopen the context (`activity:correct`). Records in the same registry show an **Activities** tab (see [Linking to a subject](#linking-to-a-subject)).
 
 ## Partner activity submission
 
@@ -118,9 +130,9 @@ Partner systems append activities, and correct the ones they submitted (supersed
 
 ## Pulling activities from ODK Central
 
-A registry can append activities from ODK Central form submissions, for activities collected in the field (for example crop sowings). It is off by default and is switched on per install:
+A registry can append activities from ODK Central form submissions, for activities collected in the field (for example crop sowings). The pull is on in every install; a form is pulled once its mapping is active:
 
-* **The switch:** **Pull submissions from ODK Central** in the chart's Rancher form (group **Activity Registers**). The registry's Celery worker then reads new submissions every five minutes from the ODK Central installed with commons-services.
+* **The pull:** the registry's Celery worker reads new submissions every five minutes from the ODK Central installed with commons-services, for each active mapping; with none it does nothing. It is on by default and not in the Rancher form; to stop it, set `celeryWorker.envVars.REGISTRY_CELERY_WORKERS_ACTIVITY_ODK_ENABLED` to `"false"` in YAML.
 * **The login:** a Secret `<release>-odk-credentials` with the keys `username` and `password` of an ODK Central web user with access to the project. The pods start without it; the pull then cannot log in.
 * **The mapping:** which form feeds which activity type, and how its fields map, is a row of `g2p_activity_odk_forms` in the registry database (shipped by the registry's seed, inactive; activated, with the ODK project ID, by the operator; there is no screen yet).
 

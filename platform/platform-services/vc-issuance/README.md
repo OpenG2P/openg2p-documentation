@@ -32,7 +32,7 @@ See the full analysis and comparisons in [Custody Options & Strategy](custody-op
 ## Why this matters (the reasoning in brief)
 
 * **Classic VCs assume a holder with a device.** That excludes exactly the people we care about. So "give everyone a wallet" is the _top_ of the pyramid, not the **lowest common denominator**.
-* **The LCD is Option A (paper).** An agent issues the credential, it's printed as a PDF with a **signed QR**, and the citizen carries paper — **no device and no connectivity are needed to carry or present it.** Verification happens on the _verifier's_ side: they run Inji Verify (a hosted web portal, or its SDK) and must hold the issuer's key as a trust anchor. See [Signatures, Keys and the QR](signatures-keys-and-the-qr.md).
+* **The LCD is Option A (paper).** An agent issues the credential, it's printed as a PDF with a **signed QR**, and the citizen carries paper — **no device and no connectivity are needed to carry or present it.** Verification happens on the _verifier's_ side: they run Inji Verify (a hosted web portal, or its SDK), whose `verify-service` resolves the issuer's key from Certify's published JWKS. See [Signatures, Keys and the QR](signatures-keys-and-the-qr.md).
 * **A feature phone doesn't change this** — it can receive an OTP, but it can't run a wallet or the hosted-wallet browser UI. So the feature-phone user is still served by paper.
 * **The hosted wallet (B) adds little for our audience.** For the device-less it's unusable; for a smartphone owner the device wallet is strictly better. Its only genuine edge is _online presentation for a "browser-but-no-smartphone"_ minority — a narrow, shrinking slice. B is really a **policy choice** (a custodial government locker, DigiLocker-style) rather than a capability tier.
 * **Device wallet (C) is the self-sovereign upgrade** for the growing smartphone segment.
@@ -56,7 +56,7 @@ Agents and staff are **entirely distinct**: a separate realm, a separate API, an
 * **Option B (hosted wallet) — considered, not chosen.** Documented for completeness; it would only be adopted as a deliberate **custodial-locker policy**, not as a default tier.
 * **Consent-based data sharing** (department ↔ department / third-party "pull") is a **separate track** (registry partner APIs + consent), not a wallet feature — out of scope here.
 
-**One shared issuance service per environment.** A single **standard Inji Certify** instance (no custom plugin — Certify's built-in `PreAuthDataProviderPlugin` turns the pushed claims into the VC) serves **all** modules (Registry, PBMS, SPAR …). Each module pushes its own claims; each VC type is a `credential_config` row, and each can sign under its own issuer **DID/key** — so one instance hosts many credential types and many issuers. See [Deployment](deployment.md#one-shared-issuance-service-per-environment).
+**One shared issuance service per environment.** A single **standard Inji Certify** instance (no custom plugin — Certify's built-in `PreAuthDataProviderPlugin` turns the pushed claims into the VC) serves **all** modules (Registry, PBMS, SPAR …). Each module pushes its own claims; each VC type is a `credential_config` row, so one instance hosts many credential types. Every type is signed under the environment's one issuer: the registry's register Job stamps `global.vcIssuer` (DID and key) onto every definition (see [Known limitations](#known-limitations)). See [Deployment](deployment.md).
 
 ## Sub-pages
 
@@ -75,7 +75,7 @@ Agents and staff are **entirely distinct**: a separate realm, a separate API, an
 
 The **issuance and signing chain** is proven end to end (verified locally): claims are read from a real registrant in the OpenG2P registry, **pushed** into **Inji Certify**, which returns an **Ed25519-signed** credential, and a **printable PDF with a QR** is rendered.
 
-Currently being built on the Registry Platform: the **agent-facing service** (`agent` realm), **beneficiary authentication via eSignet** as a mandatory gate, issuance keyed on the registry's `internal_record_id`, an **issuance event log**, and the reference **agent web portal**. Deferred to Phase 2: the **photograph in the QR** (MOSIP claim 169) and **revocation / status lists**.
+Built on the Registry Platform: the **agent-facing service** (`agent` realm), **beneficiary authentication via eSignet** as a mandatory gate, issuance keyed on the registry's `internal_record_id`, an **issuance event log**, and the reference **agent web portal**. Deferred to Phase 2: the **photograph in the QR** (MOSIP claim 169) and **revocation / status lists**.
 
 ## Guides still to be written
 

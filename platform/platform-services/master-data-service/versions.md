@@ -2,7 +2,7 @@
 description: Software versions of the OpenG2P Master Data Service (MDS) and its changelog.
 ---
 
-# Software Versions
+# Versions
 
 Every version, with its changes: [Master Data Service changelog](https://openg2p.github.io/versions/master-data-service/CHANGELOG.html).
 

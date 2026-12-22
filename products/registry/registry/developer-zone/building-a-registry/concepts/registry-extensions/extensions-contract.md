@@ -74,4 +74,4 @@ Rule of thumb: **package name → yours. Import target inside the factories → 
 | `G2PIdGeneratorService`        | `register_domain/id_generator/`         | Lazy via factory; keys match Helm `idTypes` (lowercase)                        |
 | `G2PScoreComputeService{Type}` | `score_compute/services/`               | Factory; `score_type` in metadata → class name                                 |
 | Enrichers                      | `ingestion_pipeline/enricher_services/` | Exact class name in semantic pattern config                                    |
-| Jinja templates                | `templates/ingest`, `templates/outgest` | Upload to MinIO; and attach to related references and `g2p_registry_documents` |
+| Jinja templates                | `templates/ingest`, `templates/outgest` | Upload to S3; and attach to related references and `g2p_registry_documents` |

@@ -40,10 +40,11 @@ The lowest-common-denominator path: a citizen who owns **no device** receives a 
    │ ◄── authorization_url ──────────────────────────────────  │                  │
    │ 5. beneficiary authenticates (biometric at the counter, or OTP)             │
    │ ═══════════════════════════════════════════════════════►│                  │
-   │                     │ 6. callback → authentication SUCCESS                │
-   │                     │ ◄──────────────────────────────────│                  │
-   │                     │ 7. bind: individual_id == foundational_id             │
-   │                     │    window: now − completed_at ≤ 5 min                 │
+   │                     │ 6. eSignet redirects to the STAFF API callback        │
+   │                     │    (/registrant-auth/callback); core binds            │
+   │                     │    individual_id == foundational_id → SUCCESS          │
+   │                     │ ◄── status ───────│               │                  │
+   │                     │ 7. window: now − completed_at ≤ 5 min                 │
    │                     │ 8. read claims by internal_record_id                  │
    │                     │ ─────────────────►│               │                  │
    │                     │ 9. PUSH claims (pre-authorized-code)                  │
@@ -60,14 +61,14 @@ The lowest-common-denominator path: a citizen who owns **no device** receives a 
 
 * **The beneficiary must exist in the Registry.** The entry point is the citizen's **national ID**, matched against the register's **`foundational_id`** (unique and indexed). No record, no credential. A record whose `record_status` is not **`ACTIVE`** is refused. `foundational_id` is **required** for VC issuance — a record ingested without one cannot be issued a credential.
 * **Digital authentication is mandatory.** The beneficiary authenticates _themselves_ through eSignet. Whether that is a **biometric** capture at the counter or an **OTP** to their phone is determined by what the deployment has configured — eSignet's own UI handles capture, including the biometric device.
-* **The authentication is bound to the record.** The subject returned by eSignet (`individual_id`) is checked against the `foundational_id` of the record being issued. Without this check an agent could pair one person's authentication with another person's record.
+* **The authentication is bound to the record.** eSignet returns the browser to the **staff API**'s callback (`/registrant-auth/callback`), not to the Agent Portal API. There the registry core checks the subject eSignet returns (`individual_id`) against the `foundational_id` of the record being issued, and marks the authentication `SUCCESS` only if they match. Without this check an agent could pair one person's authentication with another person's record.
 * **The authorisation is short-lived.** Issuance proceeds only while the authentication is `SUCCESS` **and** within the configured VC window (default **5 minutes**) measured from `completed_at`. The window is **VC configuration**, deliberately independent of any expiry the authentication record carries for other consumers.
 * **Issuance is keyed on `internal_record_id`**, not on a value the agent typed. The national ID only _finds_ the record; the authenticated record identity is what the credential is built from.
 * **The Agent Portal API owns the Registry lookup.** It reads the claims and **pushes** them into Certify; Certify never connects to the Registry, keeping the issuer decoupled from registry data.
 * **Server-side issuance.** The backend drives Certify directly (a trusted machine-to-machine call) via the OpenID4VCI **pre-authorized-code** grant; there is no device holder key — the credential is a **bearer document** whose trust comes from the **issuer's signature**.
 * **Every issuance is recorded.** The Registry keeps an issuance **event log** — which record, which credential id, which authentication, which agent, when. It stores a _reference_, never a copy of the credential or its claims.
 * **The agent downloads the PDF.** It is streamed to the agent's browser, printed on whatever printer the counter has, and handed over.
-* **Re-issue on demand.** A lost or stale credential is simply **re-issued** — a fresh authentication, a new credential, linked to the previous one in the issuance log.
+* **Re-issue on demand.** A lost or stale credential is simply **re-issued** — a fresh authentication and a new credential. The issue API accepts `reprint_of` to link the new issuance to the previous one in the log; the reference Agent Portal UI does not send it.
 
 ## Delivering to a wallet instead of paper
 
@@ -76,24 +77,26 @@ be handed the credential **into their own wallet**, at the same counter, after t
 same authentication — the chain is identical up to the final step, where the agent
 shows an OpenID4VCI credential offer rather than printing.
 
-It is an optional second channel (`agentPortalApi.walletIssuance.enabled`), off by
-default, and it can run alongside paper rather than instead of it. See
+It is an optional second channel (`agentPortalApi.walletIssuance.enabled`), off in
+the platform chart and on in the Farmer Registry's, and it can run alongside paper
+rather than instead of it. See
 [Wallet Handover (Phase 1.5)](wallet-handover.md).
 
 ## Presentation & verification
 
 ```
  Citizen ──(hands paper)──► Verifier ──(scans/uploads QR)──► checks COSE signature
-                                                              against a PRE-LOADED
-                                                              trust anchor  → ✅/❌
+                                                              against the issuer's
+                                                              key from Certify's
+                                                              JWKS  → ✅/❌
 ```
 
-**What "offline" does and does not mean here.** The _signature check_ needs no call back to OpenG2P: the verifier holds the issuer key already. But **Inji Verify is a web portal**, not a phone app — the verifying organisation hosts it and a verifier uses it in a browser, by webcam or by uploading a photo of the paper. A browser still has to load that page. A genuinely disconnected counter needs Inji Verify's **SDK** (a React/NPM module) embedded in an installed application. Inji **Wallet** is the phone app, and it is a _holder_ app: it stores the owner's own credentials and does not verify someone else's paper.
+**What "offline" does and does not mean here.** The citizen needs no device or connection to carry or present the paper. The verifier does not hold the issuer key in advance: `verify-service` resolves it from Certify's JWKS. And **Inji Verify is a web portal**, not a phone app — the verifying organisation hosts it and a verifier uses it in a browser, by webcam or by uploading a photo of the paper. A browser still has to load that page. A genuinely disconnected counter needs Inji Verify's **SDK** (a React/NPM module) embedded in an installed application. Inji **Wallet** is the phone app, and it is a _holder_ app: it stores the owner's own credentials and does not verify someone else's paper.
 
-**Before any of this works, two things must be true**, and neither happens on its own:
+**Before any of this works, two things must be true:**
 
-1. a verifier deployment exists (nothing verifies a credential until a relying party stands one up); and
-2. the OpenG2P issuer's **ES256 QR key is loaded there as a trust anchor** — take it from `https://<certify-host>/.well-known/jwks.json` (the Certify chart rewrites that well-known path onto Certify's own `/v1/certify/.well-known/jwks.json`).
+1. a verifier deployment exists — Commons Services installs `verify-service` (**Install Inji Verify?**, on by default), which the Agent Portal's verification screen uses; any other relying party stands up its own; and
+2. that verifier can reach the issuer's JWKS at `https://<certify-host>/.well-known/jwks.json` (the Certify chart rewrites that well-known path onto Certify's own `/v1/certify/.well-known/jwks.json`). `verify-service` resolves the **ES256 QR key** from there; it is not loaded into the verifier in advance.
 
 > **Verified.** A claim-169 QR issued by our Certify verifies against Inji Verify's `verify-service` end to end — `SUCCESS` for a genuine credential, `INVALID` for a tampered or re-signed one. The Agent Portal's **Verify VC** screen does exactly this; see [Verification](verification.md).
 
@@ -130,7 +133,7 @@ default, and it can run alongside paper rather than instead of it. See
     ```
 
     Unset, the verification screen shows the neutral `ID`.
-* **Where the verifying key comes from.** The signed QR is a **COSE\_Sign1 / CWT**, and claim-169 verification **does not** use `.well-known` / JWKS / DID discovery. The spec allows the key to be identified from the COSE header — `x5chain` (embedded cert), `x5t` (hash) or `x5u` (URI) — otherwise the verifier is assumed to hold a **pre-loaded trust anchor**. **What OpenG2P actually emits carries no certificate**: the header holds only `alg` (ES256) and a `kid`. So the verifier needs the ES256 key from **`https://<certify-host>/.well-known/jwks.json`** — published there for every configured key, unlike `did.json`, which carries the Ed25519 proof key only. Either way, no call back to OpenG2P at scan time. (The **JSON-LD VC** — not the QR — uses `proof.verificationMethod = <issuerDID>#<key>`, resolvable via `did:web`.) See [Signatures, Keys and the QR](signatures-keys-and-the-qr.md).
+* **Where the verifying key comes from.** The signed QR is a **COSE\_Sign1 / CWT**. The spec allows the key to be identified from the COSE header — `x5chain` (embedded cert), `x5t` (hash) or `x5u` (URI). **What OpenG2P actually emits carries no certificate**: the header holds only `alg` (ES256) and a `kid`. `verify-service` resolves the ES256 key from **`https://<certify-host>/.well-known/jwks.json`** — published there for every configured key, unlike `did.json`, which carries the Ed25519 proof key only. No key is pre-loaded into the verifier. (The **JSON-LD VC** — not the QR — uses `proof.verificationMethod = <issuerDID>#<key>`, resolvable via `did:web`.) See [Signatures, Keys and the QR](signatures-keys-and-the-qr.md).
 
 {% hint style="info" %}
 **Photograph in the QR is deferred to Phase 2.** A QR is hard-capped at **\~2.9 KB**, but claim 169 can carry a **low-resolution face thumbnail** by combining a modern codec (attribute 62 allows **WEBP / AVIF / JPEG / PNG / WSQ** — WEBP/AVIF give a recognisable face in **\~1–2 KB**), **integer-keyed CBOR**, **zlib/Brotli** compression and **Base45** packing. It is recognition-grade, not high-resolution — the same approach as Aadhaar's Secure QR. When adopted, the photo will be solicited as part of the **eSignet KYC response** (the ID system's own photograph, matching what the beneficiary was authenticated against) and pushed to Certify as the `face` claim; Certify never fetches images. See [Phase 2 — Device Wallet](phase-2-device-wallet.md).
@@ -151,10 +154,10 @@ default, and it can run alongside paper rather than instead of it. See
                                       ├─ keymanager + .p12   → Ed25519 signature
                                       └─ (signed VC) ──► Agent Portal API → PDF + QR (downloaded)
 
- Verifier (separate):   Inji Verify ── scans QR ── validates vs issuer trust anchor (offline)
+ Verifier (separate):   Inji Verify ── scans QR ── validates vs the issuer key from Certify's JWKS
 ```
 
-* **Agent Portal API** — the issuance backend, part of the **Registry Platform** so every registry manifestation inherits it. Ships **disabled by default** and is switched on per deployment.
+* **Agent Portal API** — the issuance backend, part of the **Registry Platform** so every registry manifestation inherits it. **Off in the platform chart** (`agentPortalApi.enabled: false`); the Farmer Registry's chart turns it on.
 * **Agent authentication** — `iam-agent-portal-api` (IAM service) against the Keycloak **`agent`** realm. Issuance itself is permission-gated on the Agent Portal API.
 * **Beneficiary authentication** — the Registry's **registrant-authentication** subsystem with an **eSignet** provider. The same subsystem staff already use; the VC flow adds its own time window.
 * **Inji Certify** — the issuer (used **stock**, no custom plugin). Builds the VC from a Velocity template and signs with its **embedded keymanager (PKCS12 `.p12`, no HSM)**. Certify's built-in **`PreAuthDataProviderPlugin`** makes the **pushed claims the credential subject** — so Certify needs **no Registry access**. (A custom pull connector exists for the wallet flow; see [Registry Data Connector](registry-data-connector.md).)
@@ -203,13 +206,15 @@ The explicit list is the safer default: it means widening a view for reporting c
 The column name is the link. The credential template refers to variables as `${...}`, and the view's column names must match them:
 
 ```sql
--- farmer_vc_view
-select f.internal_record_id,
-       f.foundational_id,
-       f.record_status,
-       concat_ws(' ', f.given_name, f.family_name) as "fullName",   -- ${fullName}
-       to_char(f.birth_date, 'YYYY-MM-DD')         as "dateOfBirth" -- ${dateOfBirth}
-from   g2p_register_farmers f;
+-- farmer_vc_view (abridged)
+select r.internal_record_id,
+       r.foundational_id,
+       r.record_status,
+       concat_ws(' ', r.first_name, r.middle_name, r.last_name) as "fullName",    -- ${fullName}
+       to_char(r.birth_date, 'YYYY-MM-DD')                       as "dateOfBirth" -- ${dateOfBirth}
+from   g2p_register_farmers r
+where  r.record_status = 'ACTIVE'
+  and  r.foundational_id is not null;
 ```
 
 Two details bite in Postgres: camelCase aliases must be **double-quoted** or they fold to lowercase and stop matching `${fullName}`; and dates should be rendered to text, so the claim is a clean string rather than a serialised date object. The API stringifies any non-string value before pushing it, so an un-cast date still issues — it just issues Python's rendering of it.
@@ -291,7 +296,7 @@ This page is the _credential_ design. The portal itself — its own Keycloak `ag
 
 ## Master Data Service
 
-**VC issuance does not use MDS at run time.** The Agent Portal API holds no Master Data configuration at all: claims come from the registry's own VC view, and nothing in the look-up → authenticate → issue path calls MDS.
+**VC issuance does not use MDS at run time.** The Agent Portal API is given the platform's standard Master Data settings (`REGISTRY_AGENT_PORTAL_API_MASTER_DATA_*`), but claims come from the registry's own VC view, and nothing in the look-up → authenticate → issue path calls MDS.
 
 MDS is involved before and after, not during:
 
@@ -304,13 +309,13 @@ So a Master Data outage does not stop credentials being issued.
 
 An issuance produces **two separately signed documents**, not one shown two ways: the **JSON-LD credential** (Ed25519 proof) and, embedded inside it, the **compact claim-169 QR** (COSE/CWT, ES256). The QR is later torn out and travels alone — on paper, or on a wallet screen — so it must carry its own signature; the credential's proof covers different bytes and says nothing about it.
 
-On paper, **the QR signature is the only one anyone checks**. A verifier must already hold the issuer's ES256 key as a trust anchor: claim-169 verification does not resolve DIDs.
+On paper, **the QR signature is the only one anyone checks**. `verify-service` resolves the issuer's ES256 key from Certify's JWKS, not from the DID document, which does not carry that key.
 
 → [Signatures, Keys and the QR](signatures-keys-and-the-qr.md) explains all of this properly: who builds which part, which signature is checked on which path, what claim 169 can and cannot carry (the photo is optional; the Farmer ID has no registry key of its own and travels in `Data` — see below), where each key is published, and why Inji **Verify** is a hosted web portal rather than the phone app.
 
 ## Key management
 
-Certify signs with its embedded keymanager backed by a **`.p12` keystore** (no HSM). The `.p12` and the encrypted key rows **are the issuer identity** — they must be **persisted and backed up**, and the issuer's **public key / DID must be published at a stable, resolvable URL** so verifiers can validate offline. By default the Certify chart **generates `local.p12` on first boot onto a durable PVC**; to redeploy with an existing identity, restore it from a Secret (`p12.existingSecret`). See [Deployment](deployment.md) for the custody modes.
+Certify signs with its embedded keymanager backed by a **`.p12` keystore** (no HSM). The `.p12` and the encrypted key rows **are the issuer identity** — they must be **persisted and backed up**, and the issuer's **public key / DID must be published at a stable, resolvable URL** so verifiers can resolve it. By default the Certify chart **generates `local.p12` on first boot onto a durable PVC**; to redeploy with an existing identity, restore it from a Secret (`p12.existingSecret`). See [Deployment](deployment.md) for the custody modes.
 
 ## Deliberately out of scope for Phase 1
 
@@ -325,4 +330,4 @@ Certify signs with its embedded keymanager backed by a **`.p12` keystore** (no H
 
 **Proven end to end:** claims are read from a real registrant, pushed to Certify, Certify returns an **Ed25519-signed** `OpenG2PBeneficiaryCredential`, and a **printable PDF with a QR** is rendered (see [Local Developer Trial](local-setup.md)).
 
-**In progress:** eSignet beneficiary authentication as a mandatory gate, issuance keyed on `internal_record_id`, the issuance event log, and the reference agent portal. Then: switch the QR to Certify's **compact signed** form (`qr_settings` + `qr_signature_algo`) and confirm **Inji Verify validates it offline** against the issuer's trust anchor.
+**Built:** eSignet beneficiary authentication as a mandatory gate, issuance keyed on `internal_record_id`, the issuance event log, the reference agent portal, the QR in Certify's **compact signed** claim-169 form (`qr_settings` + `qr_signature_algo`), and verification with Inji Verify's `verify-service` against the issuer's key from Certify's JWKS (see [Verification](verification.md)).

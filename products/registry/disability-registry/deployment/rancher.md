@@ -134,7 +134,7 @@ install-time Job.
 
 ## Uninstall
 
-`helm uninstall` leaves the PVCs, the database, the MinIO buckets and the
+`helm uninstall` leaves the PVCs, the database, the S3 buckets and the
 Keycloak clients behind, so a reinstall into the same namespace inherits stale
 state. Use the repository's teardown script for a clean removal:
 

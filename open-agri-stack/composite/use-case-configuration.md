@@ -9,8 +9,8 @@ What a use case is, and how partners are given use cases: [Use Cases](../archite
 ## Creating a use case
 
 1. **Decide what the partner needs:** the purpose (e.g. `credit-assessment`), how the farmer is identified ([subject ID types](#subject-id-types)) and any parameters, and the output fields. Then find the registries that hold that data and their [data scopes](#data-scopes): each registry's scope catalogue is on the console's **Registries** page.
-2. **Write the file.** Copy [`composite/use-cases/loan-profile.yaml`](https://github.com/openg2p/agri-stack/blob/develop/composite/use-cases/loan-profile.yaml) and change its name, version, title, purpose, inputs, [sources](#sources) and [response](#response-mapping-and-derived-values). Unknown keys stop the file from loading.
-3. **Put it into the Composite's configuration.** In Rancher, open the Composite app, **Edit YAML**, and add an entry under `composite.useCases` (`my-use-case: |`, then the file's text; templates inline), then upgrade. Or add `<name>.yaml` to your own ConfigMap ([chart settings: use cases](../deployment/composite-chart-settings.md#use-cases)). Running pods reload it within about 30 seconds.
+2. **Write the file.** Copy [`composite/use-cases/loan-profile.yaml`](https://github.com/openg2p/open-agri-stack/blob/develop/composite/use-cases/loan-profile.yaml) and change its name, version, title, purpose, inputs, [sources](#sources) and [response](#response-mapping-and-derived-values). Unknown keys stop the file from loading.
+3. **Put it into the Composite's configuration.** In Rancher, open the Composite app, **Edit YAML**, and add an entry under `composite.useCases` (`my-use-case: |`, then the file's text; templates inline), then upgrade. Or add `<name>.yaml` to your own ConfigMap ([chart settings: use cases](../deployment/composite-chart-settings.md#use-cases)). The upgrade restarts the Composite's API pods with it. With your own ConfigMap, running pods reload it without a restart, a minute or two after the ConfigMap changes (Kubernetes takes that long to update the mounted files).
 4. **Check it loaded.** The console's **Use cases** page lists it, or shows the error if it failed; `GET /composite/v1/use-cases/<name>` describes it. Only `status: published` is served.
 5. **Grant it to partners.** In the Exchange's Partner Management, give each partner a use-case policy for `name@major` (e.g. `my-use-case@1`); granting the use case grants its purpose, so the policy lists none: in a new partner's onboarding request, or **Add policy** on an onboarded one ([Creating and Changing Policies](../../platform/platform-services/partner-management/creating-and-changing-policies.md)).
 6. **Ask the departments.** Each department whose registry the use case reads widens the Composite's scope policy to the new scopes and purpose, or the registry withholds them ([Releasing Registry Data to the Composite](../administration/releasing-data-to-the-composite.md#when-use-cases-change)).
@@ -120,11 +120,13 @@ Each source names the data scopes it uses, from its registry's catalogue (signed
 A template is sandboxed Jinja that renders the query part of the DCI `search_criteria` as JSON. The Composite adds `version`, `reg_type`, `reg_record_type` and the consent token ([registry calls](request-handling.md#registry-calls)).
 
 * **Inline or a file:** `query_template` holds the template, or the plain name of a `.j2`, `.jinja` or `.jinja2` file next to the use case (no directories: a ConfigMap has none).
-* **Output:** a JSON object with `query: {type, value}` and optionally `query_type` (default: `query.type`), `pagination` and `sort`; no other keys.
+* **Output:** a JSON object with `query: {type, value}` and optionally `query_type` (default: `query.type`), `pagination` and `sort`; no other keys. Either query type works:
+  * `expression`: `"query_type": "expression", "query": {"type": "expression", "value": {"expression": {…}}}`, as in `loan-profile`.
+  * DCI `idtype-value`: `"query_type": "idtype-value", "query": {"type": "UIN", "value": {{ subject.value | tojson }} }`.
 * **Context:** `subject` (`type`, `value`), `parameters` (every declared parameter), `sources` (the results of `depends_on`: `{id: {status, records}}`), `request_id`, `today` (ISO date) and `use_case` (`name@major`).
 * Use `| tojson` for values. Keep a space between consecutive braces (`} }`) so literal JSON doesn't read as `{{ … }}`.
 * **Checked at load:** each template is rendered for every subject ID type, with default and with all parameters (dependencies `ok` with no records), and must produce a valid query; otherwise the file does not load.
-* A query whose expression has an empty `subject_id` (e.g. the farmer record carries no farmer ID) is not sent: the source is reported `error`.
+* A query without its subject is not sent, and the source is reported `error`: an expression with an empty `subject_id` (e.g. the farmer record carries no farmer ID), or an `idtype-value` query with an empty value.
 
 ## Response mapping and derived values
 
@@ -145,7 +147,7 @@ A template is sandboxed Jinja that renders the query part of the DCI `search_cri
 * **`message.data` is defined by the use case:** each output path becomes a nested object (`farmer.name` → `{"farmer": {"name": …}}`). The signed envelope around it is in [Composite API Reference](api.md).
 * **Failed sources give `null`:** a field built from a source that is `denied`, `unavailable` or `error` is `null`; `[]` and `0` mean the registry answered and has nothing.
 * **Records keep the registries' shapes.** Where a mapping copies records (e.g. `land.parcels`, `crops.seasons`), they are the registries' DCI / SPDCI records, already clamped by each registry to the consented scopes.
-* **Not an open standard.** The envelope follows DCI conventions; the `data` shape is Agri Stack's, per use case.
+* **Not an open standard.** The envelope follows DCI conventions; the `data` shape is set by [OpenAgriStack](../README.md), per use case.
 * **No machine-readable schema is published yet.** The describe endpoint lists the output field names only (`output_fields`); a JSON Schema per use case is a [Roadmap](../roadmap/README.md).
 
 ## Execution, limits and audit
@@ -169,7 +171,7 @@ These keys are allowed in the file, but the Composite does not use them yet; eac
 
 ## The `loan-profile` use case
 
-The sample use case, [`composite/use-cases/loan-profile.yaml`](https://github.com/openg2p/agri-stack/blob/develop/composite/use-cases/loan-profile.yaml) (the Helm chart's default `composite.useCases.loan-profile` is kept identical; a test checks it; the repository file also carries explanatory comments):
+The sample use case, [`composite/use-cases/loan-profile.yaml`](https://github.com/openg2p/open-agri-stack/blob/develop/composite/use-cases/loan-profile.yaml) (the Helm chart's default `composite.useCases.loan-profile` is kept identical; a test checks it; the repository file also carries explanatory comments):
 
 ```yaml
 use_case: loan-profile
@@ -342,7 +344,7 @@ limits:
   rate_per_partner: 60/min
 ```
 
-* **Sources:** `farmer` (mandatory) first; then `season_summaries`, `crop_seasons` and `livestock` (optional) in parallel. A source ID is only the use case's name for that search. What it returns is the registry's: `season_summaries` asks the Crop Sown Registry for its stored aggregate `FARMER_SEASON_SUMMARY`, which the registry computes per farmer, crop year and season across all the farmer's plots and crops ([season summary](../../products/registry/crop-sown-registry/README.md)); `crop_seasons` reads each crop season's current state. The Crop Sown Registry knows the farmer by farmer ID, so both crop sources depend on `farmer` and read `FARMER_ID` from its record (or use the subject itself when the partner sends a `FARMER_ID`). `livestock` reads the farmer's animals from the [Livestock Registry](../registries/livestock-registry/README.md), by the owner's farmer ID in the same way, with a few fields only (species, breed, sex, date of birth: the `animals` scope). The request fails only when the Farmer Registry fails or denies; the crop and livestock data are best effort.
+* **Sources:** `farmer` (mandatory) first; then `season_summaries`, `crop_seasons` and `livestock` (optional) in parallel. A source ID is only the use case's name for that search. What it returns is the registry's: `season_summaries` asks the Crop Sown Registry for its stored aggregate `FARMER_SEASON_SUMMARY`, which the registry computes per farmer, crop year and season across all the farmer's plots and crops ([season summary](../../products/registry/crop-sown-registry/README.md)); `crop_seasons` reads each crop season's current state. The Crop Sown Registry knows the farmer by farmer ID, so both crop sources depend on `farmer` and read `FARMER_ID` from its record (or use the subject itself when the partner sends a `FARMER_ID`). `livestock` reads the farmer's animals from the [Livestock Registry](../../products/registry/livestock-registry/README.md), by the owner's farmer ID in the same way, with a few fields only (species, breed, sex, date of birth: the `animals` scope). The request fails only when the Farmer Registry fails or denies; the crop and livestock data are best effort.
 * **Timeouts:** each source `timeout_ms: 10000` with `retries: 0` (a slow registry search is not retried: a retry only doubles the wait); `overall_timeout_ms: 25000` covers the two levels.
 * **Scopes:** one consent, with a grant per registry naming its [data scopes](../../products/registry/registry/design/data-scopes.md); the describe endpoint gives them per registry as `consent_scopes`. `farmer-registry.farmer_identifiers` is required, since the crop sources query by the farmer ID read from it. The install test script grants every listed scope:
   * `farmer-registry`: `farmer_identifiers`, `personal_details`, `land`, `main_crops` (required); `household_location`, `land_location` (optional);

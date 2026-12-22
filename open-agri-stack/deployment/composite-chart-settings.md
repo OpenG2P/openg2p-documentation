@@ -7,7 +7,7 @@ description: Composite Helm chart settings.
 Reference for the Composite chart (`openg2p-agri-composite`). Installing it: [Deployment: Exchange](exchange.md#composite). The Rancher form shows the groups below; settings marked "values only" are set in **Edit YAML**.
 
 {% hint style="info" %}
-**Source:** the chart [`composite/charts/openg2p-agri-composite`](https://github.com/openg2p/agri-stack/tree/develop/composite/charts/openg2p-agri-composite) ([values](https://github.com/openg2p/agri-stack/blob/develop/composite/charts/openg2p-agri-composite/values.yaml), [Rancher questions](https://github.com/openg2p/agri-stack/blob/develop/composite/charts/openg2p-agri-composite/questions.yaml)).
+**Source:** the chart [`composite/charts/openg2p-agri-composite`](https://github.com/openg2p/open-agri-stack/tree/develop/composite/charts/openg2p-agri-composite) ([values](https://github.com/openg2p/open-agri-stack/blob/develop/composite/charts/openg2p-agri-composite/values.yaml), [Rancher questions](https://github.com/openg2p/open-agri-stack/blob/develop/composite/charts/openg2p-agri-composite/questions.yaml)).
 {% endhint %}
 
 ## Hostnames and ingress
@@ -69,7 +69,7 @@ Each registry is a data controller ID mapped to its full DCI sync search URL. Pa
 | `composite.useCasesReloadSeconds` | `30` | General: Use-Case Reload Interval (`0` = never; restart to apply) |
 | `composite.useCasesMountPath` | `/app/config/use-cases` | Values only |
 
-The chart renders `composite.useCases` into the ConfigMap `<release>-use-cases`, mounted at `/app/config/use-cases`. Running pods pick up a change within the reload interval (about a minute after the ConfigMap updates), without a restart. Each file is validated strictly when loaded; only `published` use cases are served. To manage use cases elsewhere (e.g. GitOps), point `composite.existingUseCasesConfigMap` at your own ConfigMap with keys `<name>.yaml` (and any `.j2` template files).
+The chart renders `composite.useCases` into the ConfigMap `<release>-use-cases`, mounted at `/app/config/use-cases`. An upgrade that changes the use cases restarts the API pods, so it takes effect at once. With `composite.existingUseCasesConfigMap`, running pods pick up a change without a restart: Kubernetes updates the mounted files a minute or two after the ConfigMap changes, then the next reload (every `composite.useCasesReloadSeconds`) loads them. Each file is validated strictly when loaded; only `published` use cases are served. To manage use cases elsewhere (e.g. GitOps), point `composite.existingUseCasesConfigMap` at your own ConfigMap with keys `<name>.yaml` (and any `.j2` template files).
 
 Writing a use case and adding it: [Use-Case Configuration](../composite/use-case-configuration.md). The default, `loan-profile`: [the `loan-profile` use case](../composite/use-case-configuration.md#the-loan-profile-use-case).
 

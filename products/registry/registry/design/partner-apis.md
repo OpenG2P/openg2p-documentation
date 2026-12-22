@@ -123,7 +123,7 @@ sequenceDiagram
     Controller->>Core: ingest_data(data_model, headers+body, ...)
     Core->>DB: resolve model, partner, key paths
     Core->>DB: insert IncomingRawData + payload(s)
-    Core-->>Controller: correlation_id, response_template_file_id
+    Core-->>Controller: correlation_id, response_template_store_id
     Controller->>RRH: construct success/error + Jinja render
     RRH->>MinIO: response template
     RRH-->>Partner: JSON acknowledgement
@@ -171,7 +171,7 @@ HTTP 200 with `correlation_id` means acceptance into the pipeline, not a registe
 
 ### Response rendering
 
-Success and error responses serialise to G2P objects, then render through the data model's MinIO Jinja template (`response_template_file_id`). Programmes can keep legacy acknowledgement shapes without changing internal schemas.
+Success and error responses serialise to G2P objects, then render through the data model's Jinja template (`response_template_document_id`). Programmes can keep legacy acknowledgement shapes without changing internal schemas.
 
 ***
 
@@ -217,7 +217,7 @@ Management holds for that partner.
 | `POST /partner/activity/append_activities` | `{header, message}` | yes |
 | `POST /partner/activity/correct_activities` | `{header, message}` | yes |
 | `POST /partner/data_scopes` | `{header, message}` | yes |
-| `GET /partner/data_scopes` | nothing (no body) | **on by default in the chart** — the signed POST always works |
+| `GET /partner/data_scopes` | nothing (no body) | no: always served, for Partner Management ([why](data-scopes.md#who-can-read-the-scope-list)) |
 | `GET /ping`, `/docs`, `/openapi.json` | — | open (health and API description) |
 
 One switch, `REGISTRY_PARTNER_API_SIGNATURE_VALIDATION_ENABLED` (Helm
@@ -225,11 +225,10 @@ One switch, `REGISTRY_PARTNER_API_SIGNATURE_VALIDATION_ENABLED` (Helm
 Turn it off only for testing: unsigned messages are then accepted, a warning is
 logged and the audit actor is recorded as unverified.
 
-`GET /partner/data_scopes` is the one unsigned read, enabled by
-`REGISTRY_PARTNER_API_DATA_SCOPES_PUBLIC_GET_ENABLED` (Helm
-`global.partnerDataScopesPublicGetEnabled`, **on** in the chart; the service's own
-default is off). When disabled it answers HTTP 403 and points to the signed
-`POST /partner/data_scopes`. Why it is on: [data scopes](data-scopes.md).
+`GET /partner/data_scopes` is the one unsigned read, always served: Partner
+Management, which has no signing key, reads the scope list through it. Anyone who
+can reach the Partner API can read the list (field names, never records): [who
+can read the scope list](data-scopes.md#who-can-read-the-scope-list).
 
 ### How the signature is checked
 
@@ -267,7 +266,6 @@ Settings (env prefix `REGISTRY_PARTNER_API_`):
 | `PARTNER_MGMT_API_URL` | PM partner-api, e.g. `http://commons-services-pm-partner-api` — **required** when the backend is `partner-mgmt` |
 | `CRYPTO_ALLOWED_ALGORITHMS` | `EdDSA,ES256,RS256` (widened from fastapi-common's RS256-only) |
 | `SIGNATURE_VALIDATION_ENABLED` | gates the check on every partner call; **on** by default — testing only when off |
-| `DATA_SCOPES_PUBLIC_GET_ENABLED` | allows the unsigned `GET /partner/data_scopes`; off in the service, **on** in the chart |
 
 See [Integration — consuming partner keys](../../../../platform/platform-services/partner-management/integration.md)
 for the fetch/caching contract.
@@ -318,7 +316,7 @@ Two parallel error models — ingest (G2P envelope) and DCI (search envelope). C
 * `G2PRegistryException` → exception `code` / `message`
 * Other → `"500"` + `str(error)`
 
-Populates `response_status = ERROR`, null `response_payload`, then renders through the data-model template when `response_template_file_id` is known.
+Populates `response_status = ERROR`, null `response_payload`, then renders through the data-model template when `response_template_document_id` is known.
 
 Common codes: `DATA_MODEL_NOT_FOUND`, `PARTNER_NOT_REGISTERED`, `INVALID_REQUEST` (missing JSONPath / config), `REQUEST_VALIDATION_ERROR` (signature).
 

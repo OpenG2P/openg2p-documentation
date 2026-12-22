@@ -4,7 +4,7 @@ description: Installing the Crop Sown Registry.
 
 # Crop Sown Registry
 
-Step 1 of the [install steps](README.md#install-steps), in the namespace `dept1`.
+Step 1 of the [install steps](README.md#install-steps), in the Crops Department's namespace (`dept1` in the example). Names and URLs on this page are from the [example topology](README.md#example-topology); use your own.
 
 ## Install
 

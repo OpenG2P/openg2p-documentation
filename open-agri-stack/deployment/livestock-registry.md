@@ -4,11 +4,11 @@ description: Installing the Livestock Registry.
 
 # Livestock Registry
 
-Step 1 of the [install steps](README.md#install-steps), in the namespace `dept1`, beside the Crop Sown Registry. Optional: without it, the `loan-profile` use case answers without the farmer's animals (its `livestock` source is optional).
+Step 1 of the [install steps](README.md#install-steps), in the Livestock Department's namespace (in the example `dept1`, beside the Crop Sown Registry). Names and URLs on this page are from the [example topology](README.md#example-topology); use your own. Optional: without it, the `loan-profile` use case answers without the farmer's animals (its `livestock` source is optional).
 
 ## Install
 
-Follow the Livestock Registry's own guide: [Livestock Registry → Deployment](../registries/livestock-registry/deployment/README.md) and [Deploying on Rancher](../registries/livestock-registry/deployment/rancher.md). In `dept1`, Commons Base and Commons Services are already installed for the Crop Sown Registry ([Crop Sown Registry](crop-sown-registry.md)), with the fields set there; check that Commons Services also has **Install AWE?** on and the `agriculture` domain loaded in Master Data ([Prerequisites](../registries/livestock-registry/deployment/rancher.md#prerequisites)). Set these fields on top:
+Follow the Livestock Registry's own guide: [Livestock Registry → Deployment](../../products/registry/livestock-registry/deployment/README.md) and [Deploying on Rancher](../../products/registry/livestock-registry/deployment/rancher.md). In `dept1`, Commons Base and Commons Services are already installed for the Crop Sown Registry ([Crop Sown Registry](crop-sown-registry.md)), with the fields set there; check that Commons Services also has **Install AWE?** on and the `agriculture` domain loaded in Master Data ([Prerequisites](../../products/registry/livestock-registry/deployment/rancher.md#prerequisites)). Set these fields on top:
 
 | Chart | Field | Value |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ In its own namespace instead, install Commons Base and Commons Services first, w
 
 ## Check
 
-1. The registry's own checks pass ([Verify](../registries/livestock-registry/deployment/rancher.md#verify)).
+1. The registry's own checks pass ([Verify](../../products/registry/livestock-registry/deployment/rancher.md#verify)).
 2. Note its partner search URL, for the [Composite](exchange.md#composite): `https://lsr-partner-api.dept1.openg2p.org/dci/registry/sync/search`.
 3. Once the Exchange is installed, Partner Management serves the Composite's key:
 

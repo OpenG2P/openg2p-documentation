@@ -4,27 +4,21 @@ description: Where Crop Sown Registry releases and changelogs are published.
 
 # Versions
 
-Every version, with its changes: [Crop Sown Registry changelog](https://openg2p.github.io/versions/crop-sown-registry/CHANGELOG.html).
+Every version, with its changes: [Crop Sown Registry changelog](https://openg2p.github.io/versions/crop-sown-registry/CHANGELOG.html). All OpenG2P components are indexed at [openg2p.github.io/versions](https://openg2p.github.io/versions/). Which version of each registry is in each [OpenAgriStack (OAS)](../../../../open-agri-stack/README.md) release: [OAS versions](../../../../open-agri-stack/versions/README.md).
 
-All OpenG2P components are indexed at [openg2p.github.io/versions](https://openg2p.github.io/versions/).
+## Releases
 
-Every image and the Helm chart built from a commit carry the same version, set by the central CI pipeline. A chart version therefore tells you exactly which images it deploys.
+Releases are tagged `N.N.N` in the [`crop-sown-registry`](https://github.com/OpenG2P/crop-sown-registry) repository and lead the changelog. Between releases, release candidates (`N.N.N-rc.N`) and develop builds (`0.0.0-develop.N`) are published too: in Rancher, tick **Show pre-release versions** to see them. How versions are derived, frozen and promoted: [Helm & Docker Versioning Strategy and CI](../../../../releases/helm-docker-versioning-and-ci/README.md).
 
-## Release status
+## What is published
 
-The Crop Sown Registry has **no frozen release yet**. Only moving `0.0.0-develop.N` versions are published. In Rancher, tick **Show pre-release versions** to see them.
+Every image and the Helm chart built from a commit carry the same version, so a chart version tells you exactly which images it deploys.
 
-## Two version lines
+| Artifact | Where |
+| --- | --- |
+| Helm chart `openg2p-crop-sown-registry` | [`openg2p-helm`](https://openg2p.github.io/openg2p-helm) |
+| Docker images | Docker Hub `openg2p/openg2p-crop-sown-registry-<name>`: `staff-api`, `partner-api`, `celery`, `db-seed`, `staff-ui` |
 
-| Line | What | Where to look |
-| --- | --- | --- |
-| **This registry** | The `openg2p-crop-sown-registry` chart and its five images (`staff-api`, `partner-api`, `celery`, `db-seed`, `staff-ui`), always at the same version | The [Crop Sown Registry changelog](https://openg2p.github.io/versions/crop-sown-registry/CHANGELOG.html) |
-| **Registry platform** | The `openg2p-registry` chart and images this registry extends, pinned in the chart and the Dockerfiles together | The [Registry Platform changelog](https://openg2p.github.io/versions/registry-platform/CHANGELOG.html) |
+## The Registry Platform version
 
-The platform version is pinned in `Chart.yaml` and the Dockerfiles together, and moves only when it is bumped ([Domain registry charts](../../registry/deployment/README.md#domain-registry-charts)).
-
-How versions are derived, frozen and promoted: [Helm & Docker Versioning Strategy and CI](../../../../releases/helm-docker-versioning-and-ci/README.md).
-
-## Upgrading an early install
-
-Installs from before the Cluster ID was generated are brought up to date on upgrade by `meta_data/zz-upgrades/`: it adds the **Programme Cluster Code** field, turns on ID generation and updates the Cluster screens and search. Existing clusters keep their typed codes as Cluster IDs, since activities refer to them, and the code is also copied into the Programme Cluster Code.
+The registry extends one [Registry Platform](https://openg2p.github.io/versions/registry-platform/CHANGELOG.html) version, which moves only when it is bumped. It is pinned in three places: the Dockerfiles (`ARG RP_VERSION`), the chart's `openg2p-registry` dependency, and the Staff Portal's UI source (`ui/staff-ui/deps.json`). `scripts/bump-rp-version.sh` moves the first two together, and CI fails the build if they differ; the UI source is set with them by hand ([Domain registry charts](../../../../products/registry/registry/deployment/README.md#domain-registry-charts)).

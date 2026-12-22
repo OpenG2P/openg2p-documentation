@@ -4,11 +4,15 @@ description: Preparing an install for production.
 
 # Production
 
-A demo install keeps the defaults; a production install changes the items below, during the [install steps](README.md#install-steps). The registries' own production settings are in their guides ([Farmer Registry](../../products/registry/farmer-registry/deployment/README.md#before-going-to-production), [Crop Sown Registry](../../products/registry/crop-sown-registry/deployment/rancher.md#production), [Agents Registry](../registries/agents-registry/deployment/rancher.md#production), [Livestock Registry](../registries/livestock-registry/deployment/rancher.md#production)). A production install loads no sample data: [Sample Data: in production](sample-data.md#in-production).
+A demo install keeps the defaults; a production install changes the items below, during the [install steps](README.md#install-steps). Names and commands on this page are from the [example topology](README.md#example-topology); use your own. The registries' own production settings are in their guides ([Farmer Registry](../../products/registry/farmer-registry/deployment/README.md#before-going-to-production), [Crop Sown Registry](../../products/registry/crop-sown-registry/deployment/rancher.md#production), [Agents Registry](../../products/registry/agents-registry/deployment/rancher.md#production), [Livestock Registry](../../products/registry/livestock-registry/deployment/rancher.md#production)). A production install loads no sample data: [Sample Data: in production](sample-data.md#in-production).
 
 ## Topology
 
 In production, each department and the Exchange usually run on their own clusters: [Separate Clusters](separate-clusters.md).
+
+## Capacity
+
+Size the services a query passes through together: the Composite, the Exchange's and each department's Consent Manager partner API, the registries' partner APIs and the Audit Managers. Two Composite pods serve about 16 queries a second when the rest keeps up; the settings for that, and how to size for more: [Performance and Capacity](../performance/README.md).
 
 ## Exchange Consent Manager signing key
 
@@ -40,7 +44,7 @@ Step by step: [replacing the demo key](../../consent-management/deployment/READM
 | Image Tag, Console UI Image Tag | A released version | `develop` images move |
 | Composite Hostname, Console Hostname | Under the Exchange domain | Partners call the Composite there |
 | Allowed Browser Origins (CORS) | `https://<Partner Consent Portal hostname>` | The Partner Consent Portal reads the use-case list |
-| Enable Autoscaling, Min/Max Replicas | On, with **Min Replicas at least 2**, sized to the load (or a fixed **Replica Count** of 2 or more) | A demo install runs one pod; two or more keep partners served during an upgrade, a node drain or a pod failure |
+| Enable Autoscaling, Min/Max Replicas | On, with **Min Replicas at least 2**, [sized to the load](../performance/README.md) (or a fixed **Replica Count** of 2 or more) | A demo install runs one pod; two or more keep partners served during an upgrade, a node drain or a pod failure |
 | Pod Disruption Budget | **On** (needs at least 2 API pods) | Keeps one API pod running while nodes are drained |
 | Edge Rate Limit, Edge Limit (Requests) | On, above the expected peak of all partners together | [Edge rate limit](#edge-rate-limit) |
 
@@ -163,7 +167,7 @@ Internal users keep reaching `/public/` on the Master Data staff API host (`mast
 
 ## Remove test leftovers
 
-If the test ran on this install: [Testing: clean up](testing.md#clean-up). Also remove the registries' sanity partner `PARTNER_CM_SANITY` if the sanity tests ran. Sample data cannot be removed cleanly: an install that loaded it is installed fresh ([Sample Data](sample-data.md#in-production)).
+If the test ran on this install: [Testing: clean up](testing.md#clean-up). Also disable the partner `PARTNER_CM_SANITY` in Partner Management if this install ran the Consent Manager's former e2e sanity (Consent Manager `0.0.0-develop.103` or older, **Run Full E2E** on). Sample data cannot be removed cleanly: an install that loaded it is installed fresh ([Sample Data](sample-data.md#in-production)).
 
 ## Keep
 

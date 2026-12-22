@@ -85,7 +85,7 @@ with them — the domain enums in `models/enums.py`, and every code the loaders 
 DCI templates write, must be the pack's codes. A code in the pack and not in an
 enum makes the field refuse to save; one in an enum and not in the pack is
 unreachable from the UI — both silently. See
-[Contracts that fail silently §9](../registry/developer-zone/building-a-registry/contracts-that-fail-silently.md#id-9.-code-lists-and-enums-must-agree).
+[Contracts that fail silently §8](../registry/developer-zone/building-a-registry/contracts-that-fail-silently.md#id-8.-datasets-and-enums-must-agree).
 
 The translation keys are still generated from the section metadata:
 

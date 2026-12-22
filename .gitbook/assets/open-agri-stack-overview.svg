@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 76 1200 660" role="img" aria-label="Agri Stack. Above it, farmer services offered by banks, insurers, government programmes and agritechs, using farmer data with the farmer's consent; for example credit, insurance, subsidies, OAN (marketplace), advisory and more. A use case for a farmer reaches Agri Stack through its API. Agri Stack has three layers: the Exchange for consented data sharing (Composite, consent with national-ID login, Partner Management); the registries, systems of record, each run by its own department and each issuing verifiable credentials (Farmer Registry, Crop Sown Registry, Livestock Registry, Land Registry); and the catalogues, a public common vocabulary (crop, seed, inputs, livestock, location, land)."><style>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 76 1200 660" role="img" aria-label="OpenAgriStack. Above it, farmer services offered by banks, insurers, government programmes and agritechs, using farmer data with the farmer's consent; for example credit, insurance, subsidies, OAN (marketplace), advisory and more. A use case for a farmer reaches OpenAgriStack through its API. OpenAgriStack has three layers: the Exchange for consented data sharing (Composite, consent with national-ID login, Partner Management); the registries, systems of record, each run by its own department and each issuing verifiable credentials (Farmer Registry, Crop Sown Registry, Livestock Registry, Land Registry); and the catalogues, a public common vocabulary (crop, seed, inputs, livestock, location, land)."><style>
 text{font-family:'Public Sans','Helvetica Neue',Arial,sans-serif;fill:#1B231F}
 .h1{font-size:28px;font-weight:700} .sub{font-size:14px;fill:#56625B}
 .lt{font-size:13px;font-weight:700;fill:#FFFFFF;letter-spacing:.03em} .ls{font-size:11px;fill:#C9D2CC;letter-spacing:.05em}
@@ -35,11 +35,11 @@ text{font-family:'Public Sans','Helvetica Neue',Arial,sans-serif;fill:#1B231F}
 <rect class="more" x="976" y="130" width="178" height="82" rx="9"/><text class="ts" x="1065" y="176" text-anchor="middle" style="fill:#6B6590">…and more</text>
 <line class="ar" x1="708" y1="230" x2="708" y2="288" marker-end="url(#a)"/>
 <text class="lbl" x="718" y="256">a use case, for a farmer</text>
-<text class="lbl" x="718" y="271">through Agri Stack's API</text>
+<text class="lbl" x="718" y="271">through OpenAgriStack's API</text>
 
-<!-- Agri Stack -->
+<!-- OpenAgriStack -->
 <rect class="stack" x="30" y="292" width="1140" height="398" rx="14"/>
-<text class="big" x="46" y="320" style="fill:#2E6B3A">AGRI STACK</text>
+<text class="big" x="46" y="320" style="fill:#2E6B3A">OpenAgriStack</text>
 
 <rect class="side" x="46" y="332" width="200" height="88" rx="10"/>
 <text class="lt" x="146" y="370" text-anchor="middle">EXCHANGE</text>

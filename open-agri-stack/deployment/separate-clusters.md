@@ -4,7 +4,7 @@ description: Departments on their own clusters.
 
 # Separate Clusters
 
-Each namespace in the [reference topology](README.md#topology) is already installed as a separate organisation, so the same charts and choices work when each department, and the Exchange, run on their own clusters.
+Each namespace in the [example topology](README.md#example-topology) is already installed as a separate organisation, so the same charts and choices work when each department, and the Exchange, run on their own clusters.
 
 <figure><img src="../../.gitbook/assets/open-agri-stack-separate-clusters.svg" alt="Departments on separate clusters: the Agriculture Department's cluster with the Farmer Registry (trial), the Crops Department's cluster with the Crop Sown Registry (dept1), and the Exchange (agrix) in its own cluster or sharing one with a department. Each cluster has its own ingress and domain. The Composite calls each registry's partner API by public hostname; each department's Consent Manager reads the Exchange Consent Manager's public keys from its public JWKS URL."><figcaption><p>Departments on separate clusters</p></figcaption></figure>
 

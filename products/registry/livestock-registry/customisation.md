@@ -66,7 +66,7 @@ Where an animal is kept and the area a vet serves are units of the country's geo
               idLength: 8
   ```
 
-* **Generated, never typed:** after the last approval stage the record is created, and a Celery worker gets the ID from the ID generator within seconds ([Functional ID generation](../../../products/registry/registry/design/functional-id-generation.md)). The form shows it read-only.
+* **Generated, never typed:** after the last approval stage the record is created, and a Celery worker gets the ID from the ID generator within seconds ([Functional ID generation](../registry/design/functional-id-generation.md)). The form shows it read-only.
 * **Prefix:** none ships. A prefix is set in `register_domain/id_generator/g2p_id_generator_service.py`, a code change.
 * **An existing identification system** (ear tags, RFID boluses) keeps its numbers in the ear tag field; the Animal ID is the registry's own.
 
@@ -84,7 +84,7 @@ Commit both. A new **field** also needs a column on the model (`register_domain/
 
 ## Approvals
 
-Registrations and changes are approved in AWE under the policy keys `registry.intake_form.animal`, `registry.change_request.animal`, `registry.intake_form.veterinarian` and `registry.change_request.veterinarian`. The shipped policies (`awe_meta_data/`) are sample data: two stages with the demo approvers `alex.carter` and `nina.patel`, loaded only with **Load Sample Data**. In production, set the policies up in AWE's admin portal under those keys, with the country's approvers, for example the woreda livestock office, then the zone ([Approval policies and demo staff](../../../products/registry/registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
+Registrations and changes are approved in AWE under the policy keys `registry.intake_form.animal`, `registry.change_request.animal`, `registry.intake_form.veterinarian` and `registry.change_request.veterinarian`. The shipped policies (`awe_meta_data/`) are sample data: two stages with the demo approvers `alex.carter` and `nina.patel`, loaded only with **Load Sample Data**. In production, set the policies up in AWE's admin portal under those keys, with the country's approvers, for example the woreda livestock office, then the zone ([Approval policies and demo staff](../registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
 
 ## Events
 
@@ -95,7 +95,7 @@ Registrations and changes are approved in AWE under the policy keys `registry.in
 
 ## Sharing
 
-* **Data scopes:** `meta_data/data-scopes/10_livestock.json`. Narrow or widen a scope by its fields; never rename a scope: add a new one ([Changing a scope](../../../products/registry/registry/design/data-scopes.md#changing-a-scope)).
+* **Data scopes:** `meta_data/data-scopes/10_livestock.json`. Narrow or widen a scope by its fields; never rename a scope: add a new one ([Changing a scope](../registry/design/data-scopes.md#changing-a-scope)).
 * **DCI search fields** (Helm, `registry.partnerApi.envVars`): `REGISTRY_PARTNER_API_DCI_ID_TYPE_COLUMNS` (which column an ID type searches: `UIN` the owner's national ID, `FARMER_ID` the owner's Farmer ID), `REGISTRY_PARTNER_API_DCI_ALLOWED_SEARCH_FIELDS` (the columns an expression may name) and `REGISTRY_PARTNER_API_DCI_CONSENT_SUBJECT_FIELDS` (the columns that make an animal the consent subject's: the owner's).
 * **DCI output:** the templates `templates/animal_to_dci.json.j2` and `templates/livestock_event_to_dci.json.j2`, and the current state's `meta_data/activity-config/templates/livestock_dci_state.json.j2`.
 
@@ -107,12 +107,14 @@ Dates are entered in the Gregorian calendar. A country calendar (for example the
 
 The registry's name, logo and theme are in `meta_data/registry-configurations/`. Labels are plain English and shown as written; a translation for another language goes in the languages file.
 
+**Screen labels.** The register lists' column headers, and the tab and section a change request names, are looked up in the registry's translations by field name, tab id and section mnemonic; a key with no translation shows as it is. `scripts/build_seed_sql.py` writes these translations into `g2p_registry_languages_tab_labels.sql`, with the tab texts and intake form names. It takes them from the search results' labels and the section titles in `scripts/livestock_definitions.py`. One translation serves both registers, so a field the Animal and Veterinarian lists label differently has a shared name in `SHARED_COLUMN_LABELS` ("ID", "Name", "Area"); the generator stops if a new one is missing.
+
 **Theme.** The registry ships its own theme, **Livestock Registry Theme**: a light orange background (`#F4A261`) with a deep burnt-orange accent (`#8A3A0C`), and as the home page's illustration (the theme's **Dashboard Image**) a homestead's animals and the vet who serves them. The illustration's source is `assets/dashboard_image.svg` at the repository's root; the seed carries it base64-encoded in `g2p_registry_theme_values.sql`. To change it, edit the SVG and regenerate that value.
 
 * **An administrator** can switch to another theme, edit this one or create one in the staff portal, under **Configuration → Registry**, with the Technical Administrator role. Upgrades keep those choices: the seed inserts the theme only when it is missing, and sets the registry's theme on the first install only.
 * **The login page** is not the registry's: every registry in a namespace shares the Keycloak `staff` realm and its one login theme.
 
-**Staff portal UI.** The registry builds its own staff portal image from the platform's UI and its `ui/staff-ui/overrides/`, empty today ([UI Extendability](../../../products/registry/registry/design/ui-engineering-design/ui-extendability.md)).
+**Staff portal UI.** The registry builds its own staff portal image from the platform's UI and its `ui/staff-ui/overrides/`, empty today ([UI Extendability](../registry/design/ui-engineering-design/ui-extendability.md)).
 
 ## Dashboards
 

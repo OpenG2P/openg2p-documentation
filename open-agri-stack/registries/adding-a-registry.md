@@ -1,15 +1,15 @@
 ---
-description: Joining a registry to Agri Stack.
+description: Joining a registry to OpenAgriStack.
 ---
 
 # Adding a Registry
 
-A registry joins Agri Stack by becoming a [data source](../architecture/use-cases.md#what-a-use-case-is) of a use case. This needs **no code in the Composite**: the registry must speak DCI with consent, the department's PM and CM must accept the Composite, and the Composite gets a URL and a new `sources[]` entry. This guide uses a **Livestock Registry** (controller `livestock-registry`) added to `loan-profile` as an optional source.
+A registry joins [OpenAgriStack](../README.md) by becoming a [data source](../architecture/use-cases.md#what-a-use-case-is) of a use case. This needs **no code in the Composite**: the registry must speak DCI with consent, the department's PM and CM must accept the Composite, and the Composite gets a URL and a new `sources[]` entry. This guide uses a **Livestock Registry** (controller `livestock-registry`) added to `loan-profile` as an optional source.
 
 It connects a registry that is already built and installed in its department. To build one on the registry platform, see [Build Your Registry](../../products/registry/registry/developer-zone/building-a-registry/build-your-registry.md).
 
 {% hint style="info" %}
-The [Livestock Registry](livestock-registry/README.md) was added to `loan-profile` this way (its source `livestock`, in version 1.1.0): the examples below are its own. Use the record type, scopes and query of the registry you add.
+The [Livestock Registry](../../products/registry/livestock-registry/README.md) was added to `loan-profile` this way (its source `livestock`, in version 1.1.0): the examples below are its own. Use the record type, scopes and query of the registry you add.
 {% endhint %}
 
 ## Step 1 — Registry prerequisites

@@ -45,7 +45,7 @@ An activity register cannot be created from the register configuration screen: i
 
 A payload field with the same name as a promoted column is also written to that column, typed. Promoted columns are what searches, data policies, indicators and data scopes can name.
 
-**Current-state table** (`G2PActivityProjection` base). One row per context. The platform fills `context_id`, `context_key`, `subject_type`, `subject_id`, `context_status`, `activity_count`, `last_activity_id`, `last_activity_type`, `last_occurred_at`, `last_recorded_at`, `projected_at`, `geo_code_hierarchy_json`, `geo_dimensions`, `replaces_context_id` and `replaced_by_context_id`. The extension adds its own columns, filled by its `project` hook. The row is recomputed from the context's current activities (`ACTIVE` and not rejected); a context with none has no row.
+**Current-state table** (`G2PActivityProjection` base). One row per context. The platform fills `context_id`, `context_key`, `subject_type`, `subject_id`, `context_status`, `activity_count`, `last_activity_id`, `last_activity_type`, `last_occurred_at`, `last_recorded_at`, `projected_at`, `geo_code_hierarchy_json`, `geo_dimensions`, `replaces_context_id` and `replaced_by_context_id`. The extension adds its own columns, filled by its `project` hook. The row is recomputed from the context's current activities (`ACTIVE` and not rejected); a context with none has no row. A column the domain service does not fill on a recompute goes back to its default, so a figure that no longer applies (for example the harvest, once the harvest is voided) is not kept.
 
 ### Shared by all activity registers
 
@@ -54,6 +54,7 @@ A payload field with the same name as a promoted column is also written to that 
 | `g2p_activity_types` | One row per activity type: payload schema, `schema_version`, form layout, rules, reference rules, participant roles |
 | `g2p_activity_type_schemas` | Every payload schema a type has had, by version (written by a trigger) |
 | `g2p_activity_contexts` | Contexts: key, type, subject, attributes, `OPEN`/`CLOSED`, replacement links |
+| `g2p_activity_context_status_changes` | Each close and reopen of a context: the status, reason, who and when |
 | `g2p_activity_period_locks` | Closed date ranges, per register and optionally per type, with reopening |
 | `g2p_activity_idempotency_keys` | One row per (register, idempotency key). The partitioned table cannot enforce this itself. |
 | `g2p_activity_participants` | Who took part, by role: a local record or an external ID |
@@ -82,7 +83,7 @@ A payload field with the same name as a promoted column is also written to that 
 2. **Payload.** Participants given by role fill their payload fields. Ethiopian-calendar date fields are converted. The domain service adds derived values (`enrich_payload`). The payload is checked against the type's JSON Schema (`ACT-ERR-004`).
 3. **References.** Each reference rule is checked (see below). A `LOCAL_RECORD` rule with `"subject": true` sets the subject and its ancestor records.
 4. **Context.** Taken from `context_id` (unknown: `ACT-ERR-007`), else `context_key`, else the domain service's `build_context`. It is found or created, then locked with `SELECT … FOR UPDATE`, so writes to one context run one at a time. A closed context rejects the write (`ACT-ERR-008`). A type that requires a context and has none is rejected (`ACT-ERR-006`).
-5. **Rules.** Date limits (`ACT-ERR-012`, `ACT-ERR-013`), period locks (`ACT-ERR-014`), repeatability (`ACT-ERR-010`), uniqueness (`ACT-ERR-011`), prior types (warning, or `ACT-ERR-009` when the type blocks), then the domain service's `validate`, which by default runs the configured plausibility rules.
+5. **Rules.** Date limits (`ACT-ERR-012`, `ACT-ERR-013`), period locks (`ACT-ERR-014`), repeatability (`ACT-ERR-010`, also while a rejected activity of a once-only type waits to be corrected or voided), uniqueness (`ACT-ERR-011`; `occurred_on` in `uniqueness_fields` compares the day of `occurred_at`, in UTC), prior types (warning, or `ACT-ERR-009` when the type blocks; with `requires_verified_prior` a prior that awaits verification counts as missing, otherwise it adds a warning), then the domain service's `validate`, which by default runs the configured plausibility rules.
 6. **Location.** `geo_dimensions` is taken from the payload's location field, else the subject record (or its nearest ancestor), else the context's latest located activity.
 7. **Save.** The activity, its idempotency key and its participants are inserted. The context's current state is recomputed. An outbox row is written.
 
@@ -109,13 +110,13 @@ Any rule can set `temporary_prefix`. A value that starts with it is an ID create
 | --- | --- |
 | Supersede | Appends a new activity through the same write path, then marks the old one `SUPERSEDED` and links both. The fields in `context_fields` cannot change (`ACT-ERR-015`): void and record again to move an activity to another context. |
 | Void | Marks the activity `VOIDED`. |
-| Verify / reject | Sets `verification_status` on an `ACTIVE`, `SUBMITTED` activity. Reject needs remarks (`ACT-ERR-016`). Rejected activities drop out of the current state. |
+| Verify / reject | Sets `verification_status` on an `ACTIVE`, `SUBMITTED` activity. Reject needs remarks (`ACT-ERR-016`). Rejected activities drop out of the current state. Rejecting a correction also voids it (`Correction rejected: <remarks>`) and makes the activity it superseded `ACTIVE` again, with its verification unchanged. |
 
 Supersede and void need a reason (`ACT-ERR-016`), work only on `ACTIVE` activities (`ACT-ERR-015`), and are refused inside a closed period (`ACT-ERR-014`). Each action recomputes the current state and writes an outbox event.
 
 ### Contexts
 
-A context is opened by the first activity that names or derives its key, or explicitly through the staff API. It can be closed (with a reason) and reopened; both recompute its current state. `build_context` can return `replaces_context_id`: the new context then points to the old one, which is closed. This covers, for example, a change of crop within a season.
+A context is opened by the first activity that names or derives its key, or explicitly through the staff API. It can be closed (with a reason) and reopened; both recompute its current state. Each close, reopen and close by replacement is recorded in `g2p_activity_context_status_changes` (status, reason, who, when), read with `get_context_status_history`. `build_context` can return `replaces_context_id`: the new context then points to the old one, which is closed. This covers, for example, a change of crop within a season.
 
 ## Background processing
 
@@ -187,7 +188,7 @@ All endpoints are `POST /activity/<action>` on the staff API.
 
 | Permission | Actions |
 | --- | --- |
-| `activity:view` | `get_activity_registers`, `get_activity_types`, `get_activity`, `search_activities`, `get_timeline`, `search_contexts`, `get_work_list`, `get_projection`, `search_projections`, `get_indicators`, `compute_indicator`, `get_period_locks`, `get_temporary_references`, `get_subject_activities`, `get_latest_activity`, `search_aggregates`, `get_aggregate_history`, `get_activity_type_schemas` |
+| `activity:view` | `get_activity_registers`, `get_activity_types`, `get_activity`, `search_activities`, `get_timeline`, `search_contexts`, `get_context_status_history`, `get_work_list`, `get_projection`, `search_projections`, `get_indicators`, `compute_indicator`, `get_period_locks`, `get_temporary_references`, `get_subject_activities`, `get_latest_activity`, `search_aggregates`, `get_aggregate_history`, `get_activity_type_schemas` |
 | `activity:create` | `append_activity`, `append_activities`, `open_context` |
 | `activity:correct` | `supersede_activity`, `void_activity`, `close_context`, `reopen_context` |
 | `activity:verify` | `verify_activity`, `reject_activity` |
@@ -243,7 +244,7 @@ Results come newest first (activities by `occurred_at`, current state by last ac
 
 Under consent enforcement:
 
-* The searched subject must be the consent's subject, or be linked to it by the register's own data: an activity with that `subject_id` whose `subject_id_fields` hold the consent's subject.
+* The searched subject must be the consent's subject, or be linked to it by the register's own data: an activity with that `subject_id` whose `subject_id_fields` hold the consent's subject. A subject with no records in the register at all (e.g. a farmer who sowed nothing) gets no record, not a refusal: there is nothing to return. A subject whose records are another person's is refused.
 * Each record is filtered to the consented scopes before it is shaped. Activities use `<Register>.activity.<field>`, current state uses `<Register>.context.<field>`, aggregates use `<Register>.aggregate.<field>`. The fields are table columns, so a payload field is reachable by name only if it is a promoted column; otherwise only the whole `payload` column can be granted. See [Data Scopes](data-scopes.md).
 
 ### Bulk aggregate searches
@@ -272,7 +273,7 @@ Any other search without a consented subject is refused.
 | `description`, `register_mnemonic` | Optional. `register_mnemonic` must match the file name. |
 | `context_fields` | Payload fields that place an activity in its context. A correction cannot change them. |
 | `subject` | `subject_type`, and `subject_id_fields`: activity fields that hold another ID of the subject, used for the consent subject check |
-| `ui_hints` | Staff portal hints: `summary_fields` (shown on an activity's row), `context_columns` (current-state columns listed), `batch_carry_fields` (copied to the next batch row), `search_placeholder`, `context_search_placeholder` |
+| `ui_hints` | Staff portal hints: `summary_fields` (shown on an activity's row), `context_columns` (current-state columns offered), `context_default_columns` (those shown until the user picks others in the **Columns** menu; all when unset), `batch_carry_fields` (copied to the next batch row), `search_placeholder`, `context_search_placeholder` |
 | `final_on_period_lock` | Aggregate types that become final when their period is locked |
 | `search_fields` | Payload fields added to an activity's search text |
 | `formats` | Output record templates per format and record kind (`state`, `aggregate`): a `template` path relative to the configuration directory, and an optional `record_type` |
@@ -324,7 +325,7 @@ Rules are JSON so they are data like the rest of the file: checked on load, with
 | `activity_outbox_max_attempts` | worker | 5 | Retries for a failed event |
 | `activity_reference_cache_seconds` | APIs | 600 | Cache for display names |
 | `activity_config_path` | all | (extension) | Configuration file directory |
-| `activity_odk_enabled`, `activity_odk_base_url`, `activity_odk_username`, `activity_odk_password` | worker | off | ODK Central pull |
+| `activity_odk_enabled`, `activity_odk_base_url`, `activity_odk_username`, `activity_odk_password` | worker | on (the chart sets it; off in code) | ODK Central pull |
 | `activity_odk_page_size`, `activity_odk_timeout_seconds` | worker | 250, 60 | ODK Central page size and request timeout |
 | `activity_load_sample_data` | worker | off | Load sample activities |
 | `activity_samples_wait_seconds` | sample Job | 600 | How long the Job waits for the seed's activity types |

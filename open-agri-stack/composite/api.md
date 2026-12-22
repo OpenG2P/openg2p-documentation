@@ -44,22 +44,22 @@ An error from a query is a signed envelope too. `header.status` is `rjct`, and `
 | 503 | `consent_exchange_unavailable` | The Exchange Consent Manager could not be reached, timed out, or is not configured |
 | 503 | `partner_policy_unavailable` | Partner Management cannot be read to check your use-case grant and no recent answer is cached; try again later |
 
-**`503 partner_policy_unavailable`** and **`403 partner_not_allowed`** are the two answers about the partner's use-case grant; why they fail closed: [data-sharing policies](../architecture/data-sharing-policies.md#fail-closed).
+**`503 partner_policy_unavailable`** and **`403 partner_not_allowed`** are the two answers about the partner's use-case grant; why they refuse rather than allow: [data-sharing policies](../architecture/data-sharing-policies.md#when-a-policy-is-missing-or-cannot-be-read).
 
 When a registry denies a consent, the reason in `message.sources.<id>.detail` comes from the Consent Manager's `reason_code` ([Consent Manager Partner Integration Guide, step 8](../../consent-management/partner-integration-guide.md)).
 
 ## Use cases
 
 {% openapi-operation spec="agri-composite-api" path="/composite/v1/use-cases" method="get" %}
-[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/agri-stack/develop/composite/docs/openapi/openapi-composite.json)
+[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/open-agri-stack/develop/composite/docs/openapi/openapi-composite.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="agri-composite-api" path="/composite/v1/use-cases/{use_case}" method="get" %}
-[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/agri-stack/develop/composite/docs/openapi/openapi-composite.json)
+[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/open-agri-stack/develop/composite/docs/openapi/openapi-composite.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="agri-composite-api" path="/composite/v1/use-cases/{use_case}/query" method="post" %}
-[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/agri-stack/develop/composite/docs/openapi/openapi-composite.json)
+[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/open-agri-stack/develop/composite/docs/openapi/openapi-composite.json)
 {% endopenapi-operation %}
 
 ## Internal: consent templates
@@ -97,29 +97,29 @@ Read by the Exchange Consent Manager, in the cluster only ([consent templates](.
 The console's read-only API, used by the [Composite Console](console.md). It needs a staff login (IAM) with the `composite:view` permission. It is present only when the console is on, and is read in-cluster by the console's server: on the Composite's public host it answers `404` ([chart settings](../deployment/composite-chart-settings.md#hostnames-and-ingress)).
 
 {% openapi-operation spec="agri-composite-api" path="/composite/v1/admin/overview" method="get" %}
-[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/agri-stack/develop/composite/docs/openapi/openapi-composite.json)
+[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/open-agri-stack/develop/composite/docs/openapi/openapi-composite.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="agri-composite-api" path="/composite/v1/admin/use-cases" method="get" %}
-[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/agri-stack/develop/composite/docs/openapi/openapi-composite.json)
+[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/open-agri-stack/develop/composite/docs/openapi/openapi-composite.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="agri-composite-api" path="/composite/v1/admin/use-cases/{use_case}" method="get" %}
-[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/agri-stack/develop/composite/docs/openapi/openapi-composite.json)
+[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/open-agri-stack/develop/composite/docs/openapi/openapi-composite.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="agri-composite-api" path="/composite/v1/admin/registries" method="get" %}
-[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/agri-stack/develop/composite/docs/openapi/openapi-composite.json)
+[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/open-agri-stack/develop/composite/docs/openapi/openapi-composite.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="agri-composite-api" path="/composite/v1/admin/registries/{registry_id}/data-scopes" method="get" %}
-[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/agri-stack/develop/composite/docs/openapi/openapi-composite.json)
+[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/open-agri-stack/develop/composite/docs/openapi/openapi-composite.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="agri-composite-api" path="/composite/v1/admin/partners" method="get" %}
-[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/agri-stack/develop/composite/docs/openapi/openapi-composite.json)
+[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/open-agri-stack/develop/composite/docs/openapi/openapi-composite.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="agri-composite-api" path="/composite/v1/admin/activity" method="get" %}
-[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/agri-stack/develop/composite/docs/openapi/openapi-composite.json)
+[OpenAPI agri-composite-api](https://raw.githubusercontent.com/OpenG2P/open-agri-stack/develop/composite/docs/openapi/openapi-composite.json)
 {% endopenapi-operation %}

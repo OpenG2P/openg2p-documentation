@@ -67,7 +67,7 @@ The Composite renders the source's query template, adds the rest, signs the enve
 | `no_record` | The search succeeded with none |
 | `denied` | HTTP 401/403; or a rejected search whose reason reads like an authorisation decision (consent, not permitted, subject mismatch, `controller_not_granted`…); or no grant in the consent |
 | `unavailable` | Unreachable, timed out, HTTP 408/429/5xx (after retries), the overall timeout, or the registry's [circuit](#circuit-breaker-per-registry) is open (not called) |
-| `error` | Any other non-200, a rejected search for another reason, a non-JSON or malformed answer, a response signature that does not verify (when the registry's `partnerId` is set), a template that fails to render, a query with an empty `subject_id`, no endpoint configured |
+| `error` | Any other non-200, a rejected search for another reason, a non-JSON or malformed answer, a response signature that does not verify (when the registry's `partnerId` is set), a template that fails to render, a query without its subject (an empty `subject_id`, or an `idtype-value` query with no value), no endpoint configured |
 
 **When the request fails** because of a source, the HTTP status is: any `denied` → **403** `source_denied`; else any `unavailable` → **504** if a timeout was involved, otherwise **503** (`source_unavailable`); else **502** `source_error`. `sources` is still included.
 
@@ -93,7 +93,7 @@ Settings: `AGRI_COMPOSITE_UNKNOWN_SENDER_LOOKUPS_PER_SECOND` (`0` turns the limi
 
 ## Consent mode
 
-The consent mode is a service setting, `exchange` by default, as on the Agri Stack Exchange ([setting it](../deployment/composite-chart-settings.md#consent-mode-and-the-exchange-cm)). Each registry receives its **own consent token** from the Exchange CM, not the partner's consent. The partner onboards and is granted use cases only at the Exchange (its PM); only the Composite reads those grants. Each department CM trusts the Exchange CM's consent tokens and applies the Composite's scope policy in the department's PM.
+The consent mode is a service setting, `exchange` by default, as on the [OpenAgriStack](../README.md) Exchange ([setting it](../deployment/composite-chart-settings.md#consent-mode-and-the-exchange-cm)). Each registry receives its **own consent token** from the Exchange CM, not the partner's consent. The partner onboards and is granted use cases only at the Exchange (its PM); only the Composite reads those grants. Each department CM trusts the Exchange CM's consent tokens and applies the Composite's scope policy in the department's PM.
 
 After the partner checks (steps 1–4 above), the Composite calls the Exchange CM's `POST /consent/v1/validate` with:
 

@@ -110,12 +110,28 @@ turns your ORM tables into a working registry: registers and screens.
 | `register-metadata/` | The core: `g2p_register_definitions`, `_schemas`, `_sections`, UI tabs and tab-sections, intake-form equivalents, score definitions, documents. **Start here** |
 | `registry-configurations/` | Registry-wide settings: languages, themes, input mechanisms, VC configuration |
 | `data-models/` | `data_models.sql` — the model definitions used by ingestion/outgestion |
-| `registry-inbound-message-rules/` | Incoming templates, key paths, semantic patterns |
+| `registry-inbound-message-rules/` | Partner-ingest classification, applied with the other seed SQL. `incoming_model_key_paths.sql`, `incoming_model_semantic_patterns.sql` (intake form for ADD, section for UPDATE), `incoming_model_register_semantic_patterns.sql` (pass 1: register + `key_path_for_record_identifier`), `incoming_templates.sql` |
 | `registry-outbound-messages-templates/` | Outgoing templates |
 | `awe-integration/` | Binds registers to approval policies |
 
 Each metadata table is documented under
 [Concepts → Register Metadata](concepts/registry-and-register-metadata/README.md).
+
+#### Partner-ingest classification
+
+{% hint style="warning" %}
+**Rows in `incoming_model_register_semantic_patterns` turn on two-pass classification** for that data model. Pass 1 matches `pattern_for_register` and reads the identifier from `key_path_for_record_identifier` (a JSONPath). The identifier is looked up as `functional_record_id`, then as `foundational_id` when the model has that column. A miss is **ADD**. A hit is **UPDATE**.
+
+UPDATE still needs a row in `incoming_model_semantic_patterns` for that register, with `section_id` and `pattern_for_section`, or classification fails with `SECTION_PATTERN_NOT_MATCHED`. ADD matches `pattern_for_intake_form` on that table; no match fails with `INTAKE_FORM_PATTERN_NOT_MATCHED`.
+
+With no register-pattern rows for the data model, classification is legacy and the action is always **ADD**, even when `incoming_model_semantic_patterns` exists. The payload still has to match an intake-form pattern, or classification fails with `INTAKE_FORM_PATTERN_NOT_MATCHED`. That is how an extension ships intake-only partner ingest. The Farmer Registry's folder is this shape: key paths, semantic patterns and templates, and no `incoming_model_register_semantic_patterns.sql`.
+
+`pattern_for_register`, `pattern_for_intake_form` and `pattern_for_section` are `jsonpath=>regex`, and the regex must full-match. Example only: `$.body.message.reg_type=>^Individual$`.
+
+A matching register pattern with an empty identifier fails with `RECORD_IDENTIFIER_EMPTY`. It does not fall through to ADD. Once any register-pattern row exists for a data model, every payload for that model must match one of them, or classification raises `REGISTER_PATTERN_NOT_MATCHED`.
+{% endhint %}
+
+Pipeline stages: [Ingestion pipeline](../../design/ingestion-pipeline.md).
 
 {% hint style="info" %}
 **There is no dataset folder.** Datasets are country data: they live in the
@@ -148,7 +164,7 @@ Background: [AWE integration](../../design/awe-integration.md).
 
 ### `templates/` — message rendering
 
-Flat Jinja files, uploaded to MinIO by db-seed. Typically one per direction:
+Flat Jinja files, uploaded to the S3 object store by db-seed. Typically one per direction:
 
 ```
 <domain>_to_dci.json.j2      outbound: your record → DCI

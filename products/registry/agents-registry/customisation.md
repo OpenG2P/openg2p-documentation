@@ -71,7 +71,7 @@ The assigned area is a unit of the country's geography, at **any level**. The fo
               idLength: 8
   ```
 
-* **Generated, never typed:** not when the form is opened or submitted, but after the last approval stage: the record is created, and a Celery worker gets the ID from the ID generator within seconds, as for the Farmer ID ([Functional ID generation](../../../products/registry/registry/design/functional-id-generation.md)). The form shows it read-only. In a section's metadata, `section-editable: true` makes every field of the section editable and overrides a field's `widget-readonly`, so a section that holds the Agent ID leaves that flag out.
+* **Generated, never typed:** not when the form is opened or submitted, but after the last approval stage: the record is created, and a Celery worker gets the ID from the ID generator within seconds, as for the Farmer ID ([Functional ID generation](../registry/design/functional-id-generation.md)). The form shows it read-only. In a section's metadata, `section-editable: true` makes every field of the section editable and overrides a field's `widget-readonly`, so a section that holds the Agent ID leaves that flag out.
 * **Prefix:** none ships. A prefix (e.g. `DA-`) is set in `register_domain/id_generator/g2p_id_generator_service.py`, a code change.
 
 ## Forms and fields
@@ -88,7 +88,7 @@ Commit both. A new **field** also needs a column on the model (`register_domain/
 
 ## Approvals
 
-Registrations and changes are approved in AWE under the policy keys `registry.intake_form.agent` and `registry.change_request.agent`. The shipped policies (`awe_meta_data/`) are sample data: two stages with the demo approvers `alex.carter` and `nina.patel`, loaded only with **Load Sample Data**. In production, set the policies up in AWE's admin portal under those keys, with the country's approvers, for example by role and location: the district office, then the regional office ([Approval policies and demo staff](../../../products/registry/registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
+Registrations and changes are approved in AWE under the policy keys `registry.intake_form.agent` and `registry.change_request.agent`. The shipped policies (`awe_meta_data/`) are sample data: two stages with the demo approvers `alex.carter` and `nina.patel`, loaded only with **Load Sample Data**. In production, set the policies up in AWE's admin portal under those keys, with the country's approvers, for example by role and location: the district office, then the regional office ([Approval policies and demo staff](../registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
 
 ## Trainings
 
@@ -113,6 +113,8 @@ Dates are entered in the Gregorian calendar. A country calendar (for example the
 ## Branding and languages
 
 The registry's name, logo and theme are in `meta_data/registry-configurations/`. Labels are plain English and shown as written; a translation for another language goes in the languages file.
+
+**Screen labels.** The register list's column headers, and the tab and section a change request names, are looked up in the registry's translations by field name, tab id and section mnemonic; a key with no translation shows as it is. `scripts/build_seed_sql.py` writes these translations into `g2p_registry_languages_tab_labels.sql`, with the tab texts and the intake form's name. It takes them from the search results' labels and the section titles in `scripts/agents_definitions.py`. One translation serves every register, so the generator stops if two registers label the same field differently.
 
 **Theme.** The registry ships its own theme, **Agents Registry Theme**: a teal background (`#3FA7A0`) with a deep teal accent (`#0B5563`), and as the home page's illustration (the theme's **Dashboard Image**) extension agents at work: an agent riding to the field, a training under a tree, a farm visit with a tablet. The illustration's source is `assets/dashboard_image.svg` at the repository's root; the seed carries it base64-encoded in `g2p_registry_theme_values.sql`. To change it, edit the SVG and regenerate that value.
 

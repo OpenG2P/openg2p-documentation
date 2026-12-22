@@ -109,7 +109,7 @@ The **partner-api** is the policy-enforcement point for DCI requests and depends
 
 ## Running more than one registry in a namespace
 
-Names that would otherwise collide are scoped to the release, so an NSR and a [Farmer Registry](../../farmer-registry/README.md) can coexist: the Keycloak staff client, the MinIO buckets, the keymanager app-id and the AWE callback-secret id all derive from `{{ .Release.Name }}`.
+Names that would otherwise collide are scoped to the release, so an NSR and a [Farmer Registry](../../farmer-registry/README.md) can coexist: the Keycloak staff client, the S3 buckets, the keymanager app-id and the AWE callback-secret id all derive from `{{ .Release.Name }}`.
 
 ## Versions and CI
 

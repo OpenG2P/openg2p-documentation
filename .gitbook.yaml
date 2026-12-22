@@ -92,3 +92,13 @@ redirects:
   products/registry/registry/deployment-and-extension/extending-into-a-new-registry: products/registry/registry/extension/extending-into-a-new-registry.md
   products/registry/registry/deployment-and-extension/country-data-and-seeding: products/registry/registry/deployment/country-data-and-seeding.md
   products/registry/registry/deployment-and-extension/testing-and-sanity-suite: products/registry/registry/deployment/testing-and-sanity-suite.md
+  products/open-agri-stack/registries/agents-registry: products/registry/agents-registry/README.md
+  products/open-agri-stack/registries/agents-registry/customisation: products/registry/agents-registry/customisation.md
+  products/open-agri-stack/registries/agents-registry/deployment: products/registry/agents-registry/deployment/README.md
+  products/open-agri-stack/registries/agents-registry/deployment/rancher: products/registry/agents-registry/deployment/rancher.md
+  products/open-agri-stack/registries/agents-registry/versions: products/registry/agents-registry/versions.md
+  products/open-agri-stack/registries/livestock-registry: products/registry/livestock-registry/README.md
+  products/open-agri-stack/registries/livestock-registry/customisation: products/registry/livestock-registry/customisation.md
+  products/open-agri-stack/registries/livestock-registry/deployment: products/registry/livestock-registry/deployment/README.md
+  products/open-agri-stack/registries/livestock-registry/deployment/rancher: products/registry/livestock-registry/deployment/rancher.md
+  products/open-agri-stack/registries/livestock-registry/versions: products/registry/livestock-registry/versions.md

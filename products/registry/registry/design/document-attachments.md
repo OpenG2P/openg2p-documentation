@@ -107,6 +107,8 @@ Live PK is `(internal_record_id, document_id)`, not per section. The same catalo
 
 A section collects files when its `section_ui_schema` has an editable **`file`** widget (older `docs` / `documents` widgets still count). Each file widget is one slot in the form (`widget-label`, `widget-required`, accept, max size). The `widget-data-path` is **not** an ORM column. Those keys are stripped from a change payload and are not written to the register table.
 
+A stored document is matched back to its widget by label: the staff portal saves an upload under the widget's `widget-label` and, when it shows the record or a change request, looks it up under that label in snake case. So the label in snake case must be the last part of `widget-data-path`, for example `Photo of the animal` with `….documents.photo_of_the_animal`. Otherwise the upload is saved but never shown.
+
 `section-supporting-documents` on the schema is the **header** list (covering letter, extra certificate). It is not a live slot. Clients send those as top-level CR `documents`.
 
 `documents_required` on `g2p_register_sections` means a nested / intake list cannot be empty when that flag is on.

@@ -32,7 +32,7 @@ The Farmer Registry inherits all the [features of the registry platform](../regi
 The Farmer Registry is a thin **extension** of the Registry Platform. The platform publishes the runnable images and the `openg2p-registry` Helm chart. The `farmer-registry` repository adds only the farmer domain:
 
 * the `farmer-extension` package (models, schemas, services, seed metadata, DCI templates, data scopes);
-* six images, each a `FROM` of the matching platform image plus the extension: `staff-api`, `partner-api`, `celery`, `db-seed`, `sanity-tests`, `agent-portal-api`, and two UI images, `staff-ui` and `agent-ui`: the platform's staff portal and Agent Portal UIs built with this registry's overrides ([UI Extendability](../registry/design/ui-engineering-design/ui-extendability.md));
+* five images, each a `FROM` of the matching platform image plus the extension: `staff-api`, `partner-api`, `celery`, `db-seed`, `agent-portal-api`, and two UI images, `staff-ui` and `agent-ui`: the platform's staff portal and Agent Portal UIs built with this registry's overrides ([UI Extendability](../registry/design/ui-engineering-design/ui-extendability.md));
 * the `openg2p-farmer-registry` chart, a wrapper over the platform chart. Beyond the platform it adds the [reporting and dashboards](#reporting-and-dashboards) templates, the map content and the [credential](#farmer-credentials) card designs.
 
 How domain registries are packaged in general: [Packaging & the reference registry](../registry/deployment/README.md#domain-registry-charts).
@@ -47,7 +47,7 @@ Two **registers** hold the main records: **Farmer** and **Household**. The other
 
 | Model (table) | Kind | Fields |
 | --- | --- | --- |
-| **Farmer** (`g2p_register_farmers`) | Register | `estimated_age`, `has_personal_phone`, `disabled` (*form*), `is_head` (head of their household), `has_national_id`, `rid` and `rid_status` (a registration ID when there is no national ID), `source_of_income` (`SOURCE_OF_INCOME`), `source_of_income_other`, `language_spoken`, `education_level` (`EDUCATION_LEVEL`), `national_id_masked`, `main_crops` (`CROP_COMMODITY`, list); plus inherited `gender` (`GENDER`) and `marital_status` (`MARITAL_STATUS`) |
+| **Farmer** (`g2p_register_farmers`) | Register | `estimated_age`, `has_personal_phone`, `disabled` (*form*), `is_head` (head of their household), `has_national_id` (the National ID itself is the inherited `foundational_id`; there is no RID), `source_of_income` (`SOURCE_OF_INCOME`), `source_of_income_other`, `language_spoken`, `education_level` (`EDUCATION_LEVEL`), `national_id_masked`, `main_crops` (`CROP_COMMODITY`, list); plus inherited `gender` (`GENDER`) and `marital_status` (`MARITAL_STATUS`) |
 | **Household** (`g2p_register_households`) | Register | `household_head`, `number_of_male_members`, `number_of_female_members`, `number_of_children`, `number_of_elderly_members`, `size_of_group` |
 | **Household member** (`g2p_register_household_members`) | Section of Household | A **non-farming** member: `relationship_to_the_head` (`RELATIONSHIP_TO_HEAD`), `is_disabled`; plus inherited person fields. The household's farming members are its farmers (Farmer records linked to it) |
 | **Farmer disability** (`g2p_register_farmer_disability`) | Section of Farmer | `disability_domains` (`DISABILITY_DOMAIN`), `disability_severity` (`DISABILITY_SEVERITY`); one row per disability |
@@ -84,13 +84,7 @@ A consent and a partner's access policy name the registry's data scopes, `farmer
 
 ## Data the registry can create
 
-The platform defines three kinds of data an install can create: sample, bulk and sanity data ([Country data & seeding](../registry/deployment/country-data-and-seeding.md#three-different-kinds-of-data)). All three are for demos and tests, and all are off by default. In the Farmer Registry:
-
-| | What it is |
-| --- | --- |
-| **Sample data** | Master Data's sample people from the country pack, each given farmer fields from the registry's own overlay (`docker/db-seed/seed-data/*.json`: farmers, lands, farm inputs, household members, memberships, scores), and herds counting the pack's sample animals (`samples/animals.json`, the ones the Livestock Registry loads). A few dozen farmers, records a person reads |
-| **Bulk data** | 100,000 invented farmers by default, with land, main crops and livestock, so reports and dashboards have volume. Names are invented; every record still points at a real administrative unit read from Master Data |
-| **Sanity data** | The e2e test's own fixtures: the farmer `SANITY-FARMER-0001`, a Keycloak user and an approver rule. Never deleted |
+Beyond its configuration, an install can create **sample data**, for demos and tests, off by default ([Country data & seeding](../registry/deployment/country-data-and-seeding.md#two-different-kinds-of-data)). In the Farmer Registry, that is Master Data's sample people from the country pack, each given farmer fields from the registry's own overlay (`docker/db-seed/seed-data/*.json`: farmers, lands, farm inputs, household members, memberships, scores), and herds counting the pack's sample animals (`samples/animals.json`, the ones the Livestock Registry loads). A few dozen farmers, records a person reads.
 
 **Sample IDs follow the sample people.** Sample person `ETH-IND-0007` becomes farmer `FR-0007`, and that person's lands are `LAND-0007-1`, `LAND-0007-2`… in the person's lowest administrative unit. The [Crop Sown Registry](../crop-sown-registry/README.md) numbers its sample farmers and plots the same way, so a demo of both shows the same farmers and plots. Neither registry reads the other.
 
@@ -112,17 +106,8 @@ The Farmer Registry turns on the platform's [Agent Portal](../registry/features/
 
 ## Sanity tests
 
-The Farmer Registry's sanity image runs the platform's suite unchanged and adds the farmer **field-specific** tests ([Testing & the sanity suite](../registry/deployment/testing-and-sanity-suite.md)). Four files in [`test/sanity`](https://github.com/OpenG2P/farmer-registry/tree/develop/test/sanity) replace the reference registry's:
+The Farmer Registry runs the platform's sanity smoke tests, from the platform's own image, after every install and upgrade ([Testing & the sanity suite](../registry/deployment/testing-and-sanity-suite.md)). It adds no tests of its own to them.
 
-| File | What is farmer-specific |
-| --- | --- |
-| `sanity/fixtures.py` | The seeded test farmer and the `g2p_register_farmers` tables |
-| `sanity/data_seed.py` | Inserting that farmer into `g2p_register_farmers` |
-| `tests/test_e2e_dci.py` | The farmer DCI template, which nests demographics under `<scope>.demographic_info` |
-| `tests/test_e2e_change_request.py` | Checking the register and history rows in the farmer tables |
+## In OpenAgriStack
 
-The register, DCI record type, search text, consent scopes and the tab and section the change request edits are chart values (`registry.sanity.*`), not code.
-
-## In Agri Stack
-
-In [Agri Stack](../../../open-agri-stack/README.md), the Farmer Registry is the agriculture department's registry and holds the link between the Fayda FAN and the Farmer ID. Its role there: [Registries in Agri Stack](../../../open-agri-stack/registries/README.md). How it is set up for Agri Stack is in [Agri Stack → Deployment → Farmer Registry](../../../open-agri-stack/deployment/farmer-registry.md).
+In [OpenAgriStack (OAS)](../../../open-agri-stack/README.md), the Farmer Registry is the agriculture department's registry and holds the link between the Fayda FAN and the Farmer ID. Its role there: [Registries in OAS](../../../open-agri-stack/registries/README.md). How it is set up for OAS is in [OAS → Deployment → Farmer Registry](../../../open-agri-stack/deployment/farmer-registry.md).

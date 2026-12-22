@@ -12,7 +12,7 @@ The connector ships as a single image and runs in one of several roles, chosen a
 | ------------- | ------------------------------------------------------ |
 | API           | The Service API and the endpoints the Admin UI uses.   |
 | Fetch worker  | Reads from sources.                                    |
-| Push worker   | Sends signed batches to the registry.                  |
+| Push worker   | Sends batches to the registry ([signing is not finished](functional-specifications.md#authentication-and-partner-trust)). |
 | Job scheduler | Starts both workers at their intervals.                |
 
 ## Scaling

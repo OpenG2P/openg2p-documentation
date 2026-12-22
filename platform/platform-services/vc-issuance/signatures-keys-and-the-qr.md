@@ -31,7 +31,7 @@ So the QR's signature sits **inside** the bytes the credential's signature cover
 | Sign the credential                | **Certify**                          | `Ed25519Signature2020`                      |
 | Draw the QR image                  | **Agent Portal API**                 | Python `qrcode`: string → PNG → PDF         |
 
-The Agent Portal API contains **no** CBOR, COSE, CWT or Base45 code at all. It reads the finished string out of the credential and turns it into pixels. Which is why changing what the QR contains means editing Certify's `credential_config` — never the Python.
+To issue, the Agent Portal API builds **no** CBOR, COSE, CWT or Base45. It reads the finished string out of the credential and turns it into pixels. (For verification it does decode the CWT, with `cbor2` in `services/cwt_claims.py`, only to show the claims once `verify-service` has accepted the signature.) Which is why changing what the QR contains means editing Certify's `credential_config` — never the Python.
 
 The one encoding the Agent Portal API does perform is the **fallback**: when `claim169.qrCode` is absent it gzips the entire credential and base64url-encodes it (the `H4sIA…` form). That is verifiable in principle but roughly four times the size and not a shape claim-169 verifiers recognise, so it means the `qrSettings` are missing or misconfigured — treat it as a defect, not an option.
 

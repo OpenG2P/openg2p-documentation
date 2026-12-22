@@ -11,16 +11,15 @@ Once all the pods are in **Running** state we can start interacting with the Odo
 ## Prerequisites
 
 * [ ] An installed and running instance of keycloak
-* [ ] An installed and running instance of minio object store
+* [ ] An installed and running commons **S3 object store**
 * [ ] The user must have access to PBMS in OpenG2P systems
 * [ ] The user must be an Administrator on the system
 
-## Configure Minio Object Store
+## S3 object store
 
-1. Navigate to the minio hostname specified during installation. You can find this in your Rancher namespace by navigating to **Istio -> Virtual Services**, and searching for `minio`
-2. Login using credentials from Rancher **Storage -> Secrets**, search for `minio`
-3. Navigate to the Buckets section in the Minio UI and click **Create Bucket**
-4. Choose an appropriate bucket name (example: `documents`) and click on **Create Bucket**
+Commons provides a shared S3 API. Pods reach it in-cluster at `http://commons-garage:3900` by default (`global.s3ServiceName` / `global.s3Port`). Credentials are in the Kubernetes Secret `commons-s3` (`root-user` / `root-password`). The commons S3 init job creates the usual buckets (`documents`, `templates`, `default`, …); you normally do **not** create buckets by hand.
+
+See [Object store (S3)](../../deployment/openg2p-commons-helm-chart.md#object-store-s3).
 
 ## Configure PBMS Document Settings
 
@@ -30,7 +29,7 @@ Once all the pods are in **Running** state we can start interacting with the Odo
    * Give the record a name (example: Default S3 Document Store)
    * Select Backend type as **Amazon S3**
    * Check the `Is Public` boolean field.
-   * Fill the Amazon S3 section using credentials from Rancher and the bucket name created while [configuring minio](configurations.md#configure-minio-object-store) (it is recomended to use internal url on port 9000, example: `http://minio-pbms:9000`).
+   * Fill the Amazon S3 section using credentials from Secret `commons-s3` and an existing bucket (example: `documents`). Prefer the in-cluster URL on port **3900**, for example: `http://commons-garage:3900` (chart defaults: `global.s3ServiceName` / `global.s3Port` / `global.s3Secret`).
    * Save the record using the top-left odoo save icon.
 
 ## Configure Keycloak
@@ -69,14 +68,14 @@ External prerequisites the chart connects to:
 | --- | --- | --- |
 | PostgreSQL | `commons-postgresql` (`global.postgresqlHost`) | Hosts the PBMS, background-task and registry databases. Its `postgres-password` is read from the `commons-postgresql` secret. |
 | Keycloak | `keycloak.<namespace>.openg2p.org` (`global.keycloakBaseUrl`) | Staff authentication (`staff` realm). |
-| MinIO | `commons-minio` (`global.minioInstallationName`) | S3 document store, reached in-cluster at `http://<minioInstallationName>:9000`. |
+| S3 object store | `commons-garage` (`global.s3ServiceName`), port `3900` (`global.s3Port`), Secret `commons-s3` (`global.s3Secret`) | Document store, reached in-cluster at `http://commons-garage:3900`. |
 | Keymanager | `commons-keymanager` (`global.keymanagerInstallationName` / `global.keymanagerBaseUrl`) | Digital signing of disbursement requests. |
 | Mail | `commons-mail` (`global.mailInstallationName`) | Outbound email. Surfaced in the Rancher form as **Email Service Name**. |
 | Social Registry (NSR) | release name `registry` (`global.registryDB` etc.) | Beneficiary/registry data read by PBMS. |
 
-**Install order:** deploy the commons layer (PostgreSQL, Keycloak, MinIO, Keymanager, Mail) and the Social Registry (NSR) release **before** installing `openg2p-pbms`. The chart's `postgres-init` init step needs the PostgreSQL server and its `commons-postgresql` secret to already exist, and the background-task and portal components expect the `registry` NSR database to be present.
+**Install order:** deploy the commons layer (PostgreSQL, Keycloak, S3 object store, Keymanager, Mail) and the Social Registry (NSR) release **before** installing `openg2p-pbms`. The chart's `postgres-init` init step needs the PostgreSQL server and its `commons-postgresql` secret to already exist, and the background-task and portal components expect the `registry` NSR database to be present.
 
-**Overriding installation names:** the defaults above assume the standard commons release names. When a dependency was installed under a different release name, override the corresponding `*InstallationName` key (e.g. `global.postgresqlHost`, `global.minioInstallationName`, `global.keymanagerInstallationName`, `global.mailInstallationName`, `global.redisInstallationName`) so the derived in-cluster service names resolve correctly. See the [Two-Database Model](#two-database-model) and [Social Registry (NSR) Connection](#social-registry-nsr-connection) sections for overriding the NSR release name.
+**Overriding installation names:** the defaults above assume the standard commons release names. When a dependency was installed under a different release name, override the corresponding keys (e.g. `global.postgresqlHost`, `global.s3ServiceName` / `global.s3Port` / `global.s3Secret`, `global.keymanagerInstallationName`, `global.mailInstallationName`, `global.redisInstallationName`) so the derived in-cluster service names resolve correctly. See the [Two-Database Model](#two-database-model) and [Social Registry (NSR) Connection](#social-registry-nsr-connection) sections for overriding the NSR release name.
 
 ## Namespace-Derived Hostnames
 

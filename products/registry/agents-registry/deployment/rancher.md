@@ -33,10 +33,10 @@ Without the **agriculture** domain in Master Data, the install succeeds but the 
 2. Under **Apps → Charts**, refresh the repositories and select **OpenG2P Agents Registry**.
 3. Choose the version. Tick **Show pre-release versions** to see `0.0.0-develop.N` versions.
 4. Name the release, e.g. `ar` (the name on the trial environment). The release name is part of the hostnames and the database name.
-5. Tick **Customize Helm options before install**, then **Next**. On the Helm options page keep **Wait** on and set **Timeout** to `1200` seconds; Rancher's default, 600, is often too short for a first install ([why](../../../deployment/README.md#installing-a-chart-on-rancher)).
+5. Tick **Customize Helm options before install**, then **Next**. On the Helm options page keep **Wait** on and set **Timeout** to `1200` seconds; Rancher's default, 600, is often too short for a first install ([why](../../../../open-agri-stack/deployment/README.md#installing-a-chart-on-rancher)).
 6. Make the choices below, then **Install**.
 
-The install has succeeded when the app shows **Deployed** in **Apps → Installed Apps** and every Job of the release shows **1/1** in **Workloads → Jobs**. **Deployed** alone is not enough: Helm does not wait for the seed, registration and sanity Jobs ([a successful install](../../../deployment/README.md#a-successful-install)).
+The install has succeeded when the app shows **Deployed** in **Apps → Installed Apps** and every Job of the release shows **1/1** in **Workloads → Jobs**. **Deployed** alone is not enough: Helm does not wait for the seed, registration and sanity Jobs ([a successful install](../../../../open-agri-stack/deployment/README.md#a-successful-install)).
 
 The form is the platform chart's form plus an **Agents Registry** group. In a values file, platform settings sit under `registry.*` and shared settings under `global.*`.
 
@@ -49,19 +49,18 @@ The defaults suit a production-like install. Change only these.
 | **Base Domain** | Your environment's domain | Every hostname derives from it. Default `<namespace>.openg2p.org`; the staff portal is then at `<release>.<Base Domain>` |
 | **Load Sample Data** | On for a demo only | Loads the country pack's sample agents, the sample approval policies and the demo staff users they name. See [Sample data](#sample-data) |
 | **Load sample trainings** | On for a demo only | Shown when Load Sample Data is on. See [Sample data](#sample-data) |
-| **AWE Approver User Password** | Your own | The initial password of the demo staff users, among them the approvers `alex.carter` and `nina.patel` (default `pass`, changed at first login). Only with Load Sample Data; a demo user that already exists in the `staff` realm keeps its password ([details](../../../../products/registry/registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)) |
+| **AWE Approver User Password** | Your own | The initial password of the demo staff users, among them the approvers `alex.carter` and `nina.patel` (default `pass`, changed at first login). Only with Load Sample Data; a demo user that already exists in the `staff` realm keeps its password ([details](../../registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)) |
 
 **Leave as they are:**
 
 * **Install ID Generator?** and **Enable DB Seed** on: the ID generator issues Agent IDs, and the seed is the registry's configuration.
 * **Install Staff Portal API?**, **Install Staff Portal UI?** and **Install Partner API?** on: staff keep the agents in the portal, and a learning platform sends trainings in through the partner API.
 * **Use AWE for Approvals** on: new agents and changes to an agent are approved in AWE ([Adding an agent and approving it](#adding-an-agent-and-approving-it)).
-* **Verify Partner Signature** on; **Enforce Consent** and **Allow Unsigned Read of Data Scope Catalogue** off: the registry shares nothing and has no data scopes, and its partner API only takes data in, from signed partners.
+* **Verify Partner Signature** on; **Enforce Consent** off: the registry shares nothing and has no data scopes, and its partner API only takes data in, from signed partners.
 * **Install Beneficiary Portal API?** off: the registry has no beneficiaries; its records are the agents, kept by staff.
 * **Install Registry Connector?** on (the default): the platform's ingestion gateway (ODK Central, webhooks, event buses into the partner API). Keep the defaults of **Registry Connector Hostname** (`<release>-connector.<domain>`) and **Partner API Service** (`<release>-partner-api`). It queues its work in the registry's own Redis (`<release>-redis-master`, database 1; the registry's own tasks use database 0), so the connectors of different registries never share a queue. Records it pushes are refused while **Verify Partner Signature** is on: the connector does not yet sign them the way the partner API checks.
-* **Pull submissions from ODK Central** (group **Activity Registers**) off: trainings come in from a learning platform through the partner API, and no ODK form mapping ships for them. To collect trainings with ODK, add a mapping and follow [pulling activities from ODK Central](../../../../products/registry/registry/features/activity-register.md#pulling-activities-from-odk-central).
+* **ODK Central**: nothing to set. The registry pulls ODK submissions only for forms mapped to an activity register, and none ships for trainings: they come in from a learning platform through the partner API. To collect trainings with ODK, add a mapping and follow [pulling activities from ODK Central](../../registry/features/activity-register.md#pulling-activities-from-odk-central).
 * **Load Templates to Object Store** (Agents Registry `0.0.0-develop.7` or older) off. The templates are Jinja files that convert records between the registry's format and a partner's format (e.g. a farmer record into a DCI search result in the Farmer Registry), uploaded to the object store by db-seed. This registry shares no records and ships none, so turned on there db-seed fails. Later versions have no switch: db-seed uploads the templates an image ships and skips when there are none.
-* **Sanity - Run Full E2E** off: the platform's e2e tier seeds and searches a reference-registry record this registry does not have.
 * **Load Sample Images** and **Optional Seeds**: this registry ships none.
 
 The Agent ID's length is a YAML setting ([Customisation](../customisation.md#agent-id)).
@@ -126,7 +125,7 @@ kubectl -n <ns> logs job/<release>-db-seed
 | `<release>-sanity` | Complete: the partner API is up |
 | iam-register | Complete |
 
-The release serves these hostnames, named the way every registry's are ([Hostnames](../../../../products/registry/registry/deployment/README.md#hostnames)). With the release `ar` and Base Domain `trial.openg2p.org`:
+The release serves these hostnames, named the way every registry's are ([Hostnames](../../registry/deployment/README.md#hostnames)). With the release `ar` and Base Domain `trial.openg2p.org`:
 
 | Hostname | Serves | Who uses it |
 | --- | --- | --- |

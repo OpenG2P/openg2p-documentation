@@ -8,7 +8,7 @@ description: >-
 # Activity Register UI Configuration (Proposal)
 
 {% hint style="warning" %}
-**Status: proposed, not built.** This page describes a design for the staff UI and the activity configuration. What exists today is in the table below and in [Activity register](../features/activity-register.md) and its [design](activity-register.md).
+**Status: proposed, not built;** planned for [OpenAgriStack 1.1.0](../../../../open-agri-stack/roadmap/#openagristack-1.1.0). This page describes a design for the staff UI and the activity configuration. What exists today is in the table below and in [Activity register](../features/activity-register.md) and its [design](activity-register.md).
 {% endhint %}
 
 ## The issue
@@ -17,11 +17,11 @@ A register's staff portal screens are set by configuration: sections, tabs and f
 
 The activity register UI is generic platform code (`ui/staff-ui/src/app/[locale]/activity/…`, `features/activity/…`), the same for every activity register. It is only partly driven by configuration:
 
-| Part                                        | Today                                                                                                                                                                                                                         |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Record form                                 | Generated from each activity type's JSON Schema (`SchemaForm`), with its own inputs for geography and calendar dates. It does not use the platform's widget library                                                           |
-| Tabs                                        | Fixed in code (`app/[locale]/activity/[type]/page.tsx`): Activities, Contexts (labelled Current state when the register has a projection), Work list, Summaries, Indicators, Record, Settings, for every activity register    |
-| List columns, context page, summary display | Partly configurable through `ui_hints` in the activity configuration (`meta_data/activity-config/<Register>.json`): `context_columns`, `summary_fields`, `batch_carry_fields`, search placeholders. The rest is fixed in code |
+| Part                                        | Today                                                                                                                                                                                                                                                                           |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Record form                                 | Generated from each activity type's JSON Schema (`SchemaForm`), with its own inputs for geography and calendar dates. It does not use the platform's widget library, which already has both (a geography hierarchy widget and a multi-calendar date picker, Ethiopian included) |
+| Tabs                                        | Fixed in code (`app/[locale]/activity/[type]/page.tsx`): Activities, Contexts (labelled Current state when the register has a projection), Work list, Summaries, Indicators, Record, Settings, for every activity register                                                      |
+| List columns, context page, summary display | Partly configurable through `ui_hints` in the activity configuration (`meta_data/activity-config/<Register>.json`): `context_columns`, `context_default_columns`, `summary_fields`, `batch_carry_fields`, search placeholders. The rest is fixed in code                                                   |
 
 ## Decision so far
 
