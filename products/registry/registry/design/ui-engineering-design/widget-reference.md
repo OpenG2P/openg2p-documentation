@@ -27,8 +27,10 @@ A practical, widget-by-widget reference for `@openg2p/registry-widgets`. It cove
    * [Zod schema validation](#zod-schema-validation)
    * [Manual validation](#manual-validation)
 8. [Conditional logic](#conditional-logic)
-   * [Single rule](#single-rule)
-   * [Multiple actions](#multiple-actions)
+   * [Single condition](#single-condition)
+   * [Double condition](#double-condition)
+   * [Nested condition](#nested-condition)
+   * [Independent conditions](#independent-conditions)
    * [Operators](#operators)
 9. [Data sources](#data-sources)
    * [Static](#static)
@@ -449,22 +451,13 @@ Use `setError` from `useBaseWidget`, or `SectionsContainer` form handle methods:
 
 Actions: `show` | `hide` | `enable` | `disable` | `require`.
 
-### Single rule
+Put the rules on `widget-data-options`. Prefer an `actions` array. A single `{ action, condition }` rule is still accepted.
 
-```tsx
-{
-  'widget-data-options': {
-    action: 'show',
-    condition: {
-      field: 'person.maritalStatus',
-      operator: 'equals',
-      value: 'married',
-    },
-  },
-}
-```
+Use one field condition when there is one dependency. Use explicit `and` / `or` when there are two or more. `show` and `require` are independent actions: a `require` rule does not change visibility.
 
-### Multiple actions
+### Single condition
+
+Show the widget when `field_a` is `true`.
 
 ```tsx
 {
@@ -472,16 +465,150 @@ Actions: `show` | `hide` | `enable` | `disable` | `require`.
     actions: [
       {
         action: 'show',
-        condition: { field: 'has_national_id', operator: 'equals', value: true },
-      },
-      {
-        action: 'require',
-        condition: { field: 'has_national_id', operator: 'equals', value: true },
+        condition: {
+          field: 'field_a',
+          operator: 'equals',
+          value: true,
+        },
       },
     ],
   },
 }
 ```
+
+### Double condition
+
+Show the widget only when `field_a` is `value_a` **and** `field_b` is `true`.
+
+```tsx
+{
+  'widget-data-options': {
+    actions: [
+      {
+        action: 'show',
+        condition: {
+          and: [
+            {
+              field: 'field_a',
+              operator: 'equals',
+              value: 'value_a',
+            },
+            {
+              field: 'field_b',
+              operator: 'equals',
+              value: true,
+            },
+          ],
+        },
+      },
+    ],
+  },
+}
+```
+
+Use `or` when either condition is enough:
+
+```tsx
+{
+  'widget-data-options': {
+    actions: [
+      {
+        action: 'show',
+        condition: {
+          or: [
+            {
+              field: 'field_a',
+              operator: 'equals',
+              value: 'value_a',
+            },
+            {
+              field: 'field_b',
+              operator: 'equals',
+              value: true,
+            },
+          ],
+        },
+      },
+    ],
+  },
+}
+```
+
+### Nested condition
+
+Add as many nested conditions as needed. `and` and `or` can be used together: nest an `or` group inside `and`, or an `and` group inside `or`.
+
+This example shows the widget when `field_a` is `value_a`, **and** either `field_b` is `true` **or** `field_c` is not empty, **and** `field_d` is `value_d`.
+
+```tsx
+{
+  'widget-data-options': {
+    actions: [
+      {
+        action: 'show',
+        condition: {
+          and: [
+            {
+              field: 'field_a',
+              operator: 'equals',
+              value: 'value_a',
+            },
+            {
+              or: [
+                {
+                  field: 'field_b',
+                  operator: 'equals',
+                  value: true,
+                },
+                {
+                  field: 'field_c',
+                  operator: 'notEmpty',
+                },
+              ],
+            },
+            {
+              field: 'field_d',
+              operator: 'equals',
+              value: 'value_d',
+            },
+          ],
+        },
+      },
+    ],
+  },
+}
+```
+
+### Independent conditions
+
+`show` controls visibility. `require` controls whether the field is required. They are evaluated separately.
+
+```tsx
+{
+  'widget-data-options': {
+    actions: [
+      {
+        action: 'show',
+        condition: {
+          field: 'field_a',
+          operator: 'equals',
+          value: true,
+        },
+      },
+      {
+        action: 'require',
+        condition: {
+          field: 'field_a',
+          operator: 'equals',
+          value: true,
+        },
+      },
+    ],
+  },
+}
+```
+
+When `field_a` is `true`, the widget is shown and required. When it is `false`, the widget is hidden and not required.
 
 ### Operators
 
