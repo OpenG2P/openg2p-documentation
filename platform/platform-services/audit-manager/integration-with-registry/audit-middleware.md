@@ -178,7 +178,7 @@ In `openg2p-audit-manager/`:
 
 | File                                              | Change                                                                                  |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `src/audit_manager/schema/cloud_event.py`         | `Actor` model gains `extra="allow"` so emitter-supplied custom actor fields (e.g. `username`) flow through to `details.actor.*` without a schema change here. |
+| [`src/audit_manager/schema/cloud_event.py`](https://github.com/OpenG2P/audit-manager/blob/develop/src/audit_manager/schema/cloud_event.py)         | `Actor` model gains `extra="allow"` so emitter-supplied custom actor fields (e.g. `username`) flow through to `details.actor.*` without a schema change here. |
 
 ## Configuration
 

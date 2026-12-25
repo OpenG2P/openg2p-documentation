@@ -138,7 +138,7 @@ registry-platform/     ← APIs, Celery beat + worker, staff UI
 <domain>-extension/    ← Farmer / NSR / custom
 ```
 
-Celery: beat producers + worker; env under `generated/<variant>/celery-*.env` (queues must match). Functional IDs need ID Generator + `config/id-generator/default.yaml`.
+Celery: beat producers + worker; env under `generated/<variant>/celery-*.env` (queues must match). Functional IDs need ID Generator + [`config/id-generator/default.yaml`](https://github.com/OpenG2P/openg2p-developer/blob/main/config/id-generator/default.yaml).
 
 ### Common make targets
 

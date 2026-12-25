@@ -55,7 +55,7 @@ Bulk upload is available **only via the Staff Portal**. Staff select an import-f
 
 Defines an import “template” staff can pick when uploading. Links register + intake form + data model.
 
-**Location:** `core/openg2p-registry-core/src/openg2p_registry_core/models/g2p_registry_import_file_configuration.py`
+**Location:** [`core/openg2p-registry-core/src/openg2p_registry_core/models/g2p_registry_import_file_configuration.py`](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/g2p_registry_import_file_configuration.py)
 
 ```python
 class G2PRegistryImportFileConfiguration(BaseORMModel):
@@ -84,7 +84,7 @@ class G2PRegistryImportFileConfiguration(BaseORMModel):
 
 One row per uploaded file awaiting processing.
 
-**Location:** `core/openg2p-registry-core/src/openg2p_registry_core/models/import_file_process_queue.py`
+**Location:** [`core/openg2p-registry-core/src/openg2p_registry_core/models/import_file_process_queue.py`](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/import_file_process_queue.py)
 
 ```python
 class ImportFileProcessQueue(BaseORMModel):
@@ -120,7 +120,7 @@ class ImportFileProcessQueue(BaseORMModel):
 
 Per-row idempotency log.
 
-**Location:** `core/openg2p-registry-core/src/openg2p_registry_core/models/import_file_process_log.py`
+**Location:** [`core/openg2p-registry-core/src/openg2p_registry_core/models/import_file_process_log.py`](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/import_file_process_log.py)
 
 ```python
 class ImportFileProcessLog(BaseORMModel):
@@ -140,7 +140,7 @@ Unique constraint: `(document_id, record_number)` — prevents duplicate ingest 
 
 #### 4.4 Ingestion Pipeline Tables
 
-**Location:** `core/openg2p-registry-core/src/openg2p_registry_core/models/ingestion_pipeline.py`
+**Location:** [`core/openg2p-registry-core/src/openg2p_registry_core/models/ingestion_pipeline.py`](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/ingestion_pipeline.py)
 
 **`incoming_raw_data`** — one row per ingested file row:
 
@@ -164,7 +164,7 @@ Unique constraint: `(document_id, record_number)` — prevents duplicate ingest 
 
 #### 4.5 Ingestion Configuration Tables
 
-**Location:** `core/openg2p-registry-core/src/openg2p_registry_core/models/ingestion_configuration.py`
+**Location:** [`core/openg2p-registry-core/src/openg2p_registry_core/models/ingestion_configuration.py`](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/ingestion_configuration.py)
 
 | Table | Purpose |
 | --- | --- |

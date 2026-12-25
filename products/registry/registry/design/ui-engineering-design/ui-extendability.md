@@ -21,7 +21,7 @@ Each registry builds and ships its own portal UI images; the platform's own imag
 | Agents Registry | `ui/staff-ui`, `ui/agent-ui` | `openg2p-agents-registry-staff-ui`, `openg2p-agents-registry-agent-ui` |
 | Livestock Registry | `ui/staff-ui` | `openg2p-livestock-registry-staff-ui` |
 
-The Agent Portal wrapper (`ui/agent-ui`) works exactly like the Staff Portal one described below; it pins `registry-platform/ui/agent-ui` instead, and its script is `scripts/materialize-agent-ui.sh`. A registry with no overrides still builds its own image, so a customisation later needs no chart or CI change.
+The Agent Portal wrapper (`ui/agent-ui`) works exactly like the Staff Portal one described below; it pins `registry-platform/ui/agent-ui` instead, and its script is [`scripts/materialize-agent-ui.sh`](https://github.com/OpenG2P/farmer-registry/blob/develop/ui/agent-ui/scripts/materialize-agent-ui.sh). A registry with no overrides still builds its own image, so a customisation later needs no chart or CI change.
 
 The registry's chart points the platform chart at these images (`registry.staffUi.image` and `registry.agentPortalUi.image`), and the registry's CI builds them with its other images and rewrites their tags in lockstep.
 
@@ -158,7 +158,7 @@ Run these commands from `farmer-registry/ui/staff-ui`:
 
 | Script | Responsibility |
 | --- | --- |
-| `scripts/materialize-staff-ui.sh` | Sparse-clones the configured repository and reference into `.app/` when needed, applies overrides, and copies `ui/staff-ui/.env` to `.app/.env` when present |
+| [`scripts/materialize-staff-ui.sh`](https://github.com/OpenG2P/farmer-registry/blob/develop/ui/staff-ui/scripts/materialize-staff-ui.sh) | Sparse-clones the configured repository and reference into `.app/` when needed, applies overrides, and copies `ui/staff-ui/.env` to `.app/.env` when present |
 | `scripts/ensure-app-deps.sh` | Runs `npm ci` in `.app/` only when `package-lock.json` differs from `.deps-stamp` |
 | `scripts/reset-app.sh` | Deletes `.app/` and invokes the materialization and dependency setup scripts |
 
@@ -174,7 +174,7 @@ docker build \
   -t openg2p/openg2p-farmer-registry-staff-ui:local .
 ```
 
-The Agent Portal image is built the same way from `docker/agent-ui/Dockerfile`. In the Crop Sown and Agents registries, replace `farmer-registry` in the image name with `crop-sown-registry` or `agents-registry`.
+The Agent Portal image is built the same way from [`docker/agent-ui/Dockerfile`](https://github.com/OpenG2P/farmer-registry/blob/develop/docker/agent-ui/Dockerfile). In the Crop Sown and Agents registries, replace `farmer-registry` in the image name with `crop-sown-registry` or `agents-registry`.
 
 ## Reference Implementation
 

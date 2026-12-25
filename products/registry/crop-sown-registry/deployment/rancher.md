@@ -123,7 +123,7 @@ The `<release>-activity-samples` Job **fails the release** if any sample cannot 
 
 The registry can pull **Sown** activities from an ODK Central form. The pull is on in every registry, but reads only the forms whose mapping is active ([pulling activities from ODK Central](../../registry/features/activity-register.md#pulling-activities-from-odk-central)). This registry ships the mapping for its sowing form, inactive; three steps start it.
 
-1. **The form.** Build and publish an XLSForm with form ID `crop_sowing` in an ODK Central project. The registry ships the field mapping, **not the form**. The form's field paths must match the mapping in `scripts/activity_definitions.py` (`ODK_FORMS`), e.g. `farmer/farmer_id`, `plot/plot_id`, `plot/woreda`, `season/crop_year`, `season/season`, `sowing/crop`, `sowing/area_ha`, `sowing/seed_type`, `sowing/sowing_date_ec`, `sowing/photo`. Coded answers must be Master Data codes.
+1. **The form.** Build and publish an XLSForm with form ID `crop_sowing` in an ODK Central project. The registry ships the field mapping, **not the form**. The form's field paths must match the mapping in [`scripts/activity_definitions.py`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/scripts/activity_definitions.py) (`ODK_FORMS`), e.g. `farmer/farmer_id`, `plot/plot_id`, `plot/woreda`, `season/crop_year`, `season/season`, `sowing/crop`, `sowing/area_ha`, `sowing/seed_type`, `sowing/sowing_date_ec`, `sowing/photo`. Coded answers must be Master Data codes.
 2. **A login.** Create an ODK Central web user with access to the project, and a Secret `<release>-odk-credentials` holding it (the chart reads it by that name; without it the pods still start):
 
    ```bash
@@ -167,7 +167,7 @@ Then open the staff portal at `https://<Registry Hostname>`:
 * **Activity registers → Crop Sown** shows the activity types under **Record**. With sample data, it also shows activities, crop seasons, summaries and indicators.
 * **Cluster** lists the sample clusters, if loaded.
 
-**End-to-end check.** `scripts/e2e_smoke.py` in the repository records one crop season through the partner API (plan to harvest), checks idempotency, a blocked out-of-order activity and a correction, and reads it back with DCI search. It does not sign its requests or carry a consent, so it runs against a registry with **Verify Partner Signature** and **Enforce Consent** off, typically the [hybrid local run](https://github.com/OpenG2P/crop-sown-registry/blob/develop/local/README.md):
+**End-to-end check.** [`scripts/e2e_smoke.py`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/scripts/e2e_smoke.py) in the repository records one crop season through the partner API (plan to harvest), checks idempotency, a blocked out-of-order activity and a correction, and reads it back with DCI search. It does not sign its requests or carry a consent, so it runs against a registry with **Verify Partner Signature** and **Enforce Consent** off, typically the [hybrid local run](https://github.com/OpenG2P/crop-sown-registry/blob/develop/local/README.md):
 
 ```bash
 python3 scripts/e2e_smoke.py --partner-url <partner API URL> [--db-url postgresql://…]

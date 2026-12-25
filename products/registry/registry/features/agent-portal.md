@@ -292,7 +292,7 @@ A new agent capability needs:
 Nothing about the authentication model changes.
 
 After adding or renaming routes, regenerate the OpenAPI spec in
-`registry-platform` (`apis/scripts/generate_openapi.py`) and then the
+`registry-platform` ([`apis/scripts/generate_openapi.py`](https://github.com/OpenG2P/registry-platform/blob/develop/apis/scripts/generate_openapi.py)) and then the
 [Agent Portal API](../developer-zone/api-documentation/agent-portal-api.md)
 reference page, as described in
 [API Documentation](../developer-zone/api-documentation/README.md#how-these-pages-are-maintained).

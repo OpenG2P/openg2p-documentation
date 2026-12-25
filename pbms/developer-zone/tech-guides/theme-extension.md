@@ -167,7 +167,7 @@ Either way, keep the module inside `odoo/extensions/` so the packaging step pick
 
 ## Packaging into the Odoo image
 
-The Odoo Dockerfile (`docker/openg2p-pbms-odoo/utils/Dockerfile`) copies the **entire**
+The Odoo Dockerfile ([`docker/openg2p-pbms-odoo/utils/Dockerfile`](https://github.com/OpenG2P/pbms/blob/develop/docker/openg2p-pbms-odoo/utils/Dockerfile)) copies the **entire**
 extensions directory into the Odoo addons path:
 
 ```dockerfile
@@ -175,7 +175,7 @@ COPY odoo/extensions ${EXTRA_ADDONS_DIR}/pbms-extensions
 ```
 
 Each immediate sub-directory of `EXTRA_ADDONS_DIR` becomes an `addons_path` entry (handled
-by `docker/openg2p-pbms-odoo/utils/docker-entrypoint.d/00-gather-addons.sh`). So any changes
+by [`docker/openg2p-pbms-odoo/utils/docker-entrypoint.d/00-gather-addons.sh`](https://github.com/OpenG2P/pbms/blob/develop/docker/openg2p-pbms-odoo/utils/docker-entrypoint.d/00-gather-addons.sh)). So any changes
 to `pbms_theme_extension` — or a new `<country>_theme_extension` module placed alongside it —
 are included automatically when you rebuild the Odoo image (step 6 of the
 [Country Implementation Guide](./country-implementation-guide.md)). After rebuilding, make

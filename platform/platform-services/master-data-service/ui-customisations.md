@@ -47,8 +47,8 @@ A deployment that needs no changes uses the standard images and never touches
 5. The deployment points the catalogue's UI image at the new image. The catalogue
    API and everything else stay standard.
 
-The same steps run on a developer's machine (`scripts/ui.sh`) and in the image
-build (`docker/ui/Dockerfile`), so what you try locally is what the image holds.
+The same steps run on a developer's machine ([`scripts/ui.sh`](https://github.com/OpenG2P/catalogue-customisations/blob/develop/scripts/ui.sh)) and in the image
+build ([`docker/ui/Dockerfile`](https://github.com/OpenG2P/catalogue-customisations/blob/develop/docker/ui/Dockerfile)), so what you try locally is what the image holds.
 
 {% hint style="info" %}
 **Why the UI is rebuilt, not patched.** A built Next.js app is one compiled
@@ -59,7 +59,7 @@ from the catalogue's UI source, at the same version, with your files on top.
 ### Overrides
 
 `ui-overrides/` mirrors the folders of `master-data-ui/`. To change
-`src/components/Sidebar.tsx`, put your version at
+[`src/components/Sidebar.tsx`](https://github.com/OpenG2P/master-data-service/blob/develop/master-data-ui/src/components/Sidebar.tsx), put your version at
 `ui-overrides/src/components/Sidebar.tsx`. To add a page, put a new file where
 the catalogue has none.
 
@@ -83,8 +83,8 @@ always come from the catalogue and keep getting its fixes. They are listed in
 | Files | What they do |
 |---|---|
 | `src/app/api/_lib/`, `src/app/api/login/`, `src/app/api/logout/`, `src/app/api/me/`, `src/app/api/permissions/` | Sign-in, session cookies and the proxy to the catalogue API |
-| `src/proxy.ts`, `src/shared/utils/csrf.ts` | Request checks and CSRF protection |
-| `src/context/AuthProviders.tsx`, `Authcontext.tsx`, `RbacContext.tsx` | The signed-in user and their permissions |
+| [`src/proxy.ts`](https://github.com/OpenG2P/master-data-service/blob/develop/master-data-ui/src/proxy.ts), [`src/shared/utils/csrf.ts`](https://github.com/OpenG2P/master-data-service/blob/develop/master-data-ui/src/shared/utils/csrf.ts) | Request checks and CSRF protection |
+| [`src/context/AuthProviders.tsx`](https://github.com/OpenG2P/master-data-service/blob/develop/master-data-ui/src/context/AuthProviders.tsx), `Authcontext.tsx`, `RbacContext.tsx` | The signed-in user and their permissions |
 | `src/app/api/attributes/`, `geo/`, `catalogue/`, `catalogue-boundary/`, `awe/` | Routes that forward the screens' calls to the catalogue API. They follow the API, so replacing them gains nothing and can break at the next version |
 
 Three files may be replaced, with a warning: `package.json`,
@@ -142,9 +142,9 @@ change the Dockerfile.
 | `ui-source.json` | The catalogue UI to build on: `repo`, `ref` and `path` |
 | `ui-protected-paths.txt` | Files that `ui-overrides/` must not replace |
 | `scripts/ui.sh` | Local development: `setup`, `sync`, `dev`, `build`, `reset` |
-| `scripts/fetch-ui-source.sh`, `scripts/apply-ui-overrides.sh` | Fetch the catalogue UI and apply `ui-overrides/`; used by `ui.sh` and the image build |
+| [`scripts/fetch-ui-source.sh`](https://github.com/OpenG2P/catalogue-customisations/blob/develop/scripts/fetch-ui-source.sh), [`scripts/apply-ui-overrides.sh`](https://github.com/OpenG2P/catalogue-customisations/blob/develop/scripts/apply-ui-overrides.sh) | Fetch the catalogue UI and apply `ui-overrides/`; used by `ui.sh` and the image build |
 | `docker/ui/Dockerfile` | Builds the customised UI image |
-| `helm/commons-services-values.yaml` | The values that run your image in place of the standard UI |
+| [`helm/commons-services-values.yaml`](https://github.com/OpenG2P/catalogue-customisations/blob/develop/helm/commons-services-values.yaml) | The values that run your image in place of the standard UI |
 | `.github/workflows/build-publish.yml` | CI that builds and publishes the image |
 
 ## Guide for implementers
@@ -201,13 +201,13 @@ Where common changes go:
 | Change | Override or add |
 |---|---|
 | Menu items, sidebar colours | `src/components/Sidebar.tsx` |
-| Logo | `public/openg2p-logo-horizontal.svg` (keep the file name) |
-| Header and browser icon | `public/openg2p-icon.svg` |
-| Header, footer, page frame | `src/components/Header.tsx`, `Footer.tsx`, `Layout.tsx` |
+| Logo | [`public/openg2p-logo-horizontal.svg`](https://github.com/OpenG2P/master-data-service/blob/develop/master-data-ui/public/openg2p-logo-horizontal.svg) (keep the file name) |
+| Header and browser icon | [`public/openg2p-icon.svg`](https://github.com/OpenG2P/master-data-service/blob/develop/master-data-ui/public/openg2p-icon.svg) |
+| Header, footer, page frame | [`src/components/Header.tsx`](https://github.com/OpenG2P/master-data-service/blob/develop/master-data-ui/src/components/Header.tsx), `Footer.tsx`, `Layout.tsx` |
 | Browser tab title | `src/app/[locale]/layout.tsx` (keep its sign-in and permission wrappers) |
-| Global styles | `src/app/globals.css` |
-| Labels and messages | `locales/en.json` |
-| Another language | `locales/<code>.json`, and the language list in `src/i18n/routing.ts` |
+| Global styles | [`src/app/globals.css`](https://github.com/OpenG2P/master-data-service/blob/develop/master-data-ui/src/app/globals.css) |
+| Labels and messages | [`locales/en.json`](https://github.com/OpenG2P/master-data-service/blob/develop/master-data-ui/locales/en.json) |
+| Another language | `locales/<code>.json`, and the language list in [`src/i18n/routing.ts`](https://github.com/OpenG2P/master-data-service/blob/develop/master-data-ui/src/i18n/routing.ts) |
 | A screen | Its files under `src/features/` |
 | A new page | A new `src/app/[locale]/<name>/page.tsx`, plus a menu item in `Sidebar.tsx` |
 

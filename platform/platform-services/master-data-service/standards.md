@@ -105,7 +105,7 @@ field of the entry (see
 
 | Standard | Where in MDS | Status | Notes |
 |---|---|---|---|
-| [OpenAPI](https://spec.openapis.org/oas/v3.1.0) 3.1 | `/openapi.json`, `/docs`; the published spec `docs/openapi/openapi-master-data.json` | Used | Generated from the code. See [API Reference](api-reference.md) |
+| [OpenAPI](https://spec.openapis.org/oas/v3.1.0) 3.1 | `/openapi.json`, `/docs`; the published spec [`docs/openapi/openapi-master-data.json`](https://github.com/OpenG2P/master-data-service/blob/develop/docs/openapi/openapi-master-data.json) | Used | Generated from the code. See [API Reference](api-reference.md) |
 | OpenG2P request/response envelope | Every `POST` endpoint | Used | An OpenG2P convention (openg2p-fastapi-common), not an external standard: `request_header` + `request_body.request_payload`; business errors as HTTP 200 with `response_status: ERROR` |
 | [OAuth 2.0](https://datatracker.ietf.org/doc/html/rfc6749) / [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html), bearer [JWT](https://datatracker.ietf.org/doc/html/rfc7519) | Every endpoint except `/public`, `/ping` and the AWE callback | Used | Keycloak through OpenG2P IAM: staff log in to the admin UI; services use client credentials. Users are identified by the token's `sub` |
 | [HMAC](https://datatracker.ietf.org/doc/html/rfc2104)-SHA256 | AWE decision callback | Used | `X-Approval-Signature: sha256=…` over timestamp and body |

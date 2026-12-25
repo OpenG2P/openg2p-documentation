@@ -11,14 +11,14 @@ The Consent Manager ships as a Docker image and a Helm chart, following the same
 
 ## Docker
 
-The image is built from `docker/consent-manager-api/Dockerfile` with the **repository root** as the build context. It installs `openg2p-fastapi-common` from git, installs the local `backend/` source, then on start runs migrations and serves with gunicorn + uvicorn workers:
+The image is built from [`docker/consent-manager-api/Dockerfile`](https://github.com/OpenG2P/consent-manager/blob/develop/docker/consent-manager-api/Dockerfile) with the **repository root** as the build context. It installs `openg2p-fastapi-common` from git, installs the local `backend/` source, then on start runs migrations and serves with gunicorn + uvicorn workers:
 
 ```
 python3 -m openg2p_consent_manager.main migrate
 gunicorn openg2p_consent_manager.main:app --worker-class uvicorn.workers.UvicornWorker ...
 ```
 
-`migrate` is idempotent (`CREATE TABLE IF NOT EXISTS`), so replicas starting together are safe. The workflow `.github/workflows/build-publish.yml` builds and publishes four images to Docker Hub, tagged from the branch or tag: `openg2p/consent-manager-api`, `openg2p/consent-manager-ui` (the staff console), `openg2p/consent-manager-partner-portal` and `openg2p/consent-manager-sanity`.
+`migrate` is idempotent (`CREATE TABLE IF NOT EXISTS`), so replicas starting together are safe. The workflow [`.github/workflows/build-publish.yml`](https://github.com/OpenG2P/consent-manager/blob/develop/.github/workflows/build-publish.yml) builds and publishes four images to Docker Hub, tagged from the branch or tag: `openg2p/consent-manager-api`, `openg2p/consent-manager-ui` (the staff console), `openg2p/consent-manager-partner-portal` and `openg2p/consent-manager-sanity`.
 
 ## Helm chart
 
@@ -50,7 +50,7 @@ Rendered resources per audience:
 * **HorizontalPodAutoscaler** — opt-in (off by default), set separately for the partner-api (`partnerApi.autoscaling`, which answers the consent checks) and the staff api (`consentManagerApi.autoscaling`). **CPU-only** target at 80% — memory-based autoscaling is deliberately off, as a Python process's memory baseline would make it scale up and never come back down. See [Horizontal scalability](./#horizontal-scalability).
 * **CronJob** — runs `python -m openg2p_consent_manager.expire` on a schedule (default every 15 min) so expiry runs once per tick regardless of replica count.
 
-Configuration is supplied through `values.yaml` as `CONSENT_MANAGER_*` env vars (database from `postgres-init`'s Secret, Keycloak issuer/JWKS, admin role, `.p12` path) — see `backend/.env.example` for the full variable list. There is no data controller chart value: each partner policy in Partner Management names its controller, and the registry names its controller on each `/validate` call (registry chart value `global.consentDataController`).
+Configuration is supplied through `values.yaml` as `CONSENT_MANAGER_*` env vars (database from `postgres-init`'s Secret, Keycloak issuer/JWKS, admin role, `.p12` path) — see [`backend/.env.example`](https://github.com/OpenG2P/consent-manager/blob/develop/backend/.env.example) for the full variable list. There is no data controller chart value: each partner policy in Partner Management names its controller, and the registry names its controller on each `/validate` call (registry chart value `global.consentDataController`).
 
 ### What is reachable from outside
 
@@ -106,7 +106,7 @@ The CM receipt-signing private key is a **PKCS#12** keystore. However it is supp
 
 Signing is **on by default** using a **bundled demo key**, so a fresh install signs receipts with a fixed, consistent key out of the box — no setup needed for testing. The `consentManagerApi.signingKey.mode` chooses the source (all selectable in the Rancher form's **Signing** group, no command line):
 
-* **`demo`** (default) — uses the demo `.p12` shipped in the chart (`files/cm_signing_demo.p12`). Fixed and consistent across pods/restarts. **Testing only — the key and its password are public; replace it for production.**
+* **`demo`** (default) — uses the demo `.p12` shipped in the chart ([`files/cm_signing_demo.p12`](https://github.com/OpenG2P/consent-manager/blob/develop/deployment/charts/openg2p-consent-manager/files/cm_signing_demo.p12)). Fixed and consistent across pods/restarts. **Testing only — the key and its password are public; replace it for production.**
 * **`existing`** (production) — reference a Secret you create via **Rancher → Storage → Secrets → Create → Opaque**: upload the `.p12` as key **`cm_signing.p12`** and add a **`password`** key (the Secret UI handles the binary upload — no base64, no CLI). Set **Existing Signing Secret** to its name. Key material stays out of the Helm release.
 * **`inline`** — paste the **base64 of the `.p12`** and the **password** into the form; the chart creates the Secret. Fully in-form, but the material then lives in the Helm release values.
 
@@ -140,7 +140,7 @@ The demo key ships **only so a fresh install works out of the box for testing**.
 
 ## Uninstall / cleanup
 
-`deployment/scripts/uninstall-consent-manager.sh` cleanly removes a release and everything it touched — including the Postgres database and role inside the shared commons Postgres, which survive `helm uninstall`. It mirrors the g2p-bridge uninstaller: stop in-flight hook Jobs, `helm uninstall`, delete leftover Jobs/Secrets/ConfigMaps, drop the DB + role via `kubectl exec` into commons-postgresql, then remove PVCs/PVs. Always `--dry-run` first.
+[`deployment/scripts/uninstall-consent-manager.sh`](https://github.com/OpenG2P/consent-manager/blob/develop/deployment/scripts/uninstall-consent-manager.sh) cleanly removes a release and everything it touched — including the Postgres database and role inside the shared commons Postgres, which survive `helm uninstall`. It mirrors the g2p-bridge uninstaller: stop in-flight hook Jobs, `helm uninstall`, delete leftover Jobs/Secrets/ConfigMaps, drop the DB + role via `kubectl exec` into commons-postgresql, then remove PVCs/PVs. Always `--dry-run` first.
 
 ```bash
 deployment/scripts/uninstall-consent-manager.sh --namespace trial --dry-run

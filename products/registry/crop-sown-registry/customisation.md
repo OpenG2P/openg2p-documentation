@@ -16,9 +16,9 @@ Work down the table. Make each change at the first layer that can carry it.
 | --- | --- | --- | --- |
 | **1. Install settings** | Helm values (Rancher form or YAML) | Upgrade the release | Hostname, sample data, ODK pull, partners allowed to search across farmers |
 | **2. Master Data** | The country pack, or the Master Data admin UI | Nothing: read live | A new crop, variety, fertiliser, pest or damage cause |
-| **3. Activity definitions** | `scripts/activity_definitions.py`, then regenerate the seed SQL | Rebuild the db-seed image | A new field on an activity, a new activity type, due dates, verification, indicators, the ODK mapping |
+| **3. Activity definitions** | [`scripts/activity_definitions.py`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/scripts/activity_definitions.py), then regenerate the seed SQL | Rebuild the db-seed image | A new field on an activity, a new activity type, due dates, verification, indicators, the ODK mapping |
 | **4. Other seed metadata** | SQL under `meta_data/` and `awe_meta_data/` | Rebuild the db-seed image | Cluster screens, the sample cluster approvers, reporting views, registry name and theme |
-| **5. Register configuration** | `meta_data/activity-config/CropSown.json` and its templates | Rebuild all images | Plausibility warnings, search fields, list columns, DCI records for crop seasons and summaries |
+| **5. Register configuration** | [`meta_data/activity-config/CropSown.json`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/crop-sown-extension/src/openg2p_registry_crop_sown_extension/meta_data/activity-config/CropSown.json) and its templates | Rebuild all images | Plausibility warnings, search fields, list columns, DCI records for crop seasons and summaries |
 | **6. Data scopes** | `meta_data/data-scopes/*.json` | Rebuild all images | A new or narrower scope |
 | **7. Domain code** | Python in `crop-sown-extension` | Rebuild all images | What identifies a crop season, the crop season status, the season summary and its windows, stored columns |
 
@@ -89,7 +89,7 @@ python3 scripts/build_seed_sql.py --check   # what CI runs
 Commit both. Only the generated SQL ships. The script never runs in a deployment. On upgrade, db-seed updates the existing activity types and indicators in place.
 
 {% hint style="info" %}
-A new field that only sits in an activity's details needs nothing more. A field that must be searchable, summed in indicators or shown in the crop season status is a **stored column**: that is a code change to `register_domain/models/crop_sown.py` and the domain service.
+A new field that only sits in an activity's details needs nothing more. A field that must be searchable, summed in indicators or shown in the crop season status is a **stored column**: that is a code change to [`register_domain/models/crop_sown.py`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/crop-sown-extension/src/openg2p_registry_crop_sown_extension/register_domain/models/crop_sown.py) and the domain service.
 {% endhint %}
 
 ## Plausibility warnings and screens
@@ -118,25 +118,25 @@ Scopes are defined in `meta_data/data-scopes/` (`10_crop_sown.json`, `20_cluster
 
 ## Dashboards
 
-The [dashboards](README.md#dashboards) are defined in `scripts/build_dashboards.py`, which writes the bundle `helm/openg2p-crop-sown-registry/files/csr-dashboards.zip`. They read only the crop season view (`csr_rpt_crop_season`); a chart is a grouping and its metrics. To change one, edit the script and rebuild the bundle against a database that has the current view (it reads its columns):
+The [dashboards](README.md#dashboards) are defined in [`scripts/build_dashboards.py`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/scripts/build_dashboards.py), which writes the bundle [`helm/openg2p-crop-sown-registry/files/csr-dashboards.zip`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/helm/openg2p-crop-sown-registry/files/csr-dashboards.zip). They read only the crop season view (`csr_rpt_crop_season`); a chart is a grouping and its metrics. To change one, edit the script and rebuild the bundle against a database that has the current view (it reads its columns):
 
 ```bash
 PGHOST=<host> PGPORT=5432 PGUSER=<user> PGPASSWORD=<password> CSR_DB=<database> \
   python3 scripts/build_dashboards.py
 ```
 
-The bundle is deterministic: the same script and view give the same file. Upgrade the release to import it; an upgrade updates the release's own copy in Superset. Use only the chart types the bundle already uses (big number, pie, bar, table). Compare only values the registry sets (such as the stage `HARVESTED`), never the country pack's codes, so the dashboards work with any pack. A view that changes needs the bundle rebuilt; `test/integration/test_dashboards.py` fails until it is.
+The bundle is deterministic: the same script and view give the same file. Upgrade the release to import it; an upgrade updates the release's own copy in Superset. Use only the chart types the bundle already uses (big number, pie, bar, table). Compare only values the registry sets (such as the stage `HARVESTED`), never the country pack's codes, so the dashboards work with any pack. A view that changes needs the bundle rebuilt; [`test/integration/test_dashboards.py`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/test/integration/test_dashboards.py) fails until it is.
 
 ## Branding and languages
 
-The registry name and logo are in `meta_data/registry-configurations/g2p_registry_configuration.sql`. It ships one language, English.
+The registry name and logo are in [`meta_data/registry-configurations/g2p_registry_configuration.sql`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/crop-sown-extension/src/openg2p_registry_crop_sown_extension/meta_data/registry-configurations/g2p_registry_configuration.sql). It ships one language, English.
 
-**Screen labels.** The Cluster list's column headers, and the tab and section a change request names, are looked up in the registry's translations (`meta_data/registry-configurations/g2p_registry_languages.sql`) by field name, tab label and section mnemonic, e.g. `cluster_name` → "Cluster Name", `csr_cluster_details` → "Cluster". A key with no translation shows as it is. Add a translation for every field, tab or section you add. That file updates the installed translations on every upgrade.
+**Screen labels.** The Cluster list's column headers, and the tab and section a change request names, are looked up in the registry's translations ([`meta_data/registry-configurations/g2p_registry_languages.sql`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/crop-sown-extension/src/openg2p_registry_crop_sown_extension/meta_data/registry-configurations/g2p_registry_languages.sql)) by field name, tab label and section mnemonic, e.g. `cluster_name` → "Cluster Name", `csr_cluster_details` → "Cluster". A key with no translation shows as it is. Add a translation for every field, tab or section you add. That file updates the installed translations on every upgrade.
 
-**Theme.** The registry ships its own theme, **Crop Sown Registry Theme**: a leaf green background (`#86B94A`) with a deep green accent (`#2E5E1E`), and as the home page's illustration (the theme's **Dashboard Image**) crop fields in rows, a harvest and a cluster coordinator recording the season. The illustration's source is `assets/dashboard_image.svg` at the repository's root; the seed carries it base64-encoded in `g2p_registry_theme_values.sql`. To change it, edit the SVG and regenerate that value.
+**Theme.** The registry ships its own theme, **Crop Sown Registry Theme**: a leaf green background (`#86B94A`) with a deep green accent (`#2E5E1E`), and as the home page's illustration (the theme's **Dashboard Image**) crop fields in rows, a harvest and a cluster coordinator recording the season. The illustration's source is [`assets/dashboard_image.svg`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/assets/dashboard_image.svg) at the repository's root; the seed carries it base64-encoded in `g2p_registry_theme_values.sql`. To change it, edit the SVG and regenerate that value.
 
 * **An administrator** can switch to another theme (e.g. the factory **OpenG2P-Theme**), edit this one or create one in the staff portal, under **Configuration → Registry**, with the Technical Administrator role. Upgrades keep those choices: the seed inserts the theme only when it is missing, and sets the registry's theme on the first install only.
-* **An install from before the theme** gets it once on upgrade (`meta_data/zz-upgrades/registry_theme.sql`), only while it still uses the OpenG2P theme.
+* **An install from before the theme** gets it once on upgrade ([`meta_data/zz-upgrades/registry_theme.sql`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/crop-sown-extension/src/openg2p_registry_crop_sown_extension/meta_data/zz-upgrades/registry_theme.sql)), only while it still uses the OpenG2P theme.
 * **The login page** is not the registry's: every registry in a namespace shares the Keycloak `staff` realm and its one login theme.
 
 ## Checking a change

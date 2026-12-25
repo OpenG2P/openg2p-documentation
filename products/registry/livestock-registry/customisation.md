@@ -17,9 +17,9 @@ Work down the table. Make each change at the first layer that can carry it.
 | --- | --- | --- | --- |
 | **1. Install settings** | Helm values (Rancher form or YAML) | Upgrade the release | Hostname, sample data, the IDs' length, DCI search fields |
 | **2. Master Data** | The country pack, or the Master Data admin UI | Nothing: read live | A new vaccine, disease, treatment, vet cadre; a kebele level in the geography |
-| **3. Registry definitions** | `scripts/livestock_definitions.py`, then regenerate the seed SQL | Rebuild the db-seed image | A new field on a form, a new section or tab, search columns, a duplicate check, a new event type, indicators |
+| **3. Registry definitions** | [`scripts/livestock_definitions.py`](https://github.com/OpenG2P/live-stock-registry/blob/develop/scripts/livestock_definitions.py), then regenerate the seed SQL | Rebuild the db-seed image | A new field on a form, a new section or tab, search columns, a duplicate check, a new event type, indicators |
 | **4. Other seed metadata** | SQL and JSON under `meta_data/` and `awe_meta_data/` | Rebuild all images | Approvers and approval stages, reporting views, data scopes, registry name and theme |
-| **5. Events register configuration** | `meta_data/activity-config/LivestockEvent.json` | Rebuild all images | Warnings, search fields, list columns, what a batch carries from row to row |
+| **5. Events register configuration** | [`meta_data/activity-config/LivestockEvent.json`](https://github.com/OpenG2P/live-stock-registry/blob/develop/livestock-extension/src/openg2p_registry_livestock_extension/meta_data/activity-config/LivestockEvent.json) | Rebuild all images | Warnings, search fields, list columns, what a batch carries from row to row |
 | **6. Domain code** | Python in `livestock-extension` | Rebuild all images | A new column, the checks, the current state, the IDs' prefix |
 
 Paths are in the [repository](https://github.com/OpenG2P/live-stock-registry), under `livestock-extension/src/openg2p_registry_livestock_extension/` unless they start with `scripts/`.
@@ -67,7 +67,7 @@ Where an animal is kept and the area a vet serves are units of the country's geo
   ```
 
 * **Generated, never typed:** after the last approval stage the record is created, and a Celery worker gets the ID from the ID generator within seconds ([Functional ID generation](../registry/design/functional-id-generation.md)). The form shows it read-only.
-* **Prefix:** none ships. A prefix is set in `register_domain/id_generator/g2p_id_generator_service.py`, a code change.
+* **Prefix:** none ships. A prefix is set in [`register_domain/id_generator/g2p_id_generator_service.py`](https://github.com/OpenG2P/live-stock-registry/blob/develop/livestock-extension/src/openg2p_registry_livestock_extension/register_domain/id_generator/g2p_id_generator_service.py), a code change.
 * **An existing identification system** (ear tags, RFID boluses) keeps its numbers in the ear tag field; the Animal ID is the registry's own.
 
 ## Forms and fields
@@ -95,9 +95,9 @@ Registrations and changes are approved in AWE under the policy keys `registry.in
 
 ## Sharing
 
-* **Data scopes:** `meta_data/data-scopes/10_livestock.json`. Narrow or widen a scope by its fields; never rename a scope: add a new one ([Changing a scope](../registry/design/data-scopes.md#changing-a-scope)).
+* **Data scopes:** [`meta_data/data-scopes/10_livestock.json`](https://github.com/OpenG2P/live-stock-registry/blob/develop/livestock-extension/src/openg2p_registry_livestock_extension/meta_data/data-scopes/10_livestock.json). Narrow or widen a scope by its fields; never rename a scope: add a new one ([Changing a scope](../registry/design/data-scopes.md#changing-a-scope)).
 * **DCI search fields** (Helm, `registry.partnerApi.envVars`): `REGISTRY_PARTNER_API_DCI_ID_TYPE_COLUMNS` (which column an ID type searches: `UIN` the owner's national ID, `FARMER_ID` the owner's Farmer ID), `REGISTRY_PARTNER_API_DCI_ALLOWED_SEARCH_FIELDS` (the columns an expression may name) and `REGISTRY_PARTNER_API_DCI_CONSENT_SUBJECT_FIELDS` (the columns that make an animal the consent subject's: the owner's).
-* **DCI output:** the templates `templates/animal_to_dci.json.j2` and `templates/livestock_event_to_dci.json.j2`, and the current state's `meta_data/activity-config/templates/livestock_dci_state.json.j2`.
+* **DCI output:** the templates [`templates/animal_to_dci.json.j2`](https://github.com/OpenG2P/live-stock-registry/blob/develop/livestock-extension/src/openg2p_registry_livestock_extension/templates/animal_to_dci.json.j2) and [`templates/livestock_event_to_dci.json.j2`](https://github.com/OpenG2P/live-stock-registry/blob/develop/livestock-extension/src/openg2p_registry_livestock_extension/templates/livestock_event_to_dci.json.j2), and the current state's [`meta_data/activity-config/templates/livestock_dci_state.json.j2`](https://github.com/OpenG2P/live-stock-registry/blob/develop/livestock-extension/src/openg2p_registry_livestock_extension/meta_data/activity-config/templates/livestock_dci_state.json.j2).
 
 ## Calendar
 
@@ -107,9 +107,9 @@ Dates are entered in the Gregorian calendar. A country calendar (for example the
 
 The registry's name, logo and theme are in `meta_data/registry-configurations/`. Labels are plain English and shown as written; a translation for another language goes in the languages file.
 
-**Screen labels.** The register lists' column headers, and the tab and section a change request names, are looked up in the registry's translations by field name, tab id and section mnemonic; a key with no translation shows as it is. `scripts/build_seed_sql.py` writes these translations into `g2p_registry_languages_tab_labels.sql`, with the tab texts and intake form names. It takes them from the search results' labels and the section titles in `scripts/livestock_definitions.py`. One translation serves both registers, so a field the Animal and Veterinarian lists label differently has a shared name in `SHARED_COLUMN_LABELS` ("ID", "Name", "Area"); the generator stops if a new one is missing.
+**Screen labels.** The register lists' column headers, and the tab and section a change request names, are looked up in the registry's translations by field name, tab id and section mnemonic; a key with no translation shows as it is. [`scripts/build_seed_sql.py`](https://github.com/OpenG2P/live-stock-registry/blob/develop/scripts/build_seed_sql.py) writes these translations into `g2p_registry_languages_tab_labels.sql`, with the tab texts and intake form names. It takes them from the search results' labels and the section titles in `scripts/livestock_definitions.py`. One translation serves both registers, so a field the Animal and Veterinarian lists label differently has a shared name in `SHARED_COLUMN_LABELS` ("ID", "Name", "Area"); the generator stops if a new one is missing.
 
-**Theme.** The registry ships its own theme, **Livestock Registry Theme**: a light orange background (`#F4A261`) with a deep burnt-orange accent (`#8A3A0C`), and as the home page's illustration (the theme's **Dashboard Image**) a homestead's animals and the vet who serves them. The illustration's source is `assets/dashboard_image.svg` at the repository's root; the seed carries it base64-encoded in `g2p_registry_theme_values.sql`. To change it, edit the SVG and regenerate that value.
+**Theme.** The registry ships its own theme, **Livestock Registry Theme**: a light orange background (`#F4A261`) with a deep burnt-orange accent (`#8A3A0C`), and as the home page's illustration (the theme's **Dashboard Image**) a homestead's animals and the vet who serves them. The illustration's source is [`assets/dashboard_image.svg`](https://github.com/OpenG2P/live-stock-registry/blob/develop/assets/dashboard_image.svg) at the repository's root; the seed carries it base64-encoded in `g2p_registry_theme_values.sql`. To change it, edit the SVG and regenerate that value.
 
 * **An administrator** can switch to another theme, edit this one or create one in the staff portal, under **Configuration → Registry**, with the Technical Administrator role. Upgrades keep those choices: the seed inserts the theme only when it is missing, and sets the registry's theme on the first install only.
 * **The login page** is not the registry's: every registry in a namespace shares the Keycloak `staff` realm and its one login theme.
@@ -118,14 +118,14 @@ The registry's name, logo and theme are in `meta_data/registry-configurations/`.
 
 ## Dashboards
 
-The dashboards are defined in `scripts/build_dashboards.py`, which writes the bundle `helm/openg2p-livestock-registry/files/lsr-dashboards.zip`. They read only the reporting views; a chart is a view, a grouping and its metrics. To change one, edit the script and rebuild the bundle against a database that has the current views (it reads their columns):
+The dashboards are defined in [`scripts/build_dashboards.py`](https://github.com/OpenG2P/live-stock-registry/blob/develop/scripts/build_dashboards.py), which writes the bundle [`helm/openg2p-livestock-registry/files/lsr-dashboards.zip`](https://github.com/OpenG2P/live-stock-registry/blob/develop/helm/openg2p-livestock-registry/files/lsr-dashboards.zip). They read only the reporting views; a chart is a view, a grouping and its metrics. To change one, edit the script and rebuild the bundle against a database that has the current views (it reads their columns):
 
 ```bash
 PGHOST=<host> PGPORT=5432 PGUSER=<user> PGPASSWORD=<password> LSR_DB=<database> \
   python3 scripts/build_dashboards.py
 ```
 
-The bundle is deterministic: the same script and views give the same file. Upgrade the release to import it; an upgrade updates the release's own copy in Superset. Use only the chart types the bundle already uses (big number, pie, bar, table): others need a Superset plugin some installs lack. A view that changes needs the bundle rebuilt; `test/integration/test_dashboards.py` fails until it is. To turn the import off, set `registry.dashboards.enabled: false`.
+The bundle is deterministic: the same script and views give the same file. Upgrade the release to import it; an upgrade updates the release's own copy in Superset. Use only the chart types the bundle already uses (big number, pie, bar, table): others need a Superset plugin some installs lack. A view that changes needs the bundle rebuilt; [`test/integration/test_dashboards.py`](https://github.com/OpenG2P/live-stock-registry/blob/develop/test/integration/test_dashboards.py) fails until it is. To turn the import off, set `registry.dashboards.enabled: false`.
 
 ## Testing a change
 

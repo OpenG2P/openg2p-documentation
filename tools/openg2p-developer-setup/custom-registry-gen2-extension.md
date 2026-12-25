@@ -55,7 +55,7 @@ helm dependency update
 helm install disability-registry . --namespace openg2p-disability-registry --create-namespace
 ```
 
-Add `id_types` in openg2p-developer `config/id-generator/default.yaml` if functional IDs are required; restart id-generator.
+Add `id_types` in openg2p-developer [`config/id-generator/default.yaml`](https://github.com/OpenG2P/openg2p-developer/blob/main/config/id-generator/default.yaml) if functional IDs are required; restart id-generator.
 
 ### Makefile
 

@@ -244,7 +244,7 @@ docker compose up keycloak -d
 
 2. Wait for Keycloak to be healthy. You can verify by accessing [http://localhost:8080](http://localhost:8080) in a browser.
    * Admin credentials: `admin` / `admin`
-3. Review `tests/local_clients.yaml` for the test realm and client definitions.
+3. Review [`tests/local_clients.yaml`](https://github.com/OpenG2P/keycloak-init/blob/develop/tests/local_clients.yaml) for the test realm and client definitions.
 4. Run the init script:
 
 ```bash

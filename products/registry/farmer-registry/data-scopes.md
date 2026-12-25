@@ -45,7 +45,7 @@ This table is what ships. An install's catalogue, with each scope's fields, is s
 
 ## Where they are defined
 
-`farmer-extension/src/openg2p_registry_farmer_extension/meta_data/data-scopes/data_scopes.json` in [farmer-registry](https://github.com/openg2p/farmer-registry). The format: [data scopes](../registry/design/data-scopes.md).
+[`farmer-extension/src/openg2p_registry_farmer_extension/meta_data/data-scopes/data_scopes.json`](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/meta_data/data-scopes/data_scopes.json) in [farmer-registry](https://github.com/openg2p/farmer-registry). The format: [data scopes](../registry/design/data-scopes.md).
 
 ## Changing them
 

@@ -282,6 +282,6 @@ uvicorn id_generator.main:app --host 0.0.0.0 --port 8000 --reload
 | `DB_NAME`          | `idgenerator`        | Database name                  |
 | `DB_USER`          | `postgres`           | Database user                  |
 | `DB_PASSWORD`      | `postgres`           | Database password              |
-| `CONFIG_PATH`      | `config/default.yaml`| Path to YAML config file       |
+| `CONFIG_PATH`      | [`config/default.yaml`](https://github.com/OpenG2P/id-generator/blob/develop/config/default.yaml)| Path to YAML config file       |
 | `UVICORN_WORKERS`  | `1`                  | Uvicorn worker processes       |
 | `UVICORN_LOG_LEVEL`| `info`               | Log level                      |

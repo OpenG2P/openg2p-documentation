@@ -203,7 +203,7 @@ Scope IDs are `livestock-registry.<name>`. Only these are offered: the registers
 | `events` | Events | Each event: which animal, what and when, the vaccine, treatment, disease or cause, the vet, its verification |
 | `event_details` | Event details | Everything recorded with each event: batch, dose, medicine, withdrawal, a sale's price and buyer |
 
-The catalogue is `meta_data/data-scopes/10_livestock.json`. How scopes work: [Data Scopes](../registry/design/data-scopes.md).
+The catalogue is [`meta_data/data-scopes/10_livestock.json`](https://github.com/OpenG2P/live-stock-registry/blob/develop/livestock-extension/src/openg2p_registry_livestock_extension/meta_data/data-scopes/10_livestock.json). How scopes work: [Data Scopes](../registry/design/data-scopes.md).
 
 In the Exchange, `loan-profile` (from version 1.1.0) reads a farmer's animals from it, as an optional source: species, breed, sex and date of birth, found by the owner's Farmer ID ([the use case](../../../open-agri-stack/composite/use-case-configuration.md#the-loan-profile-use-case)). It needs the registry's search URL in the Composite (`composite.registries.livestock-registry.url`), and in the department's Partner Management a scope policy for the Composite with `livestock-registry.owner_reference` and `livestock-registry.animals` ([Adding a Registry](../../../open-agri-stack/registries/adding-a-registry.md)).
 
@@ -243,9 +243,9 @@ They are titled `<release> · <title>` (e.g. `lsr · Livestock Overview`), on a 
 A thin **extension** of the Registry Platform, like the other registries ([Packaging](../registry/deployment/README.md#domain-registry-charts)). The `live-stock-registry` repository adds:
 
 * the `livestock-extension` package: models, domain services (checks, record names, the event context, checks and current state, sample events), seed metadata, the events register's configuration, the data scope catalogue and the DCI templates;
-* `scripts/livestock_definitions.py`: the registers, sections, tabs, intake forms, search, duplicate checks, approval bindings, event types and indicators in one file, from which `scripts/build_seed_sql.py` generates the seed SQL (CI checks the two match);
+* [`scripts/livestock_definitions.py`](https://github.com/OpenG2P/live-stock-registry/blob/develop/scripts/livestock_definitions.py): the registers, sections, tabs, intake forms, search, duplicate checks, approval bindings, event types and indicators in one file, from which [`scripts/build_seed_sql.py`](https://github.com/OpenG2P/live-stock-registry/blob/develop/scripts/build_seed_sql.py) generates the seed SQL (CI checks the two match);
 * five images: `staff-api`, `partner-api`, `celery` and `db-seed`, each a `FROM` of the matching platform image plus the extension, and `staff-ui`, the platform's staff portal UI built with this registry's overrides ([UI Extendability](../registry/design/ui-engineering-design/ui-extendability.md));
-* the `openg2p-livestock-registry` chart, a values overlay over the platform's `openg2p-registry` chart, and the Superset dashboard bundle (`files/lsr-dashboards.zip`, built by `scripts/build_dashboards.py`), which the platform chart's dashboards Job imports.
+* the `openg2p-livestock-registry` chart, a values overlay over the platform's `openg2p-registry` chart, and the Superset dashboard bundle ([`files/lsr-dashboards.zip`](https://github.com/OpenG2P/live-stock-registry/blob/develop/helm/openg2p-livestock-registry/files/lsr-dashboards.zip), built by [`scripts/build_dashboards.py`](https://github.com/OpenG2P/live-stock-registry/blob/develop/scripts/build_dashboards.py)), which the platform chart's dashboards Job imports.
 
 ## Pages
 

@@ -4,7 +4,7 @@ description: Reference for backup-config.yaml — every key, default, and what c
 
 # Configuration
 
-The orchestrator reads two YAML files: `backup-config.yaml` (your preferences) and the cluster's `prod-config.yaml` (referenced by the `prod_config:` key, gives SSH details for the 3 production nodes). The example file at `automation/backups/backup-config.example.yaml` is the source of truth for the schema.
+The orchestrator reads two YAML files: `backup-config.yaml` (your preferences) and the cluster's `prod-config.yaml` (referenced by the `prod_config:` key, gives SSH details for the 3 production nodes). The example file at [`automation/backups/backup-config.example.yaml`](https://github.com/OpenG2P/openg2p-deployment/blob/main/automation/backups/backup-config.example.yaml) is the source of truth for the schema.
 
 ## Top-level keys
 
@@ -131,7 +131,7 @@ System logs are excluded by default because OpenSearch already retains them.
 
 ## ResourceSet
 
-The live `ResourceSet` CR applied at install is `automation/backups/manifests/rancher-backup-resourceset.yaml` in the deployment repo. **Edit that manifest** to change what is captured. At install time, the orchestrator validates each `apiVersion` entry against the live cluster (`kubectl api-resources`) and warns about any unknown API group — it does not fail install if optional operators (cert-manager, Istio, Keycloak, etc.) are not yet deployed.
+The live `ResourceSet` CR applied at install is [`automation/backups/manifests/rancher-backup-resourceset.yaml`](https://github.com/OpenG2P/openg2p-deployment/blob/main/automation/backups/manifests/rancher-backup-resourceset.yaml) in the deployment repo. **Edit that manifest** to change what is captured. At install time, the orchestrator validates each `apiVersion` entry against the live cluster (`kubectl api-resources`) and warns about any unknown API group — it does not fail install if optional operators (cert-manager, Istio, Keycloak, etc.) are not yet deployed.
 
 `run --component rancher` also re-applies this ResourceSet before creating an ad-hoc `Backup` CR. That matters after Rancher / `rancher-backup-crd` upgrades, which commonly drop custom ResourceSets and leave backups failing with `resourcesets.resources.cattle.io "openg2p-resource-set" not found`.
 
@@ -247,7 +247,7 @@ alerting:
   mail_to: "ops@example.gov"           # informational; real To: is MAIL_TO in smtp.env
 ```
 
-Copy `automation/backups/roles/backup-host/smtp.env.example` to the path in `smtp_env_file`, fill SMTP settings, set `email_enabled: true`, and re-run `install`. That copies the file to `/etc/openg2p-backup/smtp.env` (mode 0600) on the backup host.
+Copy [`automation/backups/roles/backup-host/smtp.env.example`](https://github.com/OpenG2P/openg2p-deployment/blob/main/automation/backups/roles/backup-host/smtp.env.example) to the path in `smtp_env_file`, fill SMTP settings, set `email_enabled: true`, and re-run `install`. That copies the file to `/etc/openg2p-backup/smtp.env` (mode 0600) on the backup host.
 
 `daily-report` and failure notifications use Python `smtplib` on the backup host. For the in-cluster OpenG2P `mail` chart (`openg2p/smtp`), the Service is ClusterIP:25 and typically only relays from the pod CIDR — the backup host on the VPC usually needs a NodePort (or equivalent) plus `RELAY_NETWORKS` including `172.29.0.0/16`. See [Alerting](alerting.md#email-with-in-cluster-openg2p-mail).
 

@@ -90,7 +90,7 @@ CM_TEST_DB_DATASOURCE=postgresql+asyncpg://postgres@localhost:5432/cm_test pytes
 
 ## Configuration
 
-All settings use the `CONSENT_MANAGER_` env prefix; see `backend/.env.example` for the full
+All settings use the `CONSENT_MANAGER_` env prefix; see [`backend/.env.example`](https://github.com/OpenG2P/consent-manager/blob/develop/backend/.env.example) for the full
 list (database, `.p12` signing key, Keycloak auth, replay window, Partner Management URL and the
 partner key and policy caches). Without a Partner Management URL every `/validate` fails closed; tests
 stand in for PM with an in-memory fake. Chart values for each setting: [Deployment](../deployment/README.md).

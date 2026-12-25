@@ -17,9 +17,9 @@ Work down the table. Make each change at the first layer that can carry it.
 | --- | --- | --- | --- |
 | **1. Install settings** | Helm values (Rancher form or YAML) | Upgrade the release | Hostname, sample data, the Agent ID's length |
 | **2. Master Data** | The country pack, or the Master Data admin UI | Nothing: read live | A new position, specialization, service point type, training topic; a kebele level in the geography |
-| **3. Registry definitions** | `scripts/agents_definitions.py`, then regenerate the seed SQL | Rebuild the db-seed image | A new field on a form, a new section or tab, search columns, the duplicate check, a new activity type, indicators |
+| **3. Registry definitions** | [`scripts/agents_definitions.py`](https://github.com/OpenG2P/agents-registry/blob/develop/scripts/agents_definitions.py), then regenerate the seed SQL | Rebuild the db-seed image | A new field on a form, a new section or tab, search columns, the duplicate check, a new activity type, indicators |
 | **4. Other seed metadata** | SQL under `meta_data/` and `awe_meta_data/` | Rebuild the db-seed image | Approvers and approval stages, reporting views, registry name and theme |
-| **5. Training register configuration** | `meta_data/activity-config/AgentTraining.json` | Rebuild all images | Warnings, search fields, list columns, what a batch carries from row to row |
+| **5. Training register configuration** | [`meta_data/activity-config/AgentTraining.json`](https://github.com/OpenG2P/agents-registry/blob/develop/agents-extension/src/openg2p_registry_agents_extension/meta_data/activity-config/AgentTraining.json) | Rebuild all images | Warnings, search fields, list columns, what a batch carries from row to row |
 | **6. Domain code** | Python in `agents-extension` | Rebuild all images | A new column, the checks, the training summary, the Agent ID prefix |
 
 Paths are in the [repository](https://github.com/OpenG2P/agents-registry), under `agents-extension/src/openg2p_registry_agents_extension/` unless they start with `scripts/`.
@@ -72,7 +72,7 @@ The assigned area is a unit of the country's geography, at **any level**. The fo
   ```
 
 * **Generated, never typed:** not when the form is opened or submitted, but after the last approval stage: the record is created, and a Celery worker gets the ID from the ID generator within seconds, as for the Farmer ID ([Functional ID generation](../registry/design/functional-id-generation.md)). The form shows it read-only. In a section's metadata, `section-editable: true` makes every field of the section editable and overrides a field's `widget-readonly`, so a section that holds the Agent ID leaves that flag out.
-* **Prefix:** none ships. A prefix (e.g. `DA-`) is set in `register_domain/id_generator/g2p_id_generator_service.py`, a code change.
+* **Prefix:** none ships. A prefix (e.g. `DA-`) is set in [`register_domain/id_generator/g2p_id_generator_service.py`](https://github.com/OpenG2P/agents-registry/blob/develop/agents-extension/src/openg2p_registry_agents_extension/register_domain/id_generator/g2p_id_generator_service.py), a code change.
 
 ## Forms and fields
 
@@ -84,7 +84,7 @@ python3 scripts/build_seed_sql.py          # regenerate the seed SQL
 python3 scripts/build_seed_sql.py --check  # what CI runs
 ```
 
-Commit both. A new **field** also needs a column on the model (`register_domain/models/agent.py`) and the schema; the registry adds missing columns to an existing install's tables when it starts. A field that only rearranges the form needs no code.
+Commit both. A new **field** also needs a column on the model ([`register_domain/models/agent.py`](https://github.com/OpenG2P/agents-registry/blob/develop/agents-extension/src/openg2p_registry_agents_extension/register_domain/models/agent.py)) and the schema; the registry adds missing columns to an existing install's tables when it starts. A field that only rearranges the form needs no code.
 
 ## Approvals
 
@@ -107,19 +107,19 @@ Dates are entered in the Gregorian calendar. A country calendar (for example the
 
 ## The agent credential
 
-* **Claims:** the view `meta_data/vc-views/agent_vc_view.sql`, and the credential definition (`registry.agentPortalApi.vcDefinitions`) in the chart's values: add a claim in both. Keep the card to identity and role: it is a bearer document.
-* **Card design:** `helm/openg2p-agents-registry/files/pdf-templates/agent-card.svg`; its title and issuing authority: `registry.agentPortalApi.pdf`.
+* **Claims:** the view [`meta_data/vc-views/agent_vc_view.sql`](https://github.com/OpenG2P/agents-registry/blob/develop/agents-extension/src/openg2p_registry_agents_extension/meta_data/vc-views/agent_vc_view.sql), and the credential definition (`registry.agentPortalApi.vcDefinitions`) in the chart's values: add a claim in both. Keep the card to identity and role: it is a bearer document.
+* **Card design:** [`helm/openg2p-agents-registry/files/pdf-templates/agent-card.svg`](https://github.com/OpenG2P/agents-registry/blob/develop/helm/openg2p-agents-registry/files/pdf-templates/agent-card.svg); its title and issuing authority: `registry.agentPortalApi.pdf`.
 
 ## Branding and languages
 
 The registry's name, logo and theme are in `meta_data/registry-configurations/`. Labels are plain English and shown as written; a translation for another language goes in the languages file.
 
-**Screen labels.** The register list's column headers, and the tab and section a change request names, are looked up in the registry's translations by field name, tab id and section mnemonic; a key with no translation shows as it is. `scripts/build_seed_sql.py` writes these translations into `g2p_registry_languages_tab_labels.sql`, with the tab texts and the intake form's name. It takes them from the search results' labels and the section titles in `scripts/agents_definitions.py`. One translation serves every register, so the generator stops if two registers label the same field differently.
+**Screen labels.** The register list's column headers, and the tab and section a change request names, are looked up in the registry's translations by field name, tab id and section mnemonic; a key with no translation shows as it is. [`scripts/build_seed_sql.py`](https://github.com/OpenG2P/agents-registry/blob/develop/scripts/build_seed_sql.py) writes these translations into `g2p_registry_languages_tab_labels.sql`, with the tab texts and the intake form's name. It takes them from the search results' labels and the section titles in `scripts/agents_definitions.py`. One translation serves every register, so the generator stops if two registers label the same field differently.
 
-**Theme.** The registry ships its own theme, **Agents Registry Theme**: a teal background (`#3FA7A0`) with a deep teal accent (`#0B5563`), and as the home page's illustration (the theme's **Dashboard Image**) extension agents at work: an agent riding to the field, a training under a tree, a farm visit with a tablet. The illustration's source is `assets/dashboard_image.svg` at the repository's root; the seed carries it base64-encoded in `g2p_registry_theme_values.sql`. To change it, edit the SVG and regenerate that value.
+**Theme.** The registry ships its own theme, **Agents Registry Theme**: a teal background (`#3FA7A0`) with a deep teal accent (`#0B5563`), and as the home page's illustration (the theme's **Dashboard Image**) extension agents at work: an agent riding to the field, a training under a tree, a farm visit with a tablet. The illustration's source is [`assets/dashboard_image.svg`](https://github.com/OpenG2P/agents-registry/blob/develop/assets/dashboard_image.svg) at the repository's root; the seed carries it base64-encoded in `g2p_registry_theme_values.sql`. To change it, edit the SVG and regenerate that value.
 
 * **An administrator** can switch to another theme (e.g. the factory **OpenG2P-Theme**), edit this one or create one in the staff portal, under **Configuration → Registry**, with the Technical Administrator role. Upgrades keep those choices: the seed inserts the theme only when it is missing, and sets the registry's theme on the first install only.
-* **An install from before the theme** gets it once on upgrade (`meta_data/zz-upgrades/registry_theme.sql`), only while it still uses the OpenG2P theme.
+* **An install from before the theme** gets it once on upgrade ([`meta_data/zz-upgrades/registry_theme.sql`](https://github.com/OpenG2P/agents-registry/blob/develop/agents-extension/src/openg2p_registry_agents_extension/meta_data/zz-upgrades/registry_theme.sql)), only while it still uses the OpenG2P theme.
 * **The login page** is not the registry's: every registry in a namespace shares the Keycloak `staff` realm and its one login theme.
 
 ## Testing a change

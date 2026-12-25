@@ -24,10 +24,10 @@ The NSR image is a thin `FROM` of it that layers on **Set 2 — the field-specif
 
 | File | What is NSR-specific |
 |---|---|
-| `sanity/fixtures.py` | The seeded test record and the `g2p_register_individuals` tables |
-| `sanity/data_seed.py` | Idempotent injection into `g2p_register_individuals` |
-| `tests/test_e2e_dci.py` | Assertions against the NSR DCI template |
-| `tests/test_e2e_change_request.py` | The register and history rows are verified in the NSR tables |
+| [`sanity/fixtures.py`](https://github.com/OpenG2P/national-social-registry/blob/develop/test/sanity/sanity/fixtures.py) | The seeded test record and the `g2p_register_individuals` tables |
+| [`sanity/data_seed.py`](https://github.com/OpenG2P/national-social-registry/blob/develop/test/sanity/sanity/data_seed.py) | Idempotent injection into `g2p_register_individuals` |
+| [`tests/test_e2e_dci.py`](https://github.com/OpenG2P/national-social-registry/blob/develop/test/sanity/tests/test_e2e_dci.py) | Assertions against the NSR DCI template |
+| [`tests/test_e2e_change_request.py`](https://github.com/OpenG2P/national-social-registry/blob/develop/test/sanity/tests/test_e2e_change_request.py) | The register and history rows are verified in the NSR tables |
 
 Everything else — the register id, DCI reg-type, consent scopes and the change-request tab/section — is **configuration**, supplied as env from the chart's `registry.sanity.*` values rather than baked into the image.
 

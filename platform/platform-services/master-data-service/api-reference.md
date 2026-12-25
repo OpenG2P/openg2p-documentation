@@ -7,7 +7,7 @@ description: >-
 
 # API Reference
 
-This is the API reference for the whole Master Data Service (MDS). One OpenAPI spec covers every endpoint. It is generated from the code by `master-data-api/scripts/generate_openapi.py` into [`docs/openapi/openapi-master-data.json`](https://github.com/OpenG2P/master-data-service/blob/develop/docs/openapi/openapi-master-data.json). A running instance also serves its own spec at `/openapi.json`, with interactive docs at `/docs`. The `/public` paths appear there only while the public catalogue is enabled.
+This is the API reference for the whole Master Data Service (MDS). One OpenAPI spec covers every endpoint. It is generated from the code by [`master-data-api/scripts/generate_openapi.py`](https://github.com/OpenG2P/master-data-service/blob/develop/master-data-api/scripts/generate_openapi.py) into [`docs/openapi/openapi-master-data.json`](https://github.com/OpenG2P/master-data-service/blob/develop/docs/openapi/openapi-master-data.json). A running instance also serves its own spec at `/openapi.json`, with interactive docs at `/docs`. The `/public` paths appear there only while the public catalogue is enabled.
 
 ## Audiences
 
@@ -249,7 +249,7 @@ Each change-log entry has a monotonically increasing `event_id`, an `event_type`
 
 ### Database tables
 
-For developers. The schema is in the [repository](https://github.com/OpenG2P/master-data-service) (`models/g2p_catalogue.py`, `catalogue_sql.py`).
+For developers. The schema is in the [repository](https://github.com/OpenG2P/master-data-service) ([`models/g2p_catalogue.py`](https://github.com/OpenG2P/master-data-service/blob/develop/master-data-api/src/openg2p_gen2_master_data/models/g2p_catalogue.py), `catalogue_sql.py`).
 
 | Tables                                                                                   | Hold                                                                                     |
 | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |

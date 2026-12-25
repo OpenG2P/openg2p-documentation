@@ -197,7 +197,7 @@ All configuration is layered, highest priority first:
 1. Environment variables (with `__` as nested key delimiter)
 2. YAML config file at `$CONFIG_PATH` (default `/app/config/config.yaml`
    in the container)
-3. Built-in defaults in `src/audit_manager/config.py`
+3. Built-in defaults in [`src/audit_manager/config.py`](https://github.com/OpenG2P/audit-manager/blob/develop/src/audit_manager/config.py)
 
 ### Environment variables
 
@@ -212,7 +212,7 @@ All configuration is layered, highest priority first:
 | `AUDIT_MANAGER__KAFKA__PRODUCER__SEND_BATCH_SIZE`     | Events sent to Kafka together | `500`                  |
 | `AUDIT_MANAGER__KAFKA__PRODUCER__SEND_RETRIES`        | Resends after a Kafka error before an event is dropped | `5` |
 | `AUDIT_MANAGER__DATABASE__PARTITION_RETENTION_MONTHS` | Retention in months     | `84` (7 years)               |
-| `CONFIG_PATH`                                         | YAML config path        | `config/default.yaml`        |
+| `CONFIG_PATH`                                         | YAML config path        | [`config/default.yaml`](https://github.com/OpenG2P/audit-manager/blob/develop/config/default.yaml)        |
 | `UVICORN_HOST` / `UVICORN_PORT` / `UVICORN_WORKERS`   | Uvicorn server settings | 0.0.0.0 / 8000 / 1           |
 | `UVICORN_LOG_LEVEL`                                   | Log level               | `info`                       |
 

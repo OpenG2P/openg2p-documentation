@@ -86,7 +86,7 @@ Reuses the shared `ProcessStatusEnum` (`NOT_APPLICABLE, PENDING, PROCESSING, COM
 
 ### 5. Celery Beat Producer
 
-New file: `celery/openg2p-registry-celery-beat/src/openg2p_registry_celery_beat/tasks/register_export_beat_producer.py`, following `functional_id_allocation_beat_producer.py`:
+New file: [`celery/openg2p-registry-celery-beat/src/openg2p_registry_celery_beat/tasks/register_export_beat_producer.py`](https://github.com/OpenG2P/registry-platform/blob/develop/celery/openg2p-registry-celery-beat/src/openg2p_registry_celery_beat/tasks/register_export_beat_producer.py), following `functional_id_allocation_beat_producer.py`:
 
 1. Query up to `config.export_no_of_tasks_to_process` rows from `g2p_register_export_data_queue` where `export_status == PENDING`, ordered by `queued_at` (FIFO).
 2. For each row, flip `export_status → PROCESSING` in the same session (this is the claim; no `SELECT ... FOR UPDATE`, consistent with the existing producers).
@@ -96,7 +96,7 @@ New file: `celery/openg2p-registry-celery-beat/src/openg2p_registry_celery_beat/
 
 ### 6. Celery Worker
 
-New file: `celery/openg2p-registry-celery-worker/src/openg2p_registry_celery_worker/tasks/register_export_worker.py`.
+New file: [`celery/openg2p-registry-celery-worker/src/openg2p_registry_celery_worker/tasks/register_export_worker.py`](https://github.com/OpenG2P/registry-platform/blob/develop/celery/openg2p-registry-celery-worker/src/openg2p_registry_celery_worker/tasks/register_export_worker.py).
 
 Task signature: `@celery_app.task(name="register_export_worker") def register_export_worker(export_id: str)`.
 

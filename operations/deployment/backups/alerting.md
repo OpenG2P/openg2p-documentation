@@ -82,7 +82,7 @@ alerting:
   smtp_env_file: "~/.openg2p/keystore/smtp.env"
 ```
 
-1. Copy `automation/backups/roles/backup-host/smtp.env.example` → `~/.openg2p/keystore/smtp.env` (mode 0600).
+1. Copy [`automation/backups/roles/backup-host/smtp.env.example`](https://github.com/OpenG2P/openg2p-deployment/blob/main/automation/backups/roles/backup-host/smtp.env.example) → `~/.openg2p/keystore/smtp.env` (mode 0600).
 2. Fill `SMTP_*` and `MAIL_TO`. **Always quote `SMTP_FROM`** when it contains spaces or angle brackets — the file is `source`d by bash (`SMTP_FROM="OpenG2P Backup <ops@example.org>"`). Unquoted `<…>` causes a syntax error.
 3. Set `email_enabled: true` and re-run `install` (copies to `/etc/openg2p-backup/smtp.env` on the backup host).
 

@@ -13,7 +13,7 @@ are interpreted.
 | **Compute** | `m5a.4xlarge` | **16 / 64 GB** | 128 GB gp3 @ 3000 IOPS | Single **RKE2 Kubernetes** node. Runs **all** application pods. |
 | **Storage** | `t3a.2xlarge` | **8 / 32 GB** | 256 GB gp3 @ 3000 IOPS | **Host PostgreSQL 16** (not a K8s pod) + NFS server. |
 
-Source: `automation/production/aws/aws-config.example.yaml` and `prod-config.example.yaml`.
+Source: [`automation/production/aws/aws-config.example.yaml`](https://github.com/OpenG2P/openg2p-deployment/blob/main/automation/production/aws/aws-config.example.yaml) and `prod-config.example.yaml`.
 
 ## How this topology shapes the tests
 

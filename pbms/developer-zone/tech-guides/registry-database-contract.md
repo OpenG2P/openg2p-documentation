@@ -20,9 +20,9 @@ in the [pbms-connectors](https://github.com/OpenG2P/pbms-connectors) registry ad
 
 | `target_registry` | Model | Table or view |
 | ----------------- | ----- | ------------- |
-| `farmer` | `G2PFarmerRegistry` (`models/registry_farmer.py`) | `g2p_register_farmers` |
-| `household` | `G2PRegisterHousehold` (`models/register_household.py`) | `g2p_register_households` |
-| `disability` | `G2PDisabilityRegistry` (`models/registry_disability.py`) | `g2p_register_persons_with_disability` |
+| `farmer` | `G2PFarmerRegistry` ([`models/registry_farmer.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/models/registry_farmer.py)) | `g2p_register_farmers` |
+| `household` | `G2PRegisterHousehold` ([`models/register_household.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/models/register_household.py)) | `g2p_register_households` |
+| `disability` | `G2PDisabilityRegistry` ([`models/registry_disability.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/models/registry_disability.py)) | `g2p_register_persons_with_disability` |
 
 The name is the model's `__tablename__`. A new register declares its own model
 ([Example Implementation Workflow](./registry-connectors/example-implementation-workflow.md)).

@@ -72,7 +72,7 @@ The registry staff UI does not collect these credentials. It only opens the in-a
 
 Workflows are the copy and the channel steps. Python sends a payload. It does not render a title or a body.
 
-Seed them with `POST /v2/workflows` so the Novu 3.19 dashboard can open them. The older `POST /v1/notification-templates` API creates `novu-cloud-v1` workflows that the dashboard will not edit. The seeded origin must be `novu-cloud`. The commons chart does this from `files/novu/workflow.json` in the workflow Job.
+Seed them with `POST /v2/workflows` so the Novu 3.19 dashboard can open them. The older `POST /v1/notification-templates` API creates `novu-cloud-v1` workflows that the dashboard will not edit. The seeded origin must be `novu-cloud`. The commons chart does this from [`files/novu/workflow.json`](https://github.com/OpenG2P/commons/blob/develop/charts/openg2p-commons-base/files/novu/workflow.json) in the workflow Job.
 
 Trigger ids cannot contain dots. The event key `change_request.created` becomes the trigger id `change-request-created`. The same replacement applies to underscores. `NOTIFICATION_WORKFLOWS` maps the dotted key to that trigger id. The map is also the allow-list: remove a key to stop that event.
 

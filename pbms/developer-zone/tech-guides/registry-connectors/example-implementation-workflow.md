@@ -62,7 +62,7 @@ class G2PStudentRegistryPayload(G2PRegistryPayload):
     grade: Optional[int] = None
 ```
 
-Export both from `models/__init__.py` and `schema/__init__.py`.
+Export both from `models/__init__.py` and [`schema/__init__.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/schema/__init__.py).
 
 ## 3. Add the summary model, schema and computation
 
@@ -102,7 +102,7 @@ class BeneficiaryListSummaryStudentPayload(BeneficiaryListSummaryPayload):
 Add the summary model to `get_models()` in `migrate.py` so its table is created in the bg-task
 database.
 
-Then add a `StudentSummaries` mixin in `computations/_summary.py` with `get_summary`,
+Then add a `StudentSummaries` mixin in [`computations/_summary.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/computations/_summary.py) with `get_summary`,
 `get_summary_sync`, `compute_eligibility_statistics` and `compute_entitlement_statistics`. Read
 registrants with `self.fetch_by_ids(ids)`, which works on both connectors, and reuse the helpers there
 (`apply_quartiles`, `gendered_entitlement_values`). `FarmerSummaries` is the fullest example.
@@ -148,7 +148,7 @@ class StudentDCI(StudentSummaries, RegistryDCI):
 
 `flat()` maps the registry's DCI record (as rendered by its outgoing template) onto the same column
 names as the DB model, so the same eligibility domains work on both connectors. Export both classes
-from `computations/__init__.py`.
+from [`computations/__init__.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/computations/__init__.py).
 
 ## 5. Register it
 
@@ -166,7 +166,7 @@ REGISTERS = {
 
 ## 6. Add the chart settings
 
-In `helm/openg2p-pbms/values.yaml`, add the register's defaults and its two environment variables to
+In [`helm/openg2p-pbms/values.yaml`](https://github.com/OpenG2P/pbms-connectors/blob/develop/helm/openg2p-pbms/values.yaml), add the register's defaults and its two environment variables to
 the shared `registryAdapterEnv` block (used by the Celery workers and the staff portal API):
 
 ```yaml
@@ -181,10 +181,10 @@ REGISTRY_ADAPTERS_STUDENT_CONNECTOR: '{{ .Values.global.registers.student.connec
 REGISTRY_ADAPTERS_STUDENT_CONNECTION_STRING: '{{ tpl .Values.global.registers.student.connectionString $ }}'
 ```
 
-Then copy a register block in `helm/openg2p-pbms/questions.own.yaml` so Rancher shows a "Student
+Then copy a register block in [`helm/openg2p-pbms/questions.own.yaml`](https://github.com/OpenG2P/pbms-connectors/blob/develop/helm/openg2p-pbms/questions.own.yaml) so Rancher shows a "Student
 Register" group.
 
-`test/test_register_config.py` fails CI if the two enums, `registers.py`, `values.yaml` and
+[`test/test_register_config.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/test/test_register_config.py) fails CI if the two enums, `registers.py`, `values.yaml` and
 `questions.own.yaml` disagree.
 
 ## 7. Build and deploy

@@ -94,7 +94,7 @@ tables and indexes at startup with `CREATE TABLE IF NOT EXISTS`.
 
 For a service whose schema is essentially a single partitioned table with
 ongoing partition maintenance, Alembic adds ceremony without benefit.
-Schema evolution is handled inside `src/audit_manager/models.py` — future
+Schema evolution is handled inside [`src/audit_manager/models.py`](https://github.com/OpenG2P/audit-manager/blob/develop/src/audit_manager/models.py) — future
 migrations (e.g. a new index) can be added there as idempotent DDL.
 
 ### Why one service rather than separate ingest/consumer/query services?
@@ -192,7 +192,7 @@ TimescaleDB compression — the service design doesn't change.
   Mitigations:
   * Run ≥2 replicas; a random crash affects only one pod's in-flight events.
   * For workloads where this tradeoff is unacceptable, replace the
-    `asyncio.Queue` in `kafka/producer.py` with a local durable spool
+    `asyncio.Queue` in [`kafka/producer.py`](https://github.com/OpenG2P/audit-manager/blob/develop/src/audit_manager/kafka/producer.py) with a local durable spool
     (SQLite WAL, BoltDB, or similar). The interface is unchanged — only
     the queue implementation swaps.
 * **Events Kafka keeps refusing.** An event that cannot be sent is sent

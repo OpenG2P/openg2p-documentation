@@ -14,8 +14,8 @@ Seeding runs **after** the application pods have started and created the tables,
 
 | Kind | Source in the registry's extension package | Applied |
 | --- | --- | --- |
-| **Configuration** | `meta_data/` (registers, screens, the binding of forms and change requests to AWE policy keys), `templates/` (Jinja templates, uploaded to the object store), the AWE callback secret (`awe_meta_data/40_callback_secret.sql.tpl`) | On every install and upgrade |
-| **Sample data** | The sample approval policies (`awe_meta_data/*.sql`), the demo staff users they name, the variant's sample records (its `docker/db-seed/load_sample_data.py`) and sample photos | Only with **Load Sample Data** (`dbSeed.loadSampleData`); photos with **Load Sample Images** |
+| **Configuration** | `meta_data/` (registers, screens, the binding of forms and change requests to AWE policy keys), `templates/` (Jinja templates, uploaded to the object store), the AWE callback secret ([`awe_meta_data/40_callback_secret.sql.tpl`](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/awe_meta_data/40_callback_secret.sql.tpl)) | On every install and upgrade |
+| **Sample data** | The sample approval policies (`awe_meta_data/*.sql`), the demo staff users they name, the variant's sample records (its [`docker/db-seed/load_sample_data.py`](https://github.com/OpenG2P/farmer-registry/blob/develop/docker/db-seed/load_sample_data.py)) and sample photos | Only with **Load Sample Data** (`dbSeed.loadSampleData`); photos with **Load Sample Images** |
 
 Datasets and geography are not seeded: registries read them live from Master Data, which loads them from the country pack ([Country data & seeding](../deployment/country-data-and-seeding.md#datasets)). Which switch controls what, from commons-services to the registry: [every switch](../deployment/country-data-and-seeding.md#configuration-or-sample-every-switch).
 

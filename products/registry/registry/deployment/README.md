@@ -54,7 +54,7 @@ All images are published to Docker Hub under `openg2p/`, built and versioned tog
 | `openg2p-registry-agent-ui`     | Next.js Agent Portal UI                                                              |
 | `openg2p-registry-sanity-tests` | the sanity suite's smoke checks (see [Testing](testing-and-sanity-suite.md))         |
 
-Dockerfiles are in `registry-platform/docker/*` (and `ui/staff-ui/Dockerfile`, `ui/agent-ui/Dockerfile`). The two UI images serve the reference registry: each domain registry builds its own Staff Portal and Agent Portal UI images from this source plus its overrides (see [UI Extendability](../design/ui-engineering-design/ui-extendability.md)).
+Dockerfiles are in `registry-platform/docker/*` (and [`ui/staff-ui/Dockerfile`](https://github.com/OpenG2P/registry-platform/blob/develop/ui/staff-ui/Dockerfile), [`ui/agent-ui/Dockerfile`](https://github.com/OpenG2P/registry-platform/blob/develop/ui/agent-ui/Dockerfile)). The two UI images serve the reference registry: each domain registry builds its own Staff Portal and Agent Portal UI images from this source plus its overrides (see [UI Extendability](../design/ui-engineering-design/ui-extendability.md)).
 
 The API/celery images install the platform packages from **this repo's own working tree** — this repo _is_ the platform — so there is no `REGISTRY_PLATFORM_REF`; only the external `openg2p-fastapi-common` / `iam-service` libraries are pulled by git ref.
 

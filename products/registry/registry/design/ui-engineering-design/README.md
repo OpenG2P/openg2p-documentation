@@ -188,7 +188,7 @@ Browser code calls **relative** `/api/...` routes. Each route handler authentica
 * `requireAuth` — gates protected API routes.
 * Client data fetching uses a shared `useFetch` hook (not React Query / SWR). HTTP 401 triggers re-login.
 
-Runtime env is read at request time (not baked into the client bundle for secrets). Important variables include `BACKEND_API_URL`, `MASTERDATA_BACKEND_API_URL`, `IAM_URL`, `KEYCLOAK_LOGOUT_URL`, `APPLICATION_MNEMONIC`, `COOKIE_DOMAIN`, CSP fragments, and verification / VP settings. See `ui/staff-ui/.env.example` and the [Staff Portal install guide](../../developer-zone/developer-install/openg2p-registry-staff-portal-ui.md).
+Runtime env is read at request time (not baked into the client bundle for secrets). Important variables include `BACKEND_API_URL`, `MASTERDATA_BACKEND_API_URL`, `IAM_URL`, `KEYCLOAK_LOGOUT_URL`, `APPLICATION_MNEMONIC`, `COOKIE_DOMAIN`, CSP fragments, and verification / VP settings. See [`ui/staff-ui/.env.example`](https://github.com/OpenG2P/registry-platform/blob/develop/ui/staff-ui/.env.example) and the [Staff Portal install guide](../../developer-zone/developer-install/openg2p-registry-staff-portal-ui.md).
 
 ### Authentication
 

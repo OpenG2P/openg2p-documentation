@@ -86,7 +86,7 @@ in each Dockerfile (the base image tag) and the `openg2p-registry` dependency in
 ./scripts/bump-rp-version.sh <version>   # move both together
 ```
 
-`test/test_rp_pin_lockstep.py` fails the build if they ever drift — a chart on
+[`test/test_rp_pin_lockstep.py`](https://github.com/OpenG2P/disability-registry/blob/develop/test/test_rp_pin_lockstep.py) fails the build if they ever drift — a chart on
 one platform version with images built against another lands the sanity overlay
 on a harness it does not match.
 

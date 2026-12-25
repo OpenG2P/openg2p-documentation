@@ -77,7 +77,7 @@ Follow the [Registry Add-ons](./registry-addons/README.md) sub-guide. The patter
 `g2p_registry_addon` module in pbms-connectors:
 
 1. **Create the concrete model** inheriting the abstract `g2p.registry`. See
-   `odoo/g2p_registry_addon/models/farmer_registry.py`:
+   [`odoo/g2p_registry_addon/models/farmer_registry.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/odoo/g2p_registry_addon/models/farmer_registry.py):
 
    ```python
    from odoo import fields, models
@@ -95,7 +95,7 @@ Follow the [Registry Add-ons](./registry-addons/README.md) sub-guide. The patter
 
    Register it in `models/__init__.py`.
 
-2. **Register the type → model mapping** in `odoo/g2p_registry_type_addon/models/registry_type.py`.
+2. **Register the type → model mapping** in [`odoo/g2p_registry_type_addon/models/registry_type.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/odoo/g2p_registry_type_addon/models/registry_type.py).
    Add your type to both `MODEL_MAPPING` and the `G2PRegistryType` enum:
 
    ```python
@@ -119,7 +119,7 @@ Follow the [Registry Add-ons](./registry-addons/README.md) sub-guide. The patter
    `g2p.eligibility.rule.definition.target_registry` and the entitlement / priority
    equivalents) and what lets Odoo find the right model (`get_target_model_name`).
 
-3. **Add security rules.** In `odoo/g2p_registry_addon/security/ir.model.access.csv`
+3. **Add security rules.** In [`odoo/g2p_registry_addon/security/ir.model.access.csv`](https://github.com/OpenG2P/pbms-connectors/blob/develop/odoo/g2p_registry_addon/security/ir.model.access.csv)
    add read/write rows for your model. The model id follows Odoo's convention
    `model_g2p_register_<types>`:
 
@@ -135,7 +135,7 @@ pbms-connectors). It runs eligibility, entitlement, search and summary computati
 register, over the `db` or `dci` connector. The full walkthrough is the
 [Example Implementation Workflow](./registry-connectors/example-implementation-workflow.md); in short:
 
-1. Add the type to the adapters' `G2PRegistryType` (`models/enum.py`). It is a separate enum from the
+1. Add the type to the adapters' `G2PRegistryType` ([`models/enum.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/models/enum.py)). It is a separate enum from the
    Odoo one, but the values must match.
 2. Add the register's SQLAlchemy model (`models/`) and search-result schema (`schema/`).
 3. Add `computations/<type>.py` with two small classes: one on `RegistryDB` (set `model` and
@@ -144,16 +144,16 @@ register, over the `db` or `dci` connector. The full walkthrough is the
 4. Add the `(DB, DCI)` pair to `REGISTERS` in `registers.py`. The factory needs no change.
 5. Add the register's summary table to `get_models()` in `migrate.py`.
 6. Add `global.registers.<type>` and its two `REGISTRY_ADAPTERS_*` lines to
-   `helm/openg2p-pbms/values.yaml`, and a register block to `helm/openg2p-pbms/questions.own.yaml`.
+   [`helm/openg2p-pbms/values.yaml`](https://github.com/OpenG2P/pbms-connectors/blob/develop/helm/openg2p-pbms/values.yaml), and a register block to [`helm/openg2p-pbms/questions.own.yaml`](https://github.com/OpenG2P/pbms-connectors/blob/develop/helm/openg2p-pbms/questions.own.yaml).
 
-`test/test_register_config.py` fails CI if the enums, `registers.py` and the chart disagree.
+[`test/test_register_config.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/test/test_register_config.py) fails CI if the enums, `registers.py` and the chart disagree.
 
 ## Step 4 — Add or extend the summary views
 
 Each register type has its own summary shape (age quartiles for farmers; household-size and
 overcrowding quartiles for households; age and unmet-needs quartiles for disability). Define the
 summary model and schema, and compute them in the register's `<Type>Summaries` mixin in
-`computations/_summary.py`, which both its DB and DCI classes share.
+[`computations/_summary.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/computations/_summary.py), which both its DB and DCI classes share.
 
 The two flavours of summary — eligibility and entitlement — and how they are built and read
 are covered in the [Summary Views](./summary-view/README.md) sub-guide
@@ -173,15 +173,15 @@ sub-guide. This step is independent of the registry work in steps 1–4 and can 
 
 pbms-connectors builds three thin images on top of the pbms base images:
 
-- **`openg2p-pbms-odoo`** (`docker/odoo/Dockerfile`) — copies `pbms_theme_extension`,
+- **`openg2p-pbms-odoo`** ([`docker/odoo/Dockerfile`](https://github.com/OpenG2P/pbms-connectors/blob/develop/docker/odoo/Dockerfile)) — copies `pbms_theme_extension`,
   `g2p_registry_type_addon` and `g2p_registry_addon` into the addons path.
-- **`openg2p-pbms-celery`** (`docker/celery/Dockerfile`) — installs the registry adapters. The Celery
+- **`openg2p-pbms-celery`** ([`docker/celery/Dockerfile`](https://github.com/OpenG2P/pbms-connectors/blob/develop/docker/celery/Dockerfile)) — installs the registry adapters. The Celery
   workers and beat producers both run it.
-- **`openg2p-pbms-staff-api`** (`docker/staff-portal-api/Dockerfile`) — installs the registry adapters
+- **`openg2p-pbms-staff-api`** ([`docker/staff-portal-api/Dockerfile`](https://github.com/OpenG2P/pbms-connectors/blob/develop/docker/staff-portal-api/Dockerfile)) — installs the registry adapters
   for beneficiary search and summaries.
 
 The pbms version they build on is pinned in each Dockerfile (`ARG PBMS_VERSION`), in step with the
-`openg2p-pbms-platform` dependency in `helm/openg2p-pbms/Chart.yaml`.
+`openg2p-pbms-platform` dependency in [`helm/openg2p-pbms/Chart.yaml`](https://github.com/OpenG2P/pbms-connectors/blob/develop/helm/openg2p-pbms/Chart.yaml).
 
 In a fork, CI builds and publishes the images and chart on every push to `develop`. To build by hand
 and push to a registry you control:

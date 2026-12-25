@@ -139,7 +139,7 @@ COOKIE_DOMAIN=".dev.openg2p.org"
 CSP_SRC_IMG="self blob: data: https://<s3-public-host>"
 ```
 
-Adjust URLs and `APPLICATION_MNEMONIC` for the registry environment you are targeting. See `ui/staff-ui/.env.example` for the full set of optional variables.
+Adjust URLs and `APPLICATION_MNEMONIC` for the registry environment you are targeting. See [`ui/staff-ui/.env.example`](https://github.com/OpenG2P/registry-platform/blob/develop/ui/staff-ui/.env.example) for the full set of optional variables.
 
 #### 7. Build and start Staff UI
 

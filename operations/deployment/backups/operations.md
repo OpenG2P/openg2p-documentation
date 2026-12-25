@@ -4,7 +4,7 @@ description: Day-to-day backup operations — install, run, verify, list, status
 
 # Operations
 
-The orchestrator is `automation/backups/openg2p-backup.sh`. Every subcommand takes `--config backup-config.yaml`. Most also accept `--component <name>` to target a single group (`all`, `pg`, `etcd`, `rancher`, `nfs`, `configs`, `objectstore`).
+The orchestrator is [`automation/backups/openg2p-backup.sh`](https://github.com/OpenG2P/openg2p-deployment/blob/main/automation/backups/openg2p-backup.sh). Every subcommand takes `--config backup-config.yaml`. Most also accept `--component <name>` to target a single group (`all`, `pg`, `etcd`, `rancher`, `nfs`, `configs`, `objectstore`).
 
 ## Subcommands
 

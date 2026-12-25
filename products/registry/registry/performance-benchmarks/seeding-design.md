@@ -22,7 +22,7 @@ used by `db-sweep` (DB ceiling / data-volume sensitivity) and by
 volume-sensitivity comparisons across Steps 1–2.
 
 Per farmer, the generator seeds **proportional related rows** so the schema is
-realistic — see `seeding/config.py`'s `RATIOS` and the generation DAG below.
+realistic — see [`seeding/config.py`](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/seeding/config.py)'s `RATIOS` and the generation DAG below.
 
 ## Configuration/meta-data prerequisite (always first)
 
@@ -128,7 +128,7 @@ pipeline, so the generator computes each of these itself:
   the hierarchy from master-data-db. The generator leaves both **unset** —
   geo-hierarchy filtering isn't exercised as a result.
 - **History rows' `tab_id`/`section_id`** — real UI metadata, not invented.
-  `generators/history.py` reads them back from `g2p_register_definitions` /
+  [`generators/history.py`](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/seeding/generators/history.py) reads them back from `g2p_register_definitions` /
   `g2p_register_sections` / `g2p_register_ui_tab_sections`. Only Household and
   Farmer are UI-navigable registers with their own tabs — every other table
   (HouseholdMember, Land, Crop, Livestock, FarmInputs, MembershipDetails) is

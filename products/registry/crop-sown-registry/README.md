@@ -230,8 +230,8 @@ The Crop Sown Registry is a thin extension of the Registry Platform. How domain 
 
   The staff portal UI is built here too (`staff-ui`): the platform's UI with this registry's overrides ([UI Extendability](../registry/design/ui-engineering-design/ui-extendability.md)). The sanity tests are the platform's image, used as is, and run its smoke tier only.
 * **The chart** `openg2p-crop-sown-registry` has one template of its own, the dashboard bundle's ConfigMap. It is a values overlay that sets the registry variant (`crop-sown-registry`, also the consent data controller), the four images, the ID generator with one pool (`cluster`), IAM registration as a regular Job, and the ODK pull and sample crop seasons switches (both off). Its own questions (**Crop Sown Registry** group) are in `questions.own.yaml`.
-* **The Superset dashboard bundle** (`files/csr-dashboards.zip`, built by `scripts/build_dashboards.py`), which the platform chart's dashboards Job imports. The reporting views are plain SQL views created by db-seed; they need no refresh Job.
-* **Extra CI checks**, without Docker: the generated seed SQL matches `scripts/activity_definitions.py`, and every list and code the activity definitions use is in the shipped country pack (ETH).
+* **The Superset dashboard bundle** ([`files/csr-dashboards.zip`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/helm/openg2p-crop-sown-registry/files/csr-dashboards.zip), built by [`scripts/build_dashboards.py`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/scripts/build_dashboards.py)), which the platform chart's dashboards Job imports. The reporting views are plain SQL views created by db-seed; they need no refresh Job.
+* **Extra CI checks**, without Docker: the generated seed SQL matches [`scripts/activity_definitions.py`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/scripts/activity_definitions.py), and every list and code the activity definitions use is in the shipped country pack (ETH).
 
 ## In OpenAgriStack
 

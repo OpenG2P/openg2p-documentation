@@ -56,7 +56,7 @@ kubectl -n <ns> get secret <release>-superset-ro \
 ```
 
 > Not using the chart automation? Create the role manually with
-> `deployment/superset/01-readonly-role.sql` from the g2p-bridge repo.
+> [`deployment/superset/01-readonly-role.sql`](https://github.com/OpenG2P/g2p-bridge/blob/develop/deployment/superset/01-readonly-role.sql) from the g2p-bridge repo.
 
 ## Uploading the dashboards (admin steps)
 
@@ -107,7 +107,7 @@ must adjust them. Two ways:
      are usually unchanged.)
   3. **password** → the `superset_ro` password (from the `<release>-superset-ro` Secret).
 * **Provision instead of importing** (recommended for external / renamed setups —
-  nothing to edit) — run `provision_dashboards.py`, passing the host and (if the
+  nothing to edit) — run [`provision_dashboards.py`](https://github.com/OpenG2P/g2p-bridge/blob/develop/deployment/superset/provision_dashboards.py), passing the host and (if the
   release was renamed) the bridge DB name:
   ```bash
   PG_HOST=<external-host> BRIDGE_DB=<your_bridge_db> \

@@ -76,7 +76,7 @@ The orchestrator runs on the laptop and needs:
 * `ssh` + `rsync`
 * `aws-cli` v2 (only for the optional AWS provisioning step)
 
-The backup host gets `pgbackrest`, `restic`, `nfs-common`, `jq`, `curl`, `etcd-client` apt-installed automatically by `roles/backup-host/install.sh`. The distro `etcd-client` provides `etcdctl` (not always `etcdutl`); etcd verify falls back to RKE2-bundled tools on the compute node when the local binary cannot read the snapshot format. When `groups.objectstore` is enabled, install also ensures `rclone` and `restic` are available for the object-store path.
+The backup host gets `pgbackrest`, `restic`, `nfs-common`, `jq`, `curl`, `etcd-client` apt-installed automatically by [`roles/backup-host/install.sh`](https://github.com/OpenG2P/openg2p-deployment/blob/main/automation/backups/roles/backup-host/install.sh). The distro `etcd-client` provides `etcdctl` (not always `etcdutl`); etcd verify falls back to RKE2-bundled tools on the compute node when the local binary cannot read the snapshot format. When `groups.objectstore` is enabled, install also ensures `rclone` and `restic` are available for the object-store path.
 
 ## What does not need to be done
 

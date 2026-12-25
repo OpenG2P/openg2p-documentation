@@ -7,7 +7,7 @@ description: >-
 
 # Backups
 
-This page is the entry point for the OpenG2P backup automation that lives at `automation/backups/openg2p-backup.sh` in the deployment repo. It complements the [Production Automation](../infrastructure-setup/production-automation/): the production script gets the platform up, the backup automation keeps it recoverable.
+This page is the entry point for the OpenG2P backup automation that lives at [`automation/backups/openg2p-backup.sh`](https://github.com/OpenG2P/openg2p-deployment/blob/main/automation/backups/openg2p-backup.sh) in the deployment repo. It complements the [Production Automation](../infrastructure-setup/production-automation/): the production script gets the platform up, the backup automation keeps it recoverable.
 
 {% hint style="info" %}
 **Ongoing operational concern** — not a one-time deployment stage. Configure backups **before go-live** and keep them running throughout the system's lifetime. For the staged Production rollout, see the [Production overview](../infrastructure-setup/).

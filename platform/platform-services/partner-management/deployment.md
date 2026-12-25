@@ -32,7 +32,7 @@ re-wires (component names, DB names, and the Keycloak issuer split).
 | --- | --- |
 | `openg2p/partner-management-staff-portal-api` | `docker/staff-portal-api/Dockerfile` |
 | `openg2p/partner-management-partner-api` | `docker/partner-api/Dockerfile` |
-| `openg2p/partner-management-staff-portal-ui` | `docker/staff-portal-ui/Dockerfile` |
+| `openg2p/partner-management-staff-portal-ui` | [`docker/staff-portal-ui/Dockerfile`](https://github.com/OpenG2P/partner-management/blob/develop/docker/staff-portal-ui/Dockerfile) |
 
 Images **and** the Helm chart are built and published by a single
 `build-publish` GitHub workflow — a thin stub that calls the central reusable

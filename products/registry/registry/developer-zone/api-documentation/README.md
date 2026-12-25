@@ -51,5 +51,5 @@ Run that after adding or removing routes; it re-emits every operation from the s
 {% hint style="info" %}
 **There is one version of this reference, tracking `develop`.** Per-release snapshots were removed because they were not snapshots: the committed OpenAPI spec is currently byte-identical at `develop`, `1.1.0` and `v1.0.0`, so all three rendered the same 174 endpoints.
 
-Frozen per-release references become meaningful once `apis/scripts/generate_openapi.py` runs in CI so the spec is regenerated with each release. At that point a snapshot is one line in the generator script.
+Frozen per-release references become meaningful once [`apis/scripts/generate_openapi.py`](https://github.com/OpenG2P/registry-platform/blob/develop/apis/scripts/generate_openapi.py) runs in CI so the spec is regenerated with each release. At that point a snapshot is one line in the generator script.
 {% endhint %}

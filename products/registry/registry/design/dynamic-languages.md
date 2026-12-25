@@ -14,8 +14,8 @@ Allow admins to define new languages and upload translation files from the UI **
 
 ## Where the hardcoding lives today
 
-* `src/i18n/routing.ts` — literal `['en', 'es', 'fr']` used by the middleware (`src/proxy.ts`).
-* `src/i18n/request.ts` — dynamic `import('../../locales/${locale}.json')` from the bundled `locales/` folder.
+* [`src/i18n/routing.ts`](https://github.com/OpenG2P/staff-portal/blob/develop/src/i18n/routing.ts) — literal `['en', 'es', 'fr']` used by the middleware (`src/proxy.ts`).
+* [`src/i18n/request.ts`](https://github.com/OpenG2P/staff-portal/blob/develop/src/i18n/request.ts) — dynamic `import('../../locales/${locale}.json')` from the bundled `locales/` folder.
 * `src/components/layout/LanguageSwitcher.tsx` — hardcoded `LANGUAGE_CONFIG` with label + flag per locale.
 * `/locales/en.json|es.json|fr.json` — filesystem-only translation files.
 

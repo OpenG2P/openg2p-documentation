@@ -232,7 +232,7 @@ Use this when the adapter should ship to every UI.
 
 1. Add `src/providers/acme.ts` with the class.
 2. Register it in `src/providers/register.ts`: `NotificationFactory.register("acme", AcmeNotificationService)`. That file is the only one `package.json` lists under `sideEffects`, so registration there survives bundling.
-3. Export the class from `src/providers/index.ts`.
+3. Export the class from [`src/providers/index.ts`](https://github.com/OpenG2P/notifications/blob/develop/client/src/providers/index.ts).
 4. Add `src/providers/acme.test.ts`. Use [`novu.test.ts`](https://github.com/OpenG2P/notifications/blob/develop/client/src/providers/novu.test.ts) as the model.
 5. Run `npm run build`, `npm test`, and `npm pack` as in [Build the tarball](#build-the-tarball). Commit the new tarball so the UI installs it.
 
