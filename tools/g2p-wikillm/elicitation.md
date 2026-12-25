@@ -1,173 +1,115 @@
-# Elicitation Engine — Operating Guide
+# Elicitation
 
-This is the **step-by-step guide** for running the knowledge-elicitation loop. For *why* it exists and the ideas behind it (the taxonomy as a completeness spec, the "superhuman index", tacit vs codified knowledge), see [Concept — WikiLLM § Elicitation](concept.md#elicitation-knowing-what-you-dont-know). Keep the two separate: this page is steps, that page is concepts.
+How to find what the wiki lacks, and fill it. For the ideas, see [Concept](concept.md#knowing-what-is-missing). For the regular update, see [Updating the wiki](updating.md).
 
-All commands run from the `tools/` directory of the [g2p-wiki](https://github.com/OpenG2P/g2p-wiki) repo.
+Run the commands in the `tools/` folder of [g2p-wiki](https://github.com/OpenG2P/g2p-wiki). Those marked **LLM** use Claude Code.
 
-## The loop at a glance
+There are three ways to find gaps:
 
-```
-elicit:scan      →  measure coverage, produce a prioritized gap ledger
-   │
-elicit:guide     →  turn the top gaps into grounded interview guides (questions)
-   │
-(human)          →  an engineer answers the questions inline + attaches artifacts
-   │
-elicit:synthesise→  fold the answers into a lessons/proposed/ draft
-   │
-(human)          →  review the draft, promote it into lessons/
-   │
-elicit:scan      →  re-measure; the cell flips toward covered, the index rises
-```
+| Way | Finds |
+| --- | --- |
+| [Gaps from real use](#gaps-from-real-use) | What users asked and did not get. **Start here** |
+| [Coverage scan and interviews](#coverage-scan-and-interviews) | Topics that the wiki does not cover, filled by asking experts |
+| [Test questions](#test-questions) | Questions that get a poor answer even though a page exists |
 
-The engine never says "we don't know enough" in the abstract. Every gap is a specific, scored, answerable question with a target wiki page. That is what makes "plug all the gaps" tractable.
+## Gaps from real use
 
-## Prerequisites
+The MCP server logs weak searches, reported gaps and feedback.
 
-* The same setup as the other scripts (see [Scripts § Setup](scripts.md)): Node 22+, and the `claude` CLI logged in.
-* `elicit:scan` and a plain `elicit:guide` need **no** LLM — they read the wiki on disk.
-* `elicit:guide --sharpen` and `elicit:synthesise` **do** call the `claude` CLI (one call per gap / per intake).
+1. Copy the logs from the cluster:
 
-## Step 1 — Measure (`elicit:scan`)
+   ```bash
+   mkdir -p ../mcp-server/data && for f in calls gaps feedback; do kubectl -n <namespace> exec deploy/mcp-server -c mcp-server -- sh -c "cat /data/mcp-$f.jsonl 2>/dev/null || true" > ../mcp-server/data/mcp-$f.jsonl; done
+   ```
 
-```bash
-npm run elicit:scan
-```
+2. Preview the gaps, without writing anything:
 
-Reads `wiki/` plus the evidence sources (`research-queue.md`, `contradictions.md`, and the advisor's `content-gaps.md` when present), classifies every taxonomy cell **covered / partial / gap**, scores priority, and writes:
+   ```bash
+   npm run export:gaps -- --dry
+   ```
 
-* `elicitation/gaps/gap-ledger.md` and `.json` — the prioritized backlog.
-* `elicitation/gaps/coverage.md` — per-area coverage and the headline **superhuman index** (weighted % of cells backed by a page at `confidence ≥ medium`; partials count half).
+3. Write them:
 
-Run this first, and again at the end of every cycle — the delta is the progress signal.
+   ```bash
+   npm run export:gaps
+   ```
 
-## Step 2 — Generate the interview questions (`elicit:guide`)
+4. [Sort them](#sort-the-gaps).
 
-You do **not** write the questions yourself — the engine generates them from the taxonomy and (optionally) sharpens them against the current wiki.
+{% hint style="warning" %}
+The logs can contain confidential details from users. The export removes email addresses, phone numbers and long ID numbers, but not names of people or organisations. **Review the preview before you go on,** because the sorted list is committed to a public repository. `mcp-server/data/` itself is never committed.
+{% endhint %}
 
-```bash
-npm run elicit:guide -- --top 15 --sharpen      # top 15 open cells, LLM-refined
-npm run elicit:guide -- --area data-layer        # one whole area
-npm run elicit:guide -- data-layer.postgres-placement   # one specific cell
-```
+Problems with the server itself, such as a wrong link, are written separately to `mcp-server/data/mcp-tooling-issues.md`.
 
-* `--top N` — generate guides for the N highest-priority open cells (default 8).
-* `--sharpen` — rewrite the questions sharper against the gap, via the `claude` CLI (one call per cell). Without it, questions come verbatim from the taxonomy (deterministic, no LLM).
-* Output: one file per cell at `elicitation/interviews/<cell-id>.md`.
+## Sort the gaps
 
-> **Warning:** `elicit:guide` **overwrites** the interview file for each cell it regenerates. Always (re)run it **before** anyone types answers — re-running it after answers are filled in will discard those answers. It writes questions only; it does not preserve answers.
-
-## Step 3 — Answer the interview (human step)
-
-Open an interview file, e.g. `elicitation/interviews/data-layer.postgres-placement.md`, and fill it in **inline, in the same file**:
-
-* **`## Open questions (please answer)`** — type your answer on the `_Answer:_` line under each question. This is the core task.
-* **`## Variation to probe`** — not separate questions; a lens. Weave the listed dimensions (e.g. cloud/on-prem, scale, country) **into** your answers.
-* **`## Artifacts to attach`** — check the box and attach/link any real, sanitised file (a `values.yaml`, a runbook, a postmortem). Artifacts are "worth more than memory" — synthesis extracts hard facts from them.
-
-The other sections (`What we're trying to learn`, `What the wiki already knows`) are read-only context, there so you don't waste time re-explaining the docs.
-
-You do not have to answer every question — partial answers still synthesise. You may also add knowledge the questions didn't ask for.
-
-## Step 4 — Synthesise the answers (`elicit:synthesise`)
+**LLM**
 
 ```bash
-npm run elicit:synthesise -- data-layer.postgres-placement.md --dry-run   # preview, no model call
-npm run elicit:synthesise -- data-layer.postgres-placement.md             # writes the draft
+npm run elicit:triage
 ```
 
-Pass the **filename** — the script auto-finds it (it searches the current dir, `elicitation/interviews/`, and `elicitation/intake/`). It reads the filled guide, calls the `claude` CLI, runs a **PII-scrub**, sets `confidence` honestly, links provenance back to the gap, and writes a draft to **`lessons/proposed/<slug>.md`**. It never writes straight into `wiki/`.
+This collects the gaps from all three ways, and decides what will fix each one: the source, the synthesis, a lesson, or nothing. Results are in `elicitation/gaps/`:
 
-## Step 5 — Review & promote (human gate)
+* `gap-report.md`: the report to read. It proposes documentation tasks, which a person then creates in Jira.
+* `gap-records.json`: all gaps. You can correct a decision here, and later runs keep it.
 
-Read `lessons/proposed/<slug>.md`. If it is accurate and the redaction is clean, **promote** it by moving the file into `lessons/` (a PR / admin step). Discard it if it is not good enough.
+Add `-- --no-llm` to collect the gaps without sorting them.
 
-Only **promoted** lessons (in `lessons/`) count toward coverage — drafts in `lessons/proposed/` do not.
+## Coverage scan and interviews
 
-## Step 6 — Re-measure (`elicit:scan`)
+This suits practical knowledge that is written nowhere.
 
-```bash
-npm run elicit:scan
-```
+1. **Measure.** This compares the wiki with `elicitation/taxonomy.yaml`, and writes `coverage.md` and `gap-ledger.md` in `elicitation/gaps/`:
 
-The newly promoted lesson now backs its taxonomy cell, so the cell flips toward **covered** and the superhuman index rises. That delta is the cycle's output.
+   ```bash
+   npm run elicit:scan
+   ```
 
-## Where the files live
+2. **Write the questions** for the 15 largest gaps (**LLM**, because of `--sharpen`). Use `--area <area>` or a gap's ID to choose others:
 
-| Path | What it is | Edited by |
-|---|---|---|
-| `elicitation/taxonomy.yaml` | The completeness spec (areas → cells). Durable, hand-authored. | Humans (rarely) |
-| `elicitation/gaps/{gap-ledger.md,gap-ledger.json,coverage.md}` | Generated by `elicit:scan`. | `elicit:scan` |
-| `elicitation/interviews/<cell>.md` | Generated questions; **humans fill in answers here**. | `elicit:guide` + humans |
-| `lessons/proposed/<slug>.md` | Synthesised draft, awaiting review. | `elicit:synthesise` |
-| `lessons/<slug>.md` | Promoted lesson the advisor reads. | Admin via PR |
+   ```bash
+   npm run elicit:guide -- --top 15 --sharpen
+   ```
 
-## Persona elicitation — testing the live advisor
+   {% hint style="warning" %}
+   This overwrites existing interview files for the same gaps, **including any answers**.
+   {% endhint %}
 
-The interview loop above finds gaps by scanning the **static wiki**. Persona elicitation finds gaps by running questions through the **real advisor answer path** — it catches cases where a page exists but the advisor still can't produce a usable answer. The two are complementary; run both.
+3. **Ask an expert** to fill in the file in `elicitation/interviews/`, on the `_Answer:_` lines. Part answers are fine. Real files, such as a runbook with secrets removed, are more useful than memory.
 
-The unit of audience is a **persona**. The taxonomy is persona-tagged (`persona:` on each area), covering four audiences:
+4. **Turn the answers into a draft lesson** (**LLM**):
 
-| Persona | Who they are | What they ask |
-|---|---|---|
-| `evaluator` | A non-technical decision-maker (government department or programme lead) deciding **whether to adopt** OpenG2P | What is it, what can/can't it do, does it fit my programme, is it mature, what does it cost, who backs it |
-| `developer` | A software developer building **against** OpenG2P | APIs, data models, module internals, extension points, integration, local setup |
-| `implementer` | An engineer with devops skills **deploying and customising** OpenG2P | Topology, Kubernetes, data layer, Helm config, integration wiring — the original taxonomy |
-| `operator` | A government administrator running the **already-deployed** system | "How do I do X" on registry / PBMS / G2P Bridge / SPAR — no devops, no concepts |
+   ```bash
+   npm run elicit:synthesise -- <file>.md
+   ```
 
-An area with no `persona:` tag defaults to `implementer`, since the original taxonomy was written entirely as deployment knowledge.
+5. **Review the draft** in `lessons/proposed/`. If it is correct and contains nothing confidential, move it to `lessons/`.
 
-Which producer suits which persona matters: `evaluator`, `developer`, and `operator` knowledge is largely **codified** (it exists in docs/code), so those run through the persona harness below and route to doc/synthesis fixes. `implementer` knowledge is heavily **tacit**, so it stays on the interview loop above.
+6. **Measure again** with `npm run elicit:scan`.
 
-To list the personas the taxonomy currently defines, pass any unknown name — the error prints them:
+{% hint style="info" %}
+The MCP server does not serve `lessons/` yet. To make an answer available to users now, add it to the documentation.
+{% endhint %}
 
-```bash
-npm run elicit:persona-generate -- list
-```
+## Test questions
 
-### Step A — generate the question bank (`elicit:persona-generate`)
+An AI plays a type of user, asks questions, and a second AI judges the answers.
 
-```bash
-npm run elicit:persona-generate -- operator --per-cell 4   # ~4 phrasings per operator cell
-npm run elicit:persona-generate -- operator --dry-run      # list cells, no LLM
-```
+| Persona | Who |
+| --- | --- |
+| `evaluator` | A decision-maker considering OpenG2P |
+| `developer` | A developer building on OpenG2P |
+| `implementer` | An engineer deploying it |
+| `operator` | An administrator using a running system |
 
-Reads the taxonomy cells for that persona and generates realistic questions in that persona's voice (one Claude CLI call per area). Writes `elicitation/personas/<persona>.json`. Because the questions derive from the taxonomy, the bank is comprehensive by construction. **Review and freeze the bank** — a stable bank is what makes it a usable regression/eval set across model changes.
+1. **Write the questions** (**LLM**). Review them, then keep them fixed, so that results can be compared over time:
 
-### Step B — run the bank through the advisor (in the advisor repo)
+   ```bash
+   npm run elicit:persona-generate -- operator
+   ```
 
-```bash
-npm run persona -- operator            # answers each question via the REAL advisor, critic judges
-```
+2. **Run them** with `npm run persona -- operator`, in the [G2P Advisor](../g2p-advisor/gap-feedback-loop.md) repository. This tests the Advisor's answers, not those of ChatGPT or Claude, and uses the Advisor's paid API key.
 
-This lives in **g2p-advisor**, not here, because it must exercise the deployed answer path. The **answerer** uses the advisor's OpenRouter model (it has to reproduce what a real user gets); the **critic** uses the Claude CLI (offline QA). Weak answers become `GapRecord`s in `data/persona-gaps/<persona>.json`. See the advisor's [Gap & feedback loop](../g2p-advisor/gap-feedback-loop.md).
-
-### Step C — triage the gaps (`elicit:triage`)
-
-```bash
-npm run elicit:triage                  # collect + classify + rollup
-npm run elicit:triage -- --no-llm      # collect + report only, skip classification
-```
-
-One pass does three things:
-
-1. **Collect** — merge every producer's gap records into one ledger, `elicitation/gaps/gap-records.json`. Idempotent: prior triage and hand edits are preserved; only evidence refreshes.
-2. **Triage** — for each untriaged gap, classify it into a **sink** (`source-fix` / `synthesis-fix` / `lesson` / `not-a-gap`) via the Claude CLI, using the retrieval trace as the key signal. Sets `sink`, `target`, `triage_rationale`.
-3. **Rollup** — write `elicitation/gaps/gap-report.md`: source-fix gaps clustered by area into **proposed Documentation-epic stories**, synthesis-fixes as no-ticket prompt tweaks, lessons separately.
-
-**Filing the Jira stories is manual by design** — the rollup proposes them; a human reviews the report and files them, because creating tickets is an external action. The `sink` in `gap-records.json` is hand-editable; a re-run keeps your overrides.
-
-### Where the persona/triage files live
-
-| Path | What it is | Written by |
-|---|---|---|
-| `elicitation/personas/<persona>.json` | Generated question bank (freeze after review). | `elicit:persona-generate` |
-| `elicitation/gaps/gap-records.json` | Unified gap ledger (durable, hand-editable). | `elicit:triage` |
-| `elicitation/gaps/gap-report.md` | Triage report — Jira proposal + prompt-fix list + lessons. | `elicit:triage` |
-| `data/persona-gaps/<persona>.json` (advisor) | Raw gap records from a persona run. | advisor `npm run persona` |
-
-## See also
-
-* [Concept — WikiLLM § Elicitation](concept.md#elicitation-knowing-what-you-dont-know) — the ideas behind the loop, including the two-producers/three-sinks model.
-* [G2P Advisor — Gap & feedback loop](../g2p-advisor/gap-feedback-loop.md) — the persona harness and answer feedback, from the advisor side.
-* [Scripts § When something changes](scripts.md#when-something-changes--what-to-run) — how elicitation fits with the ingest/synthesis commands.
+3. [Sort the gaps](#sort-the-gaps).

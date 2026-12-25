@@ -2,7 +2,7 @@
 
 How the Advisor feeds knowledge gaps back into the documentation. The Advisor is a *viewer* on the wiki; when it can't answer something well, that's a signal to improve the underlying knowledge. This page covers the two ways gaps are discovered on the Advisor side and how they flow to the wiki's triage pipeline.
 
-For the wiki side of the same pipeline (generating question banks and triaging gaps into sinks), see [WikiLLM — Elicitation § Persona elicitation](../g2p-wikillm/elicitation.md#persona-elicitation--testing-the-live-advisor).
+For the wiki side of the same pipeline (generating question banks and triaging gaps into sinks), see [WikiLLM — Elicitation § Test questions](../g2p-wikillm/elicitation.md#test-questions).
 
 ## Two gap producers on the Advisor
 
@@ -42,5 +42,5 @@ Gap records from both producers are collected and triaged by the wiki's `elicit:
 ## Related
 
 * [WikiLLM — Elicitation Guide](../g2p-wikillm/elicitation.md) — question-bank generation and triage.
-* [WikiLLM — Concept § Two producers, one ledger](../g2p-wikillm/concept.md#elicitation-knowing-what-you-dont-know) — the ideas behind it.
+* [WikiLLM — Concept § Knowing what is missing](../g2p-wikillm/concept.md#knowing-what-is-missing) — the ideas behind it.
 * [Roadmap](roadmap.md) — status of the feedback UI and related work.
