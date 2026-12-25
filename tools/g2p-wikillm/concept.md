@@ -23,7 +23,7 @@ This also keeps the wiki stable. A new column in a table does not make a page wr
 
 ## How pages are found
 
-AI tools search the wiki through the [MCP server](../mcp-server/README.md). The search combines keywords with meaning, so that a question finds the right page even in different words. It searches the written pages, not fragments of the raw sources. The original sources can also be read when exact text is needed.
+AI tools search the wiki through the [MCP server](../mcp-server/README.md). The search combines keywords with meaning, so that a question finds the right page even in different words. It searches the written pages, not fragments of the raw sources. The original sources can also be read when exact text is needed. See [Architecture](architecture.md#how-a-search-works).
 
 ## Knowing what is missing
 

@@ -884,6 +884,7 @@
 * [G2P WikiLLM](tools/g2p-wikillm/README.md)
   * [Updating the wiki](tools/g2p-wikillm/updating.md)
   * [Concept](tools/g2p-wikillm/concept.md)
+  * [Architecture](tools/g2p-wikillm/architecture.md)
   * [Design](tools/g2p-wikillm/design.md)
   * [Scripts](tools/g2p-wikillm/scripts.md)
   * [Elicitation](tools/g2p-wikillm/elicitation.md)

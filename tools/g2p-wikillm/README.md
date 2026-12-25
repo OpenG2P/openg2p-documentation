@@ -32,6 +32,7 @@ The answer to a real question is often spread over several documents and reposit
 
 * [Updating the wiki](updating.md): **the regular task**, step by step.
 * [Concept](concept.md): the ideas behind the wiki.
+* [Architecture](architecture.md): how search works, and where AI is used.
 * [Design](design.md): sources, folders, page types and rules.
 * [Scripts](scripts.md): every command and setting.
 * [Elicitation](elicitation.md): finding and filling knowledge gaps.

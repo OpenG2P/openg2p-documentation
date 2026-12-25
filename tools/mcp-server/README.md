@@ -38,7 +38,7 @@ flowchart LR
 3. The server returns the content with links to the documentation or code.
 4. The AI tool writes the answer.
 
-**The server does not write answers.** It holds no AI model that does so, and only provides content. The quality of the wording and reasoning depends on the AI tool and the model you choose.
+**The server does not write answers.** It holds no AI model that does so, and only provides content. The quality of the wording and reasoning depends on the AI tool and the model you choose. The server uses no AI API, so it has no AI costs. See [Architecture](../g2p-wikillm/architecture.md#ai-costs).
 
 ## What it offers
 
