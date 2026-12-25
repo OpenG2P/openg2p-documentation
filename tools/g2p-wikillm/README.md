@@ -1,8 +1,13 @@
+---
+hidden: true
+noIndex: true
+---
+
 # G2P WikiLLM
 
 The OpenG2P knowledge base for AI tools: a set of linked markdown pages, written by an LLM from OpenG2P's documentation, code and website, and checked automatically.
 
-Partners use it through the [OpenG2P MCP Server](mcp-server/README.md), from ChatGPT, Claude and other AI tools. The [G2P Advisor](../g2p-advisor/README.md) web app also reads it; that app is not being developed at present.
+Partners use it through the [OpenG2P MCP Server](mcp-server/), from ChatGPT, Claude and other AI tools. The [G2P Advisor](../g2p-advisor/) web app also reads it; that app is not being developed at present.
 
 These pages are for the team that maintains the wiki. The repository is [github.com/OpenG2P/g2p-wiki](https://github.com/OpenG2P/g2p-wiki).
 
@@ -38,7 +43,7 @@ The answer to a real question is often spread over several documents and reposit
 * [Elicitation](elicitation.md): finding and filling knowledge gaps.
 * [Roadmap](roadmap.md): what is still to be done.
 
-For the server itself, see [MCP Server](mcp-server/README.md) and its [Deployment](mcp-server/deployment.md).
+For the server itself, see [MCP Server](mcp-server/) and its [Deployment](mcp-server/deployment.md).
 
 ## Editing rules
 
