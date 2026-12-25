@@ -88,7 +88,7 @@ Then ask your AI tool, in a new chat, about something that changed. Users do not
 | A **documentation section** should be added or removed | Edit `include_sections:` in `raw/MANIFEST.yaml`, then run the update |
 | A **workflow** | Edit it in `workflows/`, and push. No update is needed |
 | **CLAUDE.md,** the page rules | All repository pages are rewritten in the next update, except for changes inside `<!-- tools-only -->` blocks |
-| The **MCP server** code or chart | Push, then [upgrade the server](../mcp-server/deployment.md#the-server) |
+| The **MCP server** code or chart | Push, then [upgrade the server](mcp-server/deployment.md#the-server) |
 
 ## Problems
 

@@ -39,7 +39,7 @@ They are separate so that a wiki update needs only a restart, not a new release 
 
 ## Prerequisites
 
-* The [OpenG2P commons](../../deployment/openg2p-commons-helm-chart.md), with Keycloak (`commons-keycloak`), in the **same namespace**.
+* The [OpenG2P commons](../../../deployment/openg2p-commons-helm-chart.md), with Keycloak (`commons-keycloak`), in the **same namespace**.
 * Istio, with a gateway that serves the MCP hostname over HTTPS.
 * About 512 MiB of memory for the pod (limit 1.5 GiB).
 * **DNS names for the MCP server and for Keycloak.** ChatGPT and Claude on the web connect from their providers' servers, so both names must be reachable **from the internet**. Claude Code runs on the user's computer, so it also works over a VPN.
@@ -192,7 +192,7 @@ See the latest calls:
 kubectl -n <namespace> exec deploy/mcp-server -c mcp-server -- tail -n 20 /data/mcp-calls.jsonl
 ```
 
-Users' questions can contain confidential details, so treat these files as private. The wiki team can [turn them into a list of content gaps](../g2p-wikillm/elicitation.md#gaps-from-real-use).
+Users' questions can contain confidential details, so treat these files as private. The wiki team can [turn them into a list of content gaps](../elicitation.md#gaps-from-real-use).
 
 ## Problems
 

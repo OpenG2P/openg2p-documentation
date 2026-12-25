@@ -1,6 +1,6 @@
 # Architecture
 
-How the wiki and the [MCP server](../mcp-server/README.md) work together, and where AI is used.
+How the wiki and the [MCP server](mcp-server/README.md) work together, and where AI is used.
 
 ## Where AI is used
 

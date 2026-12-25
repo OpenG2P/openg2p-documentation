@@ -102,3 +102,8 @@ redirects:
   products/open-agri-stack/registries/livestock-registry/deployment: products/registry/livestock-registry/deployment/README.md
   products/open-agri-stack/registries/livestock-registry/deployment/rancher: products/registry/livestock-registry/deployment/rancher.md
   products/open-agri-stack/registries/livestock-registry/versions: products/registry/livestock-registry/versions.md
+  tools/mcp-server: tools/g2p-wikillm/mcp-server/README.md
+  tools/mcp-server/connect-chatgpt: tools/g2p-wikillm/mcp-server/connect-chatgpt.md
+  tools/mcp-server/connect-claude: tools/g2p-wikillm/mcp-server/connect-claude.md
+  tools/mcp-server/using: tools/g2p-wikillm/mcp-server/using.md
+  tools/mcp-server/deployment: tools/g2p-wikillm/mcp-server/deployment.md
