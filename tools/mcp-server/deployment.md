@@ -136,7 +136,7 @@ After sign-in, Keycloak returns only to addresses listed under **Valid redirect 
 | Claude, web and Desktop | `https://claude.ai/api/mcp/auth_callback`, `https://claude.com/api/mcp/auth_callback` |
 | Tools on the user's computer | `http://localhost/*`, `http://127.0.0.1/*` |
 
-If ChatGPT's addresses are missing, the server was installed with an older chart. Upgrade it, or add them in Keycloak.
+The chart sets these addresses only when it first creates the client. If one is missing later, add it in Keycloak: **Clients** → `openg2p-mcp` → **Settings** → **Valid redirect URIs**. Upgrading the chart does not add it, and does not remove addresses that you added.
 
 {% hint style="info" %}
 AI tools must use the client `openg2p-mcp`. Do not enable dynamic client registration for them. A client that registers itself would lack the role and audience that the server checks.

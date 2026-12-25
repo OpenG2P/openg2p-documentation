@@ -10,7 +10,7 @@ First [connect ChatGPT](connect-chatgpt.md) or [connect Claude](connect-claude.m
 
 | Tool | How |
 | --- | --- |
-| **ChatGPT** | Type `@`, select **openg2p**, then write your question. For follow-up questions in the same chat, you usually don't need to repeat it |
+| **ChatGPT** | Type `@`, select **openg2p**, then write your question. The selection applies to that message only, so **select it again for each follow-up question** |
 | **Claude, web and Desktop** | Select **+** → **Connectors**, turn **openg2p** on, then ask. Naming it in the question ("using openg2p") makes its use more certain |
 | **Claude Code** | Just ask, and name openg2p if needed. Workflows are also slash commands: type `/mcp__openg2p__` to see them |
 
@@ -37,21 +37,17 @@ The examples below use ChatGPT's `@openg2p`. In Claude, write "using openg2p" in
 * **Ask for links,** and open them before relying on an answer.
 * **Start a new chat** for a new topic.
 
-Selecting openg2p does not stop the AI tool from adding its own knowledge. The server asks it to mark such parts "Outside the OpenG2P wiki". To be stricter, say so:
-
-> @openg2p Using only the OpenG2P wiki, what does OpenG2P cost?
-
-If the wiki has no answer, the tool should tell you so.
-
 ## Run a workflow
 
-Describe what you want, and the AI tool should pick the matching workflow:
+ChatGPT and Claude on the web have no special syntax for workflows. After `@openg2p`, you have three ways to use one:
 
-> @openg2p Create a 2-day training programme for government IT staff on deploying the Registry.
+| Way | Example |
+| --- | --- |
+| **Name it.** The most reliable way | "@openg2p Use the **tutor** workflow to teach me change requests" |
+| **Describe the task.** The AI tool usually picks the matching workflow, but not always | "@openg2p Create a 2-day training programme on deploying the Registry" |
+| **Ask what is available** | "@openg2p List your workflows" |
 
-Naming the workflow is more reliable:
-
-> @openg2p Use the requirements-analysis workflow on the attached document.
+These are the workflows:
 
 | Workflow | Example | Have ready |
 | --- | --- | --- |
@@ -60,11 +56,7 @@ Naming the workflow is more reliable:
 | `design-training-program` | "Design a 2-day training on deployment" | Audience, their skills, group size, lab facilities |
 | `tutor` | "Teach me how change requests work" | What you already know |
 
-In Claude Code, you can also type `/mcp__openg2p__tutor` followed by the topic.
-
-To see what is available:
-
-> @openg2p List your workflows.
+Claude Code does have a syntax: type `/mcp__openg2p__tutor`, followed by the topic.
 
 A workflow may ask you questions first. You can ask for things that it does not cover. The tool should then tell you which parts go beyond OpenG2P's method or sources.
 
@@ -77,6 +69,23 @@ Your feedback goes to the OpenG2P team and is used to improve the wiki. Say it i
 > @openg2p The wiki doesn't cover this. Please report it as a gap.
 
 Do not include personal or confidential details.
+
+## Check where an answer came from
+
+Selecting openg2p makes the wiki available to the AI tool. It does not stop the tool from also using the web or its own general knowledge. To find out what it used:
+
+1. **Look for the tool call in the chat.** An answer that used the wiki has at least one call to an openg2p tool, such as `search_wiki`, `get_page` or `get_workflow`. If your AI tool shows its calls, expand one to see what was sent and returned. How calls are shown differs between tools and plans, and changes over time.
+2. **Look for a web search.** In ChatGPT, a **Sources** button, or **•••** → **View sources**, lists the web pages that were used.
+3. **Ask for the wiki only:**
+
+   > @openg2p Use only the OpenG2P wiki, and don't search the web. Give a link for each point, and say if the wiki doesn't cover it.
+
+4. **Ask the team that runs the server.** The server [logs every call](deployment.md#usage-logs-and-feedback). This is the only certain proof that it was used.
+
+{% hint style="info" %}
+* **A link to docs.openg2p.org is not proof.** A web search can find the same page.
+* **A tool call does not prove every sentence.** The AI tool may add its own knowledge. The server asks it to mark such parts "Outside the OpenG2P wiki", but cannot enforce this.
+{% endhint %}
 
 ## Check important answers
 
