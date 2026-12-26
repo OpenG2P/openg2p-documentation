@@ -1,58 +1,102 @@
 ---
-description: Add the OpenG2P MCP Server to Claude on the web, Claude Desktop and Claude Code
+description: Add the OpenG2P MCP Server to Claude on the web, the Claude desktop app and Claude Code
 ---
 
 # Connect Claude
 
-## Before you start
+**You add OpenG2P to your Claude account once, on the Claude website.** It then works everywhere you use that account:
 
-* **An OpenG2P partner account:** the username and password given to you by the team that runs the server.
-* **The server address:** `https://<mcp-host>/mcp`, from the same team.
+| Where you use Claude | What to do |
+| --- | --- |
+| **Website** (claude.ai) | [Step 1](#step-1-add-openg2p-to-your-claude-account) and [Step 2](#step-2-sign-in-to-openg2p) |
+| **Desktop app, Chat** | Nothing more. Use the same Claude account |
+| **Desktop app, Code** | Nothing more, for sessions that run on your computer |
+| **Claude Code in a terminal** (CLI) | Nothing more, if you signed in to it with the same Claude account. Otherwise see [Claude Code without a connector](#claude-code-without-a-connector) |
 
-The client ID is `openg2p-mcp`. There is no client secret.
+## What you need
 
-## Claude on the web and Claude Desktop
+You need two different things, and they are easy to confuse:
 
-Claude calls these connections **connectors**. The same connector works on the web and in the desktop app.
-
-| Your plan | Who adds the connector | Where |
+| | What it is | Who has it |
 | --- | --- | --- |
-| Free, Pro, Max | You | [claude.ai/customize/connectors](https://claude.ai/customize/connectors) → **+ Add** → **Add custom connector** |
-| Team, Enterprise | An owner, once for everyone | **Organization settings** → **Connectors** → **Add** → **Custom** → **Web** |
+| **Client ID:** `openg2p-mcp` | Tells the server which **application** is connecting. It is not secret, and gives no access by itself | The same for everyone. It has no client secret |
+| **OpenG2P account:** a username and password | Tells the server **who you are** | One for each person. The team that runs the server [creates it in Keycloak](deployment.md#add-users) |
 
-1. Enter the server URL, including `/mcp`, and select **Continue**.
-2. Name it `openg2p`.
-3. For the sign-in method, choose **OAuth**, then **Your own OAuth client**.
-4. Enter the client ID `openg2p-mcp`, leave the secret empty, and select **Add**.
-5. Select **Connect**, and sign in with your OpenG2P partner account. On Team and Enterprise plans, each member does this step.
+You also need the **server address**, `https://<mcp-host>/mcp`, from the same team.
+
+Your OpenG2P account is separate from your Claude account.
+
+## Which menu to use
+
+Claude has several menus with similar names. **You only need Connectors.**
+
+| Menu | What it is | Needed for OpenG2P |
+| --- | --- | --- |
+| **Connectors** | Links Claude to an online service, such as this server | **Yes** |
+| **Plugins** | Packages of extra skills and tools for Claude. ChatGPT uses the word "plugin" for what Claude calls a connector | No |
+| **Desktop app** or **Developer** settings, and the file `claude_desktop_config.json` | Settings of the app itself, and servers that run on your own computer | No |
+
+## Step 1: Add OpenG2P to your Claude account
+
+Do this in a web browser.
+
+**On a Free, Pro or Max plan,** you do it yourself:
+
+1. Open [claude.ai/customize/connectors](https://claude.ai/customize/connectors).
+2. Select **+ Add**, then **Add custom connector**. In some versions, this is **Add** → **Custom** → **Web**.
+3. Enter the name `openg2p` and the server address, including `/mcp`. Select **Continue**.
+4. For the sign-in method, choose **OAuth**.
+5. Under OAuth, choose **Your own OAuth client**. Do not choose the automatic or recommended option.
+6. Enter the client ID `openg2p-mcp`. Leave the client secret **empty**.
+7. Select **Add**.
+
+A Free plan allows only one custom connector.
+
+**On a Team or Enterprise plan,** an owner does it once for everyone. Open [Organization settings → Connectors](https://claude.ai/admin-settings/connectors), select **Add** → **Custom** → **Web**, then follow steps 3 to 7. Everyone else starts at Step 2.
 
 {% hint style="info" %}
-Labels change from time to time. If yours differ, check [Claude's guide](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp).
+Claude's labels change from time to time. If yours differ, choose the nearest match, or check [Claude's guide](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp). To correct a mistake, remove the connector and add it again.
 {% endhint %}
 
-## Claude Code
+## Step 2: Sign in to OpenG2P
 
-Add the server:
+Each person does this once:
 
-```bash
-claude mcp add --transport http --scope user --client-id openg2p-mcp openg2p https://<mcp-host>/mcp
-```
+1. Open [claude.ai/customize/connectors](https://claude.ai/customize/connectors), and find **openg2p**.
+2. Select **Connect**. The OpenG2P sign-in page opens.
+3. Enter your **OpenG2P** username and password, not your Claude ones.
 
-Sign in, which opens your browser:
+## Step 3: Use it
 
-```bash
-claude mcp login openg2p
-```
+| Where | How |
+| --- | --- |
+| **Website** and **Desktop app, Chat** | Start a new chat. Select **+** below the message box → **Connectors**, and turn **openg2p** on |
+| **Desktop app, Code** | Start a new session on your computer. Select **+** next to the message box → **Connectors**, and check that **openg2p** is there |
+| **Claude Code in a terminal** | Start `claude`, type `/mcp`, and check that **openg2p** is connected |
 
-`--scope user` makes the server available in all your projects. Inside Claude Code, `/mcp` shows whether it is connected.
+If the desktop app or terminal was already open, restart it first.
 
-## Test it
-
-Start a new chat. On the web or in Desktop, select **+** → **Connectors** and make sure **openg2p** is on. Then ask:
+Then ask:
 
 > Using openg2p, what is the OpenG2P Registry Platform? Give links.
 
 The answer should contain links to `docs.openg2p.org` or `github.com/OpenG2P`. Next, see [Using OpenG2P in your AI tool](using.md).
+
+## Claude Code without a connector
+
+Use this only if you did not add the connector, or if you use Claude Code with an API key instead of a Claude account. It also works for the desktop app's Code tab on the same computer, but not for the website or Chat.
+
+1. Add the server:
+
+   ```bash
+   claude mcp add --transport http --scope user --client-id openg2p-mcp openg2p https://<mcp-host>/mcp
+   ```
+
+2. Sign in with your OpenG2P account. This opens your browser:
+
+   ```bash
+   claude mcp login openg2p
+   ```
 
 ## Other tools
 
@@ -65,4 +109,6 @@ Cursor, VS Code and other tools that support remote MCP servers with OAuth sign-
 | Registration fails, or "Host not trusted" | Claude tried to register its own client. Choose your own OAuth client, and enter the client ID |
 | Sign-in fails with "Invalid redirect uri" | Ask the team that runs the server to check [the redirect addresses](deployment.md#sign-in-addresses) |
 | Sign-in works, but access is refused (403) | Your account lacks the `MCP_PARTNER` role. Ask the team that runs the server |
+| You are asked to sign in, but have no OpenG2P account | Ask the team that runs the server to create one. The client ID is not a login |
+| openg2p is missing in the desktop app or terminal | Check that you use the same Claude account there, then restart it |
 | Claude answers without using openg2p | Check that the connector is on for this chat, and name it in your question |

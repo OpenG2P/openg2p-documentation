@@ -36,6 +36,8 @@ ChatGPT's screens change often. If a label below differs from what you see, look
 | Authorization URL | `https://<keycloak-host>/realms/mcp-partners/protocol/openid-connect/auth` |
 | Token URL | `https://<keycloak-host>/realms/mcp-partners/protocol/openid-connect/token` |
 
+The client ID only tells the server which application is connecting. It is the same for everyone, and is not a login. **Each person also needs their own OpenG2P account.**
+
 When it is connected, the plugin's page lists tools such as `search_wiki` and `get_page`.
 
 ## Install and sign in
