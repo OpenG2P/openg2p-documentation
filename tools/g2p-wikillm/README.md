@@ -1,6 +1,5 @@
 ---
-hidden: true
-noIndex: true
+noRobotsIndex: true
 ---
 
 # G2P WikiLLM
