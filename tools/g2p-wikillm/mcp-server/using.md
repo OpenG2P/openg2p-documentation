@@ -60,6 +60,8 @@ Claude Code does have a syntax: type `/mcp__openg2p__tutor`, followed by the top
 
 A workflow may ask you questions first. You can ask for things that it does not cover. The tool should then tell you which parts go beyond OpenG2P's method or sources.
 
+At the end, the AI tool should add a short note to the chat that names the workflow, says what it did differently from the method, and lists what does not come from OpenG2P sources. This is the AI tool's own account, so it can be incomplete. It then asks once for your feedback.
+
 ## Give feedback
 
 Your feedback goes to the OpenG2P team and is used to improve the wiki. Say it in the chat:
