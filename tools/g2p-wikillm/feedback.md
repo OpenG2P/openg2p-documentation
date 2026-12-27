@@ -26,15 +26,29 @@ These are plain files, not a database. **Nobody is notified when feedback arrive
 
 ## Step 1: Copy the files
 
-You need access to the cluster. In the `tools/` folder of g2p-wiki:
+You need access to the cluster with `kubectl`. Run these commands in the **root folder of your local g2p-wiki repository**.
+
+Set the namespace of the MCP server:
 
 ```bash
-mkdir -p ../mcp-server/data && for f in calls gaps feedback; do kubectl -n <namespace> exec deploy/mcp-server -c mcp-server -- sh -c "cat /data/mcp-$f.jsonl 2>/dev/null || true" > ../mcp-server/data/mcp-$f.jsonl; done
+NS='<namespace>'
+```
+
+Copy the files, in the same terminal:
+
+```bash
+mkdir -p mcp-server/data && for f in calls gaps feedback; do kubectl -n "$NS" exec deploy/mcp-server -c mcp-server -- sh -c "cat /data/mcp-$f.jsonl 2>/dev/null || true" > "mcp-server/data/mcp-$f.jsonl"; done
 ```
 
 This replaces earlier copies on your computer. The files on the server stay as they are.
 
 ## Step 2: Make the list of problems
+
+Run the commands in this step and the next in the **`tools/` folder**:
+
+```bash
+cd tools
+```
 
 Look at the list first. This writes nothing:
 
