@@ -4,13 +4,13 @@ description: Add the OpenG2P MCP Server to Claude on the web, the Claude desktop
 
 # Connect Claude
 
-**You add OpenG2P to your Claude account once, on the Claude website.** It then works everywhere you use that account:
+**You add OpenG2P to your Claude account once, on the Claude website or in the desktop app.** It then works everywhere you use that account:
 
 | Where you use Claude | What to do |
 | --- | --- |
 | **Website** (claude.ai) | [Step 1](#step-1-add-openg2p-to-your-claude-account) and [Step 2](#step-2-sign-in-to-openg2p) |
-| **Desktop app, Chat** | Nothing more. Use the same Claude account |
-| **Desktop app, Code** | Nothing more, for sessions that run on your computer |
+| **Desktop app, Chat** | Nothing more, if you did this on the website with the same Claude account. You can also do Step 1 here |
+| **Desktop app, Code** | The same as Chat, for sessions that run on your computer |
 | **Claude Code in a terminal** (CLI) | Nothing more, if you signed in to it with the same Claude account. Otherwise see [Claude Code without a connector](#claude-code-without-a-connector) |
 
 ## What you need
@@ -28,22 +28,24 @@ Your OpenG2P account is separate from your Claude account.
 
 ## Which menu to use
 
-Claude has several menus with similar names. **You only need Connectors.**
+Claude has several menus with similar names. **You are looking for "Add custom connector".**
 
-| Menu | What it is | Needed for OpenG2P |
+| Name | What it is | Needed for OpenG2P |
 | --- | --- | --- |
-| **Connectors** | Links Claude to an online service, such as this server | **Yes** |
-| **Plugins** | Packages of extra skills and tools for Claude. ChatGPT uses the word "plugin" for what Claude calls a connector | No |
+| **Connector** | A link from Claude to an online service, such as this server | **Yes** |
+| **Plugins** | In the desktop app's settings, the page where you add connectors. A plugin itself is a package of extra skills and tools for Claude | Only to reach **Add custom connector** in the desktop app |
 | **Desktop app** or **Developer** settings, and the file `claude_desktop_config.json` | Settings of the app itself, and servers that run on your own computer | No |
+
+ChatGPT uses the word "plugin" for what Claude calls a connector.
 
 ## Step 1: Add OpenG2P to your Claude account
 
-Do this in a web browser.
-
 **On a Free, Pro or Max plan,** you do it yourself:
 
-1. Open [claude.ai/customize/connectors](https://claude.ai/customize/connectors).
-2. Select **+ Add**, then **Add custom connector**. In some versions, this is **Add** → **Custom** → **Web**.
+1. Open the page for adding a connector:
+   * **Website:** open [claude.ai/customize/connectors](https://claude.ai/customize/connectors), and select **+ Add**.
+   * **Desktop app:** open **Settings** → **Plugins** → **Find and add more plugins**, and select **Add**.
+2. Select **Add custom connector**. In some versions of the website, this is **Custom** → **Web**.
 3. Enter the name `openg2p` and the server address, including `/mcp`. Select **Continue**.
 4. For the sign-in method, choose **OAuth**.
 5. Under OAuth, choose **Your own OAuth client**. Do not choose the automatic or recommended option.
@@ -62,7 +64,7 @@ Claude's labels change from time to time. If yours differ, choose the nearest ma
 
 Each person does this once:
 
-1. Open [claude.ai/customize/connectors](https://claude.ai/customize/connectors), and find **openg2p**.
+1. Find **openg2p** in your list of connectors, for example at [claude.ai/customize/connectors](https://claude.ai/customize/connectors).
 2. Select **Connect**. The OpenG2P sign-in page opens.
 3. Enter your **OpenG2P** username and password, not your Claude ones.
 
