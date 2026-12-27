@@ -7,7 +7,7 @@ description: >-
 # Deployment
 
 {% hint style="info" %}
-**New home: GitLab.** **`national-social-registry`** is now developed at [github.com/OpenG2P/national-social-registry](https://github.com/OpenG2P/national-social-registry).
+**Source code:** [github.com/OpenG2P/national-social-registry](https://github.com/OpenG2P/national-social-registry)
 {% endhint %}
 
 The National Social Registry is **not** a registry built from scratch. It is a thin **extension** of the [OpenG2P Registry Platform](../../registry/extension/README.md), which publishes the runnable Docker images and the `openg2p-registry` Helm chart. This repository adds only the NSR domain on top.
@@ -37,7 +37,7 @@ The platform version is **pinned in two places that move together**: `RP_VERSION
 | Artifact | Location |
 |---|---|
 | Source | [`openg2p/registry/national-social-registry`](https://github.com/OpenG2P/national-social-registry) |
-| Helm chart | [`helm/openg2p-nsr`](https://github.com/OpenG2P/national-social-registry/tree/develop/helm/openg2p-nsr), published to the `openg2p/charts` GitLab Helm registry |
+| Helm chart | [`helm/openg2p-nsr`](https://github.com/OpenG2P/national-social-registry/tree/develop/helm/openg2p-nsr), published to the [OpenG2P Helm repository](https://openg2p.github.io/openg2p-helm) |
 | Docker images | `openg2p/openg2p-nsr-<name>` |
 | Versions & changelog | [openg2p-packaging/national-social-registry/CHANGELOG](https://openg2p.github.io/openg2p-packaging/national-social-registry/CHANGELOG) — see [Versions](../versions/README.md) |
 

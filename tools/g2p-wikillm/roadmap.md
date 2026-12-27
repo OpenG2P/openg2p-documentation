@@ -8,7 +8,6 @@ Someone runs [the update](updating.md) by hand today. The plan is a scheduled ru
 
 ## Content
 
-* **Missing playbooks.** Only the Registry has an implementation playbook, and its page has been removed from the documentation. Decide whether to update it or replace it.
 * **Expert knowledge.** Interview guides exist, but the answers have not been collected and turned into lessons. The MCP server does not serve lessons yet.
 * **Broken links in the documentation.** Some links to code point to files that have moved, mainly for PBMS. The wiki repeats them.
 * **Google Sheets with several tabs.** Only the first tab is read, so detailed test results are missing.

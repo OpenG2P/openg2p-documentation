@@ -53,7 +53,6 @@ The AI tool chooses these by itself. You do not need to name them.
 | `list_pages` | Lists the pages of one type, for example every repository |
 | `grep_wiki` | Finds an exact term, such as a configuration key or an error message |
 | `read_source` | Reads the original document or repository file behind a page |
-| `get_playbook_phase` | Reads one phase of the registry implementation playbook |
 | `list_workflows`, `get_workflow` | Lists the workflows, or gets one to follow |
 | `report_gap` | Tells the OpenG2P team that the wiki lacks something |
 | `submit_feedback` | Sends feedback on an answer to the OpenG2P team |

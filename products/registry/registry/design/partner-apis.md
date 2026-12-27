@@ -5,7 +5,7 @@ description: Design of the Partner API surface for external system integration
 # Partner APIs
 
 {% hint style="info" %}
-**New home: GitLab.** **`national-social-registry`** is now developed at [github.com/OpenG2P/national-social-registry](https://github.com/OpenG2P/national-social-registry).
+**Source code:** [github.com/OpenG2P/national-social-registry](https://github.com/OpenG2P/national-social-registry)
 {% endhint %}
 
 ## Overview

@@ -167,9 +167,9 @@ publish at the same moment race; the job retries five times and can still lose. 
 is half-published: re-run the failed job (`gh run rerun <run-id> --failed`). When tagging
 several repositories, push the tags about 90 seconds apart.
 
-**Tag pushed with the wrong notes?** Don't re-tag. Edit the Release description and
-re-run the pipeline — see
-[Editing release notes later](changelogs.md#editing-release-notes-later-without-moving-the-tag-gitlab).
+**Tag pushed with the wrong notes?** Don't re-tag. Put the corrected notes in a
+GitHub Release for the tag and re-run the workflow — see
+[Editing release notes later](changelogs.md#editing-release-notes-later-without-moving-the-tag).
 
 ## Related
 

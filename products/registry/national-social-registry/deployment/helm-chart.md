@@ -7,10 +7,10 @@ description: >-
 # Helm chart
 
 {% hint style="info" %}
-**New home: GitLab.** **`national-social-registry`** is now developed at [github.com/OpenG2P/national-social-registry](https://github.com/OpenG2P/national-social-registry).
+**Source code:** [github.com/OpenG2P/national-social-registry](https://github.com/OpenG2P/national-social-registry)
 {% endhint %}
 
-The National Social Registry is deployed by **`openg2p-nsr`** ([`helm/openg2p-nsr`](https://github.com/OpenG2P/national-social-registry/tree/develop/helm/openg2p-nsr)), published to the `openg2p/charts` GitLab Helm registry.
+The National Social Registry is deployed by **`openg2p-nsr`** ([`helm/openg2p-nsr`](https://github.com/OpenG2P/national-social-registry/tree/develop/helm/openg2p-nsr)), published to the [OpenG2P Helm repository](https://openg2p.github.io/openg2p-helm).
 
 The chart declares the platform chart as a **pinned dependency** and supplies a values overlay. It owns **no service templates** — every API, worker, job and ingress comes from the subchart — but it does carry a few templates of its own for things the platform has no concept of (see [What this chart owns](#what-this-chart-owns)):
 

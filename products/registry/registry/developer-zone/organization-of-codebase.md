@@ -1,9 +1,7 @@
 # Organization of Codebase
 
 {% hint style="info" %}
-**New home: GitLab.** **`registry-platform`** is now developed at [github.com/OpenG2P/registry-platform](https://github.com/OpenG2P/registry-platform).
-
-Any `github.com` links on this page refer to the **earlier GitHub repository**, which is now read-only. They are kept so that references to previous versions keep working.
+**Source code:** [github.com/OpenG2P/registry-platform](https://github.com/OpenG2P/registry-platform)
 {% endhint %}
 
 {% hint style="warning" %}

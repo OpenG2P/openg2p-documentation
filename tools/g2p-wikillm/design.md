@@ -39,7 +39,6 @@ g2p-wiki/
 │   ├── comparisons/   # how related parts differ and fit together
 │   ├── sources/       # one page per document
 │   ├── flows/         # one process, followed across components
-│   ├── playbooks/     # phased implementation guides
 │   ├── index.md       # list of all pages
 │   ├── contradictions.md
 │   └── research-queue.md
@@ -60,9 +59,6 @@ g2p-wiki/
 | **Comparison** | Several related components | How they fit together, distinctions, open questions |
 | **Source** | One document | Summary, key claims, terminology, links in the source |
 | **Flow** | A request or event across components | Trigger, steps, failure modes |
-| **Playbook** | An implementation guide, by phase | Discovery items, activities, checks |
-
-Playbooks are copied word for word from the documentation, not written by the LLM. If a playbook's document is removed, the wiki keeps its last copy.
 
 ## Two files that look alike
 

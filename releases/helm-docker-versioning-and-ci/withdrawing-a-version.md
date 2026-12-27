@@ -5,7 +5,7 @@ description: Delete a published develop build (chart + images) and record it in 
 # Withdrawing a version
 
 Sometimes a published **develop build** has to go — it piles up in Rancher, or it is
-simply bad and nobody should install it. There is a button for that on both forges.
+simply bad and nobody should install it. There is a button for that.
 
 {% hint style="danger" %}
 **Only `0.0.0-develop.N` can be withdrawn, and it cannot be undone.**
@@ -30,7 +30,7 @@ The changelog **page is kept on purpose**. Each develop page says *"changes sinc
 record of what it contained is exactly what you want to keep. Withdrawing removes the
 **artifact**, not the history — the same idea as a "yank" on npm or PyPI.
 
-## Run it — GitHub
+## Run it
 
 **`openg2p-packaging` → Actions → "Withdraw versions" → Run workflow.**
 
@@ -44,15 +44,6 @@ record of what it contained is exactly what you want to keep. Withdrawing remove
 | **delete_images** | also delete the image tags (default on) |
 | **dry_run** | **on by default** — shows what would go, changes nothing |
 | **confirm** | to actually delete: retype the version (`single`) or `DELETE` |
-
-## Run it — GitLab
-
-**`openg2p/packaging` → Build → Pipelines → Run pipeline**, set `WITHDRAW_PROJECT`
-(e.g. `openg2p/consent-manager`), `CHART`, `MODE`, `REASON`, then start the manual
-**withdraw** job. Same fields, same rules, same scripts.
-
-The job only appears when `WITHDRAW_PROJECT` is set, so an ordinary pipeline run on
-that project can never delete anything.
 
 ## The two-step flow
 
@@ -94,13 +85,11 @@ git commit --allow-empty -m "G2P-XXXX Rebuild after withdrawal"
 
 ## Credentials
 
-Both buttons live in the packaging projects on purpose: they need tokens that can
+The button lives in the packaging repo on purpose: it needs tokens that can
 **delete** artifacts, and those belong in one place rather than in every service repo.
 
-* **GitHub** — `OPENG2P_BOT_GITHUB_PAT` (helm repo + catalogue) and a Docker Hub token
-  with delete rights (`DOCKERHUB_DELETE_TOKEN`, falling back to `docker_hub_token`).
-* **GitLab** — `WITHDRAW_TOKEN`, a group access token with `api` scope (registry
-  delete, package delete, and write on the catalogue).
+It uses `OPENG2P_BOT_GITHUB_PAT` (helm repo + catalogue) and a Docker Hub token
+with delete rights (`DOCKERHUB_DELETE_TOKEN`, falling back to `docker_hub_token`).
 
 ## Related
 

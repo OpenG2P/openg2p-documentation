@@ -5,7 +5,7 @@ description: API reference for OpenG2P Registry.
 # API Documentation
 
 {% hint style="info" %}
-**New home: GitLab.** **`registry-platform`** is now developed at [github.com/OpenG2P/registry-platform](https://github.com/OpenG2P/registry-platform).
+**Source code:** [github.com/OpenG2P/registry-platform](https://github.com/OpenG2P/registry-platform)
 {% endhint %}
 
 OpenG2P Registry exposes three API surfaces. All the pages below are **generated from the OpenAPI specs published by [`registry-platform`](https://github.com/OpenG2P/registry-platform/tree/develop/apis/docs/openapi)** and render live from them, so the request/response schemas are always the spec's own.

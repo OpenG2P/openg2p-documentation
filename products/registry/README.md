@@ -11,7 +11,7 @@ description: >-
 The **platform is itself installable** and ships a runnable reference registry. A domain registry — social, farmer, disability, … — is a thin **extension** on top of it, not a fork. So the platform and every registry built on it share one codebase, one Helm chart and one set of images.
 
 {% hint style="info" %}
-**New home: GitLab.** These repositories are now developed on GitLab:
+**Source code:**
 
 * [`registry-platform`](https://github.com/OpenG2P/registry-platform)
 * [`national-social-registry`](https://github.com/OpenG2P/national-social-registry)

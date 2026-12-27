@@ -14,7 +14,7 @@ This also keeps the wiki stable. A new column in a table does not make a page wr
 
 ## What we follow
 
-* **Typed pages.** Each page is a concept, entity, source, comparison, flow or playbook, with a fixed structure.
+* **Typed pages.** Each page is a concept, entity, source, comparison or flow, with a fixed structure.
 * **Links between pages.** Pages refer to each other as `[[slug]]`, and an automatic check confirms that each link works.
 * **Traceability.** Each page lists its sources. Links to code and documents are taken from the sources, never made up.
 * **Confidence.** Each page is marked `high`, `medium`, `low` or `needs-review`.

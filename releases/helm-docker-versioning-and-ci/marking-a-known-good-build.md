@@ -32,13 +32,13 @@ Releases keep their own section in the catalogue because they are tagged. A mark
 
 ## How to mark a build
 
-Marks live in the **versions** repo ([`openg2p/versions`](https://gitlab.com/openg2p/versions)), in a file named `.marked` inside that module's folder. There is no pipeline and no form — it is a plain text file you edit directly.
+Marks live in the **versions** repo ([`openg2p/versions`](https://github.com/OpenG2P/versions)), in a file named `.marked` inside that module's folder. There is no pipeline and no form — it is a plain text file you edit directly.
 
-1. Open the module's folder in the versions repo. The folder name is the project path with the group stripped and slashes flattened:
-   * `openg2p/g2p-insights` → `g2p-insights`
-   * `openg2p/registry/registry-platform` → `registry-registry-platform`
-   * `openg2p/keycloak/keycloak-themes` → `keycloak-keycloak-themes`
-2. Create or open `.marked` (**+ → New file** if it does not exist yet).
+1. Open the module's folder in the versions repo. The folder has the same name as the module's repo:
+   * `OpenG2P/g2p-insights` → `g2p-insights`
+   * `OpenG2P/registry-platform` → `registry-platform`
+   * `OpenG2P/keycloak-themes` → `keycloak-themes`
+2. Create or open `.marked` (**Add file → Create new file** if it does not exist yet).
 3. Add one line per marked version:
 
 ```
@@ -67,7 +67,7 @@ Two things happen automatically once a version is marked, and both exist so the 
 
 ## What marking does *not* do
 
-* It does not tag anything, and does not create a Git tag, a GitLab Release, or a new version.
+* It does not tag anything, and does not create a Git tag, a GitHub Release, or a new version.
 * It does not rebuild, republish, or move any artifact. The image and chart are untouched.
 * It does not change what `develop` (the moving alias) points at.
 * It is not a substitute for a release. When you are ready to ship, cut a real tag — see [Cutting a release](cutting-a-release.md).

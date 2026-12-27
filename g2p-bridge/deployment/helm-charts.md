@@ -53,11 +53,8 @@ For the chart version, runtime image tags, last-modified date and change history
 
 ### Workloads deployed
 
-Images are published to the project's **GitLab Container Registry**,
-`openg2p/openg2p-bridge/<name>` (the `<name>` shown below).
-These moved from Docker Hub (`openg2p/openg2p-bridge-*`) with the GitLab migration; the
-exact tags per version are on the [Releases](https://github.com/OpenG2P/g2p-bridge/-/releases)
-page.
+Images are published to **Docker Hub** as `openg2p/openg2p-bridge-<name>` (the `<name>`
+shown below), with the same version as the chart. See [Versions](../versions.md).
 
 | Component | Image `<name>` | Notes |
 | --- | --- | --- |

@@ -243,7 +243,7 @@ These may appear during or after the incident but have different fixes:
 
 | Issue | Example signal | Fix direction |
 | --- | --- | --- |
-| GitLab image pull denied | `403 Forbidden` pulling `registry.gitlab.com/...` | Fix imagePullSecret / registry access |
+| Image pull denied | `403 Forbidden` pulling an image from its registry | Fix imagePullSecret / registry access |
 | Missing secret keys | keycloak-init `client_secret` missing | Repair Secret / Helm values |
 | App schema drift | missing DB tables such as `login_providers` | Run / repair app migrations for that env |
 

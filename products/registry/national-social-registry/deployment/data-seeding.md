@@ -7,7 +7,7 @@ description: >-
 # Data seeding
 
 {% hint style="info" %}
-**New home: GitLab.** **`national-social-registry`** is now developed at [github.com/OpenG2P/national-social-registry](https://github.com/OpenG2P/national-social-registry).
+**Source code:** [github.com/OpenG2P/national-social-registry](https://github.com/OpenG2P/national-social-registry)
 {% endhint %}
 
 Seeding follows the same split as everything else: the **machinery** is inherited from the platform's `db-seed` image, and NSR supplies only its **content**.

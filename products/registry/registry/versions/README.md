@@ -32,9 +32,4 @@ The changelog starts at 1.2.0. Earlier releases:
 | Registry 4.1.0 (legacy chart) | 08-May-2026 | [Release notes](registry-release-notes-v4.1.0.md) |
 | Registry 4.0.0 (legacy chart) | 17-Apr-2026 | [Release notes](registry-release-notes-v4.0.0.md) |
 
-Develop builds and release candidates from earlier periods are listed in the older catalogues:
-
-| Earlier catalogue | What it holds |
-|---|---|
-| [GitLab catalogue](https://openg2p.gitlab.io/versions/registry-registry-platform/CHANGELOG.html) | develop builds and release candidates from the GitLab period |
-| [Previous GitHub catalogue](https://openg2p.github.io/openg2p-packaging/registry-platform/CHANGELOG) | develop builds and release candidates from before that |
+Develop builds and release candidates from earlier periods are listed in the [earlier catalogue](https://openg2p.github.io/openg2p-packaging/registry-platform/CHANGELOG).

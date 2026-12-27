@@ -53,77 +53,38 @@ shows on the repo's aggregate `CHANGELOG` too. `G2P-####` refs in it are linkifi
 like everywhere else. The message is plain **markdown**, so leave a blank line
 before a bullet list, as above.
 
-This is core git — the annotated tag is a real object carrying the message; both
-GitHub and GitLab read the same object. A **lightweight** tag (`git tag 1.0.0`)
+This is core git — the annotated tag is a real object carrying the message. A **lightweight** tag (`git tag 1.0.0`)
 carries no message, so the page simply omits the section — nothing breaks. Only
 release tags are read this way; release candidates and develop builds are unaffected.
 
-### Editing release notes later — without moving the tag (GitLab)
+### Editing release notes later — without moving the tag
 
 You often want to refine the notes *after* the release is out — add a link, expand
-a highlight, fix a typo. You do **not** re-tag for this. On GitLab the changelog reads
-release notes from **two sources, in priority order**:
+a highlight, fix a typo. You do **not** re-tag for this. The changelog reads release
+notes from **two sources, in priority order**:
 
-1. The **GitLab Release** description — an editable field, separate from the tag.
+1. The **GitHub Release** description for that tag, if there is one.
 2. Otherwise, the **annotated-tag message** (above).
 
-**The Release is created for you.** When you tag an **annotated** release, the pipeline
-**auto-creates a GitLab Release** for that tag, seeded from your tag message — so it
-shows up on the project's **Releases** page with no manual step. (A lightweight tag has
-no message, so no Release is created.) The Release also gets a small footer with a
-**one-click "Publish to the changelog" link** (that footer never appears on the
-changelog page itself — it's only in the Release, to make step 2 below obvious).
+GitHub Releases are **not** created automatically, so the first page comes from your
+tag message. To change the notes later:
 
-So the edit-later flow is:
+1. **Create or edit the Release**: in the repo, _Releases → Draft a new release_ (or
+   edit the existing one), choose the release tag, write the full notes and publish.
+   They replace the tag message on the page, so include everything you want to keep.
+   _(Scriptable: `gh release create 1.0.0 --verify-tag --notes "…"`, or
+   `gh release edit 1.0.0 --notes "…"`.)_
+2. **Re-publish**: _Actions → Build & Publish → Run workflow_, and select the **tag**
+   under _Use workflow from_.
 
-1. **Edit the Release** in the UI. A GitLab Release is a **project-level** object (not
-   group-level — the group view only aggregates the _package_ registry). Inside the
-   **project** (e.g. `openg2p/spar/spar`): _Deploy → Releases_ (older instances:
-   _Deployments → Releases_) → the release for your tag → **edit (pencil)**. Update the
-   description and save. _(Scriptable: `glab api -X PUT projects/:id/releases/1.0.0 -f description="…"`.)_
-2. **Re-publish**: click the **Publish to the changelog** link in the Release footer —
-   it opens _Run pipeline_ with the tag already selected; press **Run pipeline**.
-   (Equivalent manual route: _Build → Pipelines → Run pipeline_, ref = the tag.)
-
-That's it. The release page is rewritten from the edited description. **The tag never
-moves**, and because a release build only ever **promotes** an existing digest, the
-re-run is a safe no-op for the image and chart jobs (they detect the version is already
-published and skip) — only the changelog page changes. Because the auto-create is
-**create-if-absent**, re-running **never overwrites** the description you edited.
-
-{% hint style="info" %}
-**Which wins.** If a GitLab Release description exists, it is used; otherwise the
-annotated-tag message is used. So: cut the release with `git tag -a` (the Release is
-created and the first changelog page is populated automatically), and only touch the
-Release description later if you need to refine the notes — no force-push, no re-tag.
-{% endhint %}
-
-{% hint style="info" %}
-On **GitHub** the same two-source precedence applies (Release **body** over tag
-message), but GitHub Releases are **not** auto-created — create/edit the Release
-manually, then re-run the tag's workflow.
-{% endhint %}
-
-#### "I edited the tag's annotation instead — why hasn't the page changed?"
-
-Because on GitLab the **Release description shadows the tag message**, and the Release
-was auto-created from your original annotation the moment you tagged. Re-writing the
-annotation (`git tag -a -f …` + `git push -f`) therefore changes nothing the catalogue
-reads — the Release description still wins, and you have force-moved a release tag for
-no benefit.
-
-| Where you edit | GitLab | GitHub |
-| --- | --- | --- |
-| **Release description / body** | ✅ used — the supported path | ✅ used |
-| **Tag annotation** (re-tag) | ❌ ignored once a Release exists | ✅ used, if no Release body exists |
-
-So on **GitLab, always edit the Release**; on **GitHub** either works. If you genuinely
-want the tag annotation to be the source again on GitLab, clear the Release description
-first — then the next run falls back to the tag message.
+The release page is rewritten from the Release description. **The tag never moves**, and
+because a release build only ever **promotes** an existing digest, the re-run is a safe
+no-op for the image and chart jobs (they detect the version is already published and
+skip) — only the changelog page changes.
 
 {% hint style="warning" %}
-**Nothing updates until the pipeline runs again.** The catalogue is written by the
-`changelog` job, so after editing the notes you must re-run the pipeline **on the tag**
+**Nothing updates until the workflow runs again.** The catalogue is written by the
+`changelog` job, so after editing the notes you must re-run the workflow **on the tag**
 — that is what rewrites the page. Editing the notes alone changes nothing.
 {% endhint %}
 
@@ -136,26 +97,12 @@ need change tracking, so they use the **same catalogue** in a **library mode**.
 OpenG2P's libraries run it **on tags only**, so the catalogue lists their releases, not every push:
 
 - **A tag** gets a **durable release page**, summarised since the previous tag — exactly
-  like a service release (annotated-tag release notes and auto-created Releases apply too).
+  like a service release (annotated-tag release notes and edited Releases apply too).
 - On the catalogue's landing page these repos appear under a **Libraries** heading,
   separate from **Services**.
 
 Onboarding is just the normal pipeline with **`kind: library`** and **no** `images` /
-chart. On **GitLab**:
-
-```yaml
-# .gitlab-ci.yml in the library repo
-include:
-  - project: 'openg2p/packaging'
-    ref: v1
-    uses: openg2p/openg2p-packaging/.github/workflows/build-publish.yml@v1
-variables:
-  PACKAGING_REF: v1
-  CHANGELOG_KIND: library
-  # CHANGELOG_PROJECT (e.g. openg2p/versions) is normally already a group CI/CD variable.
-```
-
-On **GitHub**:
+chart:
 
 ```yaml
 # .github/workflows/version-history.yml in the library repo
@@ -182,7 +129,7 @@ jobs:
 That's the whole setup — `build`/`promote`/`chart` are skipped automatically; only the
 version + changelog run. Add `branches:` under `push:` only if a library should also
 get a rolling page for a moving branch (its tip, last 5 commits and a summary since the
-last tag). On **GitLab**, `develop`, release-line branches (`1.0`, `2.1`, …) and tags are tracked.
+last tag).
 
 ## Where they are published
 

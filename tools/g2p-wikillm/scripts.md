@@ -21,7 +21,6 @@ These do not use the LLM.
 | `npm run ingest:gdrive` | Copies the Google Drive files that the documentation links to. Unchanged files are skipped |
 | `npm run ingest:repos` | Copies the key files of each listed GitHub repository |
 | `npm run ingest:sites` | Copies the website. **Not part of `update.sh`** |
-| `npm run mirror:playbooks` | Copies playbooks into the wiki, word for word |
 | `npm run discover:gdrive` | Lists the linked Google Drive files, without copying them |
 
 ## Synthesise: write the pages
@@ -77,7 +76,7 @@ Set these in `tools/.env`, or before a command. All are optional.
 
 ## Building from nothing
 
-This is rarely needed, and takes many hours. Keep `raw/MANIFEST.yaml`, `wiki/overview.md`, `wiki/research-queue.md`, `wiki/playbooks/`, `wiki/flows/` and `elicitation/`, because scripts do not recreate them.
+This is rarely needed, and takes many hours. Keep `raw/MANIFEST.yaml`, `wiki/overview.md`, `wiki/research-queue.md`, `wiki/flows/` and `elicitation/`, because scripts do not recreate them.
 
 ```bash
 npm run ingest:gitbook && npm run ingest:gdrive && npm run ingest:repos && npm run ingest:sites

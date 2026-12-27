@@ -32,9 +32,4 @@ How versions are derived, frozen and promoted: [Helm & Docker Versioning Strateg
 
 ## Earlier versions
 
-The changelog lists every release. Develop builds and release candidates from earlier periods are listed in the older catalogues:
-
-| Earlier catalogue | What it holds |
-|---|---|
-| [GitLab catalogue](https://openg2p.gitlab.io/versions/registry-national-social-registry/CHANGELOG.html) | develop builds and release candidates from the GitLab period |
-| [previous GitHub catalogue](https://openg2p.github.io/openg2p-packaging/national-social-registry/CHANGELOG) | develop builds and release candidates from before that |
+The changelog lists every release. Develop builds and release candidates from earlier periods are listed in the [earlier catalogue](https://openg2p.github.io/openg2p-packaging/national-social-registry/CHANGELOG).

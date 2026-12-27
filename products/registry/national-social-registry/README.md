@@ -1,7 +1,7 @@
 # National Social Registry
 
 {% hint style="info" %}
-**New home: GitLab.** **`national-social-registry`** is now developed at [github.com/OpenG2P/national-social-registry](https://github.com/OpenG2P/national-social-registry).
+**Source code:** [github.com/OpenG2P/national-social-registry](https://github.com/OpenG2P/national-social-registry)
 {% endhint %}
 
 A **National Social Registry (NSR)** is a dynamic, centrally-maintained repository of socio-economic information on poor and vulnerable individuals and households. It serves as the single source of truth that government agencies rely on to _target, enrol and deliver_ social-protection programmes — cash transfers, food support, elderly pensions, disability allowances, health insurance, school feeding, public works and the like.

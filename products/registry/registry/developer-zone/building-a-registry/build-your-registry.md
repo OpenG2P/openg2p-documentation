@@ -131,7 +131,7 @@ python -m compileall -q <domain>-extension/src
 
 ## 4. Build thin images
 
-Five Dockerfiles under `docker/`, each `FROM` the matching platform image. They are \~10 lines; the platform image already carries the runtime, the entrypoint and the CMD.
+Four Dockerfiles under `docker/`, each `FROM` the matching platform image. They are \~10 lines; the platform image already carries the runtime, the entrypoint and the CMD.
 
 ```dockerfile
 ARG RP_VERSION=0.0.0-develop.383
@@ -368,7 +368,7 @@ grep -q "openg2p/openg2p-<your-repo>-staff-api" /tmp/render.yaml
 
 ## 6. Write the repository guards
 
-The platform's sanity suite proves a _deployed_ registry is serving, and needs nothing from you: its smoke checks do not depend on your fields. A much cheaper set of your own proves the _repository_ is coherent — field names resolving, datasets existing, scopes matching the template, seed SQL re-runnable — and runs in CI on every push, before anything is published. Those are the checks that catch the silent failures listed in step 3.
+The platform's sanity suite proves a _deployed_ registry is serving, and needs nothing from you: its smoke checks do not depend on your fields. A much cheaper set of your own proves the _repository_ is coherent — field names resolving, datasets existing, scopes matching the template, seed SQL re-runnable — and runs in CI on every push. Those are the checks that catch the silent failures listed in step 3.
 
 **Done when:**
 
@@ -380,117 +380,145 @@ Full model: [Testing & the sanity suite](../../deployment/testing-and-sanity-sui
 
 ## 7. Wire up CI
 
-`.github/workflows/build-publish.yml` declares only what your repo has; all build, version and publish logic is central:
+CI runs on GitHub Actions. `.github/workflows/build-publish.yml` declares only what your repo has; all build, version and publish logic is central, in [`openg2p-packaging`](https://github.com/OpenG2P/openg2p-packaging):
 
 ```yaml
-include:
-  - project: 'openg2p/packaging'
-    ref: v1
-    uses: openg2p/openg2p-packaging/.github/workflows/build-publish.yml@v1
+name: Build & Publish
 
-variables:
-  PACKAGING_REF: v1
-  IMAGES: |
-    [ {"name": "staff-api",    "dockerfile": "docker/staff-api/Dockerfile"},
-      {"name": "partner-api",  "dockerfile": "docker/partner-api/Dockerfile"},
-      {"name": "celery",       "dockerfile": "docker/celery/Dockerfile"},
-      {"name": "db-seed",      "dockerfile": "docker/db-seed/Dockerfile"} ]
-  CHART_PATH: helm/openg2p-<domain>
-  CHART_IMAGE_PATHS: '[".registry.staffApi.image.tag", ".registry.partnerApi.image.tag", ".registry.celeryWorker.image.tag", ".registry.celeryBeat.image.tag", ".registry.dbSeed.image.tag"]'
-  CHART_INHERIT_QUESTIONS: '{"dependency":"openg2p-registry","alias":"registry"}'
-  CHART_GITLAB_PROJECT: openg2p/charts
+on:
+  push:
+    branches: ["**"]
+    tags: ["**"]
+  workflow_dispatch:
+    inputs:
+      changelog_skip_ai:
+        description: 'Skip the AI summary — publish the changelog from commit messages only (use when AI is unavailable). Leave OFF for a normal run.'
+        type: boolean
+        default: false
+      changelog_regenerate:
+        description: 'Backfill the AI summary for a release that published without one: enter its release version e.g. 1.0.1 (a bare N.N.N, not a develop version). Leave EMPTY for a normal run.'
+        type: string
+        default: ''
+
+jobs:
+  build-publish:
+    uses: openg2p/openg2p-packaging/.github/workflows/build-publish.yml@v1
+    with:
+      changelog_skip_ai: ${{ inputs.changelog_skip_ai || false }}
+      changelog_regenerate: ${{ inputs.changelog_regenerate || '' }}
+
+      images: |
+        [
+          {"name": "staff-api",   "repo": "openg2p/openg2p-<your-repo>-staff-api",   "dockerfile": "docker/staff-api/Dockerfile"},
+          {"name": "partner-api", "repo": "openg2p/openg2p-<your-repo>-partner-api", "dockerfile": "docker/partner-api/Dockerfile"},
+          {"name": "celery",      "repo": "openg2p/openg2p-<your-repo>-celery",      "dockerfile": "docker/celery/Dockerfile"},
+          {"name": "db-seed",     "repo": "openg2p/openg2p-<your-repo>-db-seed",     "dockerfile": "docker/db-seed/Dockerfile"}
+        ]
+
+      chart-path: helm/openg2p-<domain>
+
+      chart-image-paths: |
+        [".registry.staffApi.image.tag", ".registry.partnerApi.image.tag", ".registry.celeryWorker.image.tag", ".registry.celeryBeat.image.tag", ".registry.dbSeed.image.tag"]
+
+      chart-inherit-questions: '{"dependency":"openg2p-registry","alias":"registry"}'
+
+      packaging-ref: v1
+
+    secrets:
+      docker_hub_actor: ${{ secrets.docker_hub_actor }}
+      docker_hub_token: ${{ secrets.docker_hub_token }}
+      OPENG2P_BOT_GITHUB_PAT: ${{ secrets.OPENG2P_BOT_GITHUB_PAT }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
 ```
 
-**What the pipeline does.** Four stages — `version`, `build`, `chart`, `changelog`. It derives **one version from git** for the whole commit, builds every image in `IMAGES`, rewrites each `CHART_IMAGE_PATHS` entry to that version so the chart can never reference a tag it did not ship with, generates `questions.yaml` from the pinned platform chart, packages, and publishes.
+Give every image its full `repo`. Without it, the image is published as `openg2p/<name>` (for example `openg2p/staff-api`), which is not the name your chart uses.
+
+**What the workflow does.** Four steps — version, images, chart, changelog. It derives **one version from git** for the whole commit, builds every image in `images`, rewrites each `chart-image-paths` entry to that version so the chart can never reference a tag it did not ship with, generates `questions.yaml` from the pinned platform chart, packages, and publishes. On a feature branch it builds the images only: no chart or changelog is published, so you can try your setup there first.
 
 **Where the artifacts land:**
 
 | Artifact   | Destination                                                                                              |
 | ---------- | -------------------------------------------------------------------------------------------------------- |
-| Images     | Docker Hub — `openg2p/openg2p-<your-repo>-<name>`                                                        |
-| Helm chart | The shared `openg2p/charts` Helm registry (one Rancher catalogue for all of OpenG2P)                     |
+| Images     | Docker Hub — the `repo` of each image, `openg2p/openg2p-<your-repo>-<name>`                              |
+| Helm chart | The shared OpenG2P Helm repository, `https://openg2p.github.io/openg2p-helm`                             |
 | Changelog  | Published per component and indexed at [openg2p.github.io/versions](https://openg2p.github.io/versions/) |
 
-You configure no runners, credentials or registries — `CHART_GITLAB_PROJECT` and the project's own registry are all the pipeline needs.
+**The secrets it needs:**
 
-### Adding your own job — the stage trap
+| Secret                                 | Used for                                                                        |
+| -------------------------------------- | ------------------------------------------------------------------------------- |
+| `docker_hub_actor`, `docker_hub_token` | Pushing the images to Docker Hub                                                |
+| `OPENG2P_BOT_GITHUB_PAT`               | Pushing the chart and the changelog to their repositories                       |
+| `OPENROUTER_API_KEY`                   | The AI summary in the changelog. Optional: without it, the summary is left out  |
 
-The included file declares the stage list, and it is the only one:
-
-```yaml
-stages: [version, build, chart, changelog]
-```
-
-**There is no `test` stage.** If you add a job — the repository guards from step 6 are the usual reason — it must name one of those four.
-
-{% hint style="danger" %}
-Naming a stage that does not exist is **not** a per-job error. GitLab rejects the whole config, and the pipeline fails **instantly with zero jobs**, `yaml_errors: null` and an empty `failure_reason`. The UI shows a failed pipeline with nothing in it, which looks like an infrastructure problem rather than a typo.
-
-Worse: GitLab's **default** stage is `test`. A job that omits `stage:` altogether fails exactly the same way.
+{% hint style="info" %}
+**Building outside the OpenG2P organisation?** You cannot publish to OpenG2P's Docker Hub account, Helm repository or changelog. Use your own: set `repo` on each image, and the `helm-repo`, `helm-repo-url` and `changelog-repo` inputs, with secrets that can write to them.
 {% endhint %}
 
-Put the guards in **`version`** — it is the first stage, so a failure there stops `build` and `chart` before any image or chart is published:
+### Run the repository guards
+
+The guards from step 6 go in a second workflow, `.github/workflows/checks.yml`:
 
 ```yaml
-checks:
-  stage: version          # NOT `test` — see above
-  image: python:3.11-slim
-  script:
-    - pip install --no-cache-dir pytest pyyaml
-    - pytest test/ -v
-  rules:
-    - if: $CI_COMMIT_BRANCH
-    - if: $CI_MERGE_REQUEST_IID
+name: Checks
+
+on:
+  push:
+    branches: ["**", "!dependabot/**"]
+  pull_request:
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet pytest pyyaml
+      - run: python -m pytest test/ -q
 ```
 
-Validate before you push — a rejected config costs a full round trip, and the error it gives you does not name the cause:
+{% hint style="warning" %}
+**A failed check does not stop the build.** The two workflows run side by side, so images and a chart can be published from a commit whose checks failed. Look at both before you deploy a version.
+
+To make the checks block publishing, put the `guard` job in `build-publish.yml` instead, and add `needs: guard` to the `build-publish` job.
+{% endhint %}
+
+Validate both files before you push, with [`actionlint`](https://github.com/rhysd/actionlint):
 
 ```bash
-# needs a token, but gives the definitive answer
-glab ci lint
-
-# or, with no credentials: check every job against the included stage list
-python - <<'EOF'
-import urllib.request, yaml
-local = yaml.safe_load(open('.gitlab-ci.yml'))
-inc = yaml.safe_load(urllib.request.urlopen(
-    "https://gitlab.com/api/v4/projects/openg2p%2Fpackaging/repository/files/"
-    "ci%2Fgitlab%2Fbuild-publish.yml/raw?ref=v1").read())
-stages = local.get('stages') or inc['stages']
-reserved = {'include','variables','stages','default','workflow','image',
-            'before_script','after_script','cache','services'}
-bad = [(n, b.get('stage', 'test')) for n, b in local.items()
-       if n not in reserved and isinstance(b, dict)
-       and b.get('stage', 'test') not in stages]
-raise SystemExit(f"jobs on an undeclared stage: {bad}" if bad else 0)
-EOF
+actionlint .github/workflows/*.yml
 ```
 
-**Also copy three scripts** from a reference registry:
+**Also copy three files** from a reference registry:
 
 * `scripts/bump-rp-version.sh` — moves the platform pin in the Dockerfiles **and** the chart dependency together (`-n` previews, `<version>` pins explicitly).
-* `test/test_rp_pin_lockstep.py` — fails the build if those two ever drift. This has caught real breakage: a chart on one platform version with images built against another produces an overlay landing on a harness it does not match.
+* `test/test_rp_pin_lockstep.py` — fails the checks if those two ever drift. This has caught real breakage: a chart on one platform version with images built against another produces an overlay landing on a harness it does not match.
 * `scripts/uninstall-registry.sh` — a **clean** teardown. `helm uninstall` leaves the PVCs, the database, the S3 buckets and the Keycloak clients behind, so a reinstall into the same namespace inherits stale state. Every OpenG2P service is expected to ship one.
 
 **Done when:**
 
 ```bash
-test -f .gitlab-ci.yml
+test -f .github/workflows/build-publish.yml
+test -f .github/workflows/checks.yml
 test -x scripts/bump-rp-version.sh
 test -x scripts/uninstall-registry.sh
 test -f test/test_rp_pin_lockstep.py
 pytest test/test_rp_pin_lockstep.py -q      # chart pin == every Dockerfile pin
-# and every job you added sits on a declared stage — see the snippet above
+actionlint .github/workflows/*.yml
 ```
 
 {% hint style="warning" %}
-A pipeline that fails with **zero jobs** is almost always a rejected config, not a broken runner. Check `stage:` on every job you added before looking anywhere else:
+A run that fails at once with **no jobs** (`startup_failure`) is almost always a rejected workflow file, not a broken runner: a YAML mistake, or an input that the central workflow does not have. To see the reason, open the run:
 
 ```bash
-curl -s "https://gitlab.com/api/v4/projects/<id>/pipelines/<pipeline-id>" \
-  | grep -o '"status":"[^"]*"\|"yaml_errors":[^,]*'
+gh run list --workflow build-publish.yml --limit 5
+gh run view <run-id> --web
 ```
 {% endhint %}
+
+Setting up a repository, step by step: [Onboarding a repo](../../../../../releases/helm-docker-versioning-and-ci/onboarding-a-new-repo.md).
 
 Versioning rules: [Helm & Docker versioning and CI](https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci).
 
@@ -500,7 +528,7 @@ Push. CI builds every image and the chart at **one version**, and publishes them
 
 Confirm before moving on:
 
-* [ ] All five images published at the same version
+* [ ] All four images published at the same version
 * [ ] The chart published at that same version
 * [ ] `./scripts/bump-rp-version.sh -n` reports no pin drift
 * [ ] The repository guards pass

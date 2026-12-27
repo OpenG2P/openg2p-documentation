@@ -42,7 +42,7 @@ The following technologies and tools are used by OpenG2P Registry.
 | React           | Staff Portal UI library                            | 19      | MIT                                                               |
 | MinIO           | Object storage (documents, attachments, templates) |         | AGPL 2.0                                                          |
 | Apache Superset | Reporting                                          |         | Apache 2.0                                                        |
-| GitLab          | Source code management                             |         | Commercial (OpenG2P uses Free plan)                               |
+| GitHub          | Source code management and CI                      |         | Commercial (free for public repositories)                         |
 | Docker          | Deployment                                         |         | Apache 2.0                                                        |
 | Helm            | Packaging / deployment                             |         | Apache 2.0                                                        |
 | Rancher         | Deployment                                         |         | Apache 2.0                                                        |

@@ -32,10 +32,10 @@ Three repositories, and the boundary between them is the whole design.
 | Repository | Publishes | You |
 |---|---|---|
 | [`registry-platform`](https://github.com/OpenG2P/registry-platform) | The runnable images (`staff-api`, `partner-api`, `celery`, `db-seed`, `sanity-tests`, `staff-ui`, `bene-api`) and the `openg2p-registry` Helm chart | **Consume.** Never fork |
-| [`openg2p/packaging`](https://gitlab.com/openg2p/packaging) | The shared CI — versioning, build, chart publish | **Include.** Never copy |
-| `<domain>-registry` | Your five thin images and one wrapper chart | **Own** |
+| [`openg2p-packaging`](https://github.com/OpenG2P/openg2p-packaging) | The shared CI — versioning, build, chart publish | **Call.** Never copy |
+| `<domain>-registry` | Your four thin images and one wrapper chart | **Own** |
 
-Your repository holds one Python package (the domain), five ~10-line
+Your repository holds one Python package (the domain), four ~10-line
 Dockerfiles, a values overlay over the platform chart, and a handful of tests.
 Everything else is inherited. If you find yourself copying platform code,
 templates or CI into your repository, stop — that is the pre-1.0 model.

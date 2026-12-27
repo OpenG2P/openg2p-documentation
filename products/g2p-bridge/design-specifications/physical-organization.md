@@ -64,9 +64,10 @@ not used in a production deployment.
 CI runs on **GitHub Actions** (`.github/workflows/build-publish.yml`). Building, versioning and publishing the
 images and the Helm chart are handled by OpenG2P's **central Helm & Docker packaging
 pipeline** (shared across repos) — the old per-image `docker-build-*` and
-`helm-publish` GitHub Actions are retired. Images publish to the project's GitLab
-Container Registry and the chart to the shared `openg2p/charts` Helm registry. See
-[Versions](../versions.md) and
+`helm-publish` GitHub Actions are retired. Images publish to Docker
+Hub (`openg2p/openg2p-bridge-*`) and the chart to the shared
+[OpenG2P Helm repository](https://openg2p.github.io/openg2p-helm). See
+[Versions](../../../g2p-bridge/versions.md) and
 [Helm & Docker Versioning Strategy and CI](../../../releases/helm-docker-versioning-and-ci/README.md).
 Lint (`pre-commit`) and unit tests run as separate jobs.
 

@@ -8,12 +8,10 @@ description: >-
 # Reference Implementations
 
 {% hint style="info" %}
-**New home: GitLab.** These repositories are now developed on GitLab:
-> * [`national-social-registry`](https://github.com/OpenG2P/national-social-registry)
-> * [`farmer-registry`](https://github.com/OpenG2P/farmer-registry)
->
+**Source code:**
 
-Any `github.com` links on this page refer to the **earlier GitHub repository**, which is now read-only. They are kept so that references to previous versions keep working.
+* [`national-social-registry`](https://github.com/OpenG2P/national-social-registry)
+* [`farmer-registry`](https://github.com/OpenG2P/farmer-registry)
 {% endhint %}
 
 ### Platform Modules

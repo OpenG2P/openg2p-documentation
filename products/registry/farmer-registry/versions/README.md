@@ -25,9 +25,4 @@ The registry extends one [Registry Platform](https://openg2p.github.io/versions/
 
 ## Earlier versions
 
-The changelog lists every release. Develop builds and release candidates from earlier periods are listed in the older catalogues:
-
-| Earlier catalogue | What it holds |
-|---|---|
-| [GitLab catalogue](https://openg2p.gitlab.io/versions/registry-farmer-registry/CHANGELOG.html) | develop builds and release candidates from the GitLab period |
-| [previous GitHub catalogue](https://openg2p.github.io/openg2p-packaging/farmer-registry/CHANGELOG) | develop builds and release candidates from before that |
+The changelog lists every release. Develop builds and release candidates from earlier periods are listed in the [earlier catalogue](https://openg2p.github.io/openg2p-packaging/farmer-registry/CHANGELOG).

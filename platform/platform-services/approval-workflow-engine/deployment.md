@@ -191,9 +191,8 @@ deployment model; see
 for the trade-offs and when a dedicated per-module instance is warranted
 instead.
 
-The AWE chart is published to the shared **GitLab** catalogue (`openg2p/charts`),
-not the GitHub Helm repo. Use the **numeric project id** — the encoded-path form
-breaks Rancher's link resolution. It is public, so no credentials are needed:
+The AWE chart is published to the shared OpenG2P Helm repository. It is public, so no
+credentials are needed:
 
 ```bash
 helm repo add openg2p https://openg2p.github.io/openg2p-helm
