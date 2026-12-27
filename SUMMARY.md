@@ -883,6 +883,7 @@
     * [Using OpenG2P in your AI tool](tools/g2p-wikillm/mcp-server/using.md)
     * [Deployment](tools/g2p-wikillm/mcp-server/deployment.md)
   * [Updating the wiki](tools/g2p-wikillm/updating.md)
+  * [Improving the wiki from feedback](tools/g2p-wikillm/feedback.md)
   * [Concept](tools/g2p-wikillm/concept.md)
   * [Architecture](tools/g2p-wikillm/architecture.md)
   * [Design](tools/g2p-wikillm/design.md)

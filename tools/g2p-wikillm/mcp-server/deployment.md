@@ -192,7 +192,7 @@ See the latest calls:
 kubectl -n <namespace> exec deploy/mcp-server -c mcp-server -- tail -n 20 /data/mcp-calls.jsonl
 ```
 
-Users' questions can contain confidential details, so treat these files as private. The wiki team can [turn them into a list of content gaps](../elicitation.md#gaps-from-real-use).
+Users' questions can contain confidential details, so treat these files as private. The wiki team [uses them to improve the wiki](../feedback.md).
 
 ## Problems
 

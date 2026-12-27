@@ -8,39 +8,9 @@ There are three ways to find gaps:
 
 | Way | Finds |
 | --- | --- |
-| [Gaps from real use](#gaps-from-real-use) | What users asked and did not get. **Start here** |
+| [Feedback and real use](feedback.md) | What users asked and did not get. **Start here** |
 | [Coverage scan and interviews](#coverage-scan-and-interviews) | Topics that the wiki does not cover, filled by asking experts |
 | [Test questions](#test-questions) | Questions that get a poor answer even though a page exists |
-
-## Gaps from real use
-
-The MCP server logs weak searches, reported gaps and feedback.
-
-1. Copy the logs from the cluster:
-
-   ```bash
-   mkdir -p ../mcp-server/data && for f in calls gaps feedback; do kubectl -n <namespace> exec deploy/mcp-server -c mcp-server -- sh -c "cat /data/mcp-$f.jsonl 2>/dev/null || true" > ../mcp-server/data/mcp-$f.jsonl; done
-   ```
-
-2. Preview the gaps, without writing anything:
-
-   ```bash
-   npm run export:gaps -- --dry
-   ```
-
-3. Write them:
-
-   ```bash
-   npm run export:gaps
-   ```
-
-4. [Sort them](#sort-the-gaps).
-
-{% hint style="warning" %}
-The logs can contain confidential details from users. The export removes email addresses, phone numbers and long ID numbers, but not names of people or organisations. **Review the preview before you go on,** because the sorted list is committed to a public repository. `mcp-server/data/` itself is never committed.
-{% endhint %}
-
-Problems with the server itself, such as a wrong link, are written separately to `mcp-server/data/mcp-tooling-issues.md`.
 
 ## Sort the gaps
 

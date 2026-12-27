@@ -12,7 +12,7 @@ First [connect ChatGPT](connect-chatgpt.md) or [connect Claude](connect-claude.m
 | --- | --- |
 | **ChatGPT** | Type `@`, select **openg2p**, then write your question. The selection applies to that message only, so **select it again for each follow-up question** |
 | **Claude, web and Desktop** | Select **+** → **Connectors**, turn **openg2p** on, then ask. Naming it in the question ("using openg2p") makes its use more certain |
-| **Claude Code** | Just ask, and name openg2p if needed. Workflows are also slash commands: type `/mcp__openg2p__` to see them |
+| **Claude Code** | Just ask, and name OpenG2P in the question ("using OpenG2P"). There is no `@openg2p` |
 
 {% hint style="info" %}
 **`@` works differently in each tool.** In ChatGPT, `@openg2p` selects the server. In Claude Code, `@` attaches files and MCP resources. This server has no resources, so `@openg2p` does nothing there.
@@ -39,7 +39,7 @@ The examples below use ChatGPT's `@openg2p`. In Claude, write "using openg2p" in
 
 ## Run a workflow
 
-ChatGPT and Claude on the web have no special syntax for workflows. After `@openg2p`, you have three ways to use one:
+You don't need a special syntax for workflows. There are three ways to use one:
 
 | Way | Example |
 | --- | --- |
@@ -56,7 +56,7 @@ These are the workflows:
 | `design-training-program` | "Design a 2-day training on deployment" | Audience, their skills, group size, lab facilities |
 | `tutor` | "Teach me how change requests work" | What you already know |
 
-Claude Code does have a syntax: type `/mcp__openg2p__tutor`, followed by the topic.
+In Claude Code, naming the workflow works too. If you added the server with `claude mcp add`, each workflow is also a slash command, such as `/mcp__openg2p__tutor`, followed by the topic. With a connector, these commands may have another name or be missing.
 
 A workflow may ask you questions first. You can ask for things that it does not cover. The tool should then tell you which parts go beyond OpenG2P's method or sources.
 
@@ -64,7 +64,7 @@ At the end, the AI tool should add a short note to the chat that names the workf
 
 ## Give feedback
 
-Your feedback goes to the OpenG2P team and is used to improve the wiki. Say it in the chat:
+Your feedback goes to the OpenG2P team and is used to [improve the wiki](../feedback.md). From time to time, the AI tool should ask whether an answer was useful: once per topic, and at the end of a workflow. You can also give feedback at any time, in the chat:
 
 > @openg2p That answer is outdated: AWE is now installed once per environment. Please send this as feedback.
 
