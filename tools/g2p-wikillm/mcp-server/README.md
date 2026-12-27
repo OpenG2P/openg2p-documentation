@@ -48,8 +48,8 @@ The AI tool chooses these by itself. You do not need to name them.
 
 | Tool | What it does |
 | --- | --- |
-| `search_wiki` | Finds pages by meaning and by keyword, and returns the best match in full |
-| `get_page` | Reads one wiki page |
+| `search_wiki` | Finds pages by meaning and by keyword, and returns the text of the best match, up to 12,000 characters |
+| `get_page` | Reads one wiki page and lists the pages it links to |
 | `list_pages` | Lists the pages of one type, for example every repository |
 | `grep_wiki` | Finds an exact term, such as a configuration key or an error message |
 | `read_source` | Reads the original document or repository file behind a page |

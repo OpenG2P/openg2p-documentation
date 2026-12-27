@@ -86,13 +86,12 @@ GitHub Actions rebuilds the index with each wiki content image. It always matche
 | **Runs on** | The server's processor. No graphics card, and no internet access |
 | **Keyword search** | BM25, with extra weight for words in the title |
 | **Combining** | Reciprocal rank fusion |
-| **Index** | One entry per page, about 740 pages and 6 MB. Kept in memory, so no vector database is needed |
-| **Speed** | About 10 milliseconds per search, measured on a laptop. The first search after a restart takes longer |
+| **Index** | Each page's opening and its later sections: about 2,500 entries for 740 pages, 8 MB. Kept in memory, so no vector database is needed |
+| **Speed** | About 20 milliseconds per search, measured on a laptop. The first search after a restart takes longer |
 | **If the model or index is missing** | Search continues with keywords only |
 
 ## Limits
 
 * **English only.** The model was trained on English. Many AI tools translate the question before they search, but this is not certain.
-* **The start of a page counts most.** Meaning search uses the title and about the first 2,000 characters. Keyword search covers the whole page.
 * **Everyday words do not always find the right page.** For example, "find the same person registered twice" does not lead to the Deduplication page, but "deduplication" does. AI tools often search again with other words. Using OpenG2P's own terms helps.
 * **Raw sources are not searched by meaning.** They can be searched for exact text, and read.
