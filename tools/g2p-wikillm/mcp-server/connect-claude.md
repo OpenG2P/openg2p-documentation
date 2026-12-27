@@ -33,7 +33,7 @@ Claude has several menus with similar names. **You are looking for "Add custom c
 | Name | What it is | Needed for OpenG2P |
 | --- | --- | --- |
 | **Connector** | A link from Claude to an online service, such as this server | **Yes** |
-| **Plugins** | In the desktop app's settings, the page where you add connectors. A plugin itself is a package of extra skills and tools for Claude | Only to reach **Add custom connector** in the desktop app |
+| **Plugins** | In the desktop app, the page where you add connectors. A plugin itself is a package of extra skills and tools for Claude | Only to reach **Add custom connector** in the desktop app |
 | **Desktop app** or **Developer** settings, and the file `claude_desktop_config.json` | Settings of the app itself, and servers that run on your own computer | No |
 
 ChatGPT uses the word "plugin" for what Claude calls a connector.
@@ -44,8 +44,10 @@ ChatGPT uses the word "plugin" for what Claude calls a connector.
 
 1. Open the page for adding a connector:
    * **Website:** open [claude.ai/customize/connectors](https://claude.ai/customize/connectors), and select **+ Add**.
-   * **Desktop app:** open **Settings** → **Plugins** → **Find and add more plugins**, and select **Add**.
-2. Select **Add custom connector**. In some versions of the website, this is **Custom** → **Web**.
+   * **Desktop app:** open the plugins page in either of these ways. Both lead to the same place:
+     * From the chat box: **+** → **Manage plugins**, then **New**.
+     * From the settings: **Settings** → **Plugins** → **Find and add more plugins**, then **Add**.
+2. Select **Add custom connector**. The wording differs slightly between places, for example **Add a custom connector**, or **Custom** → **Web** on the website.
 3. Enter the name `openg2p` and the server address, including `/mcp`. Select **Continue**.
 4. For the sign-in method, choose **OAuth**.
 5. Under OAuth, choose **Your own OAuth client**. Do not choose the automatic or recommended option.
