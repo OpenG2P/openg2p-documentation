@@ -20,6 +20,7 @@
       * [Version History](products/registry/registry/features/version-history.md)
       * [Dynamic UI Rendering](products/registry/registry/features/dynamic-ui-rendering.md)
       * [Registry Intake](products/registry/registry/features/registry-intake.md)
+      * [Offline Capabilities](products/registry/registry/features/offline-capabilities.md)
       * [Event Publishing & WebSub Integration](products/registry/registry/features/event-publishing-and-websub-integration.md)
       * [Consent-Aware Data Sharing](products/registry/registry/features/consent-aware-data-sharing.md)
       * [Deduplication](products/registry/registry/features/deduplication.md)

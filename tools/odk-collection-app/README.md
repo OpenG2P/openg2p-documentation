@@ -18,13 +18,12 @@ The three steps involved in the registration process using the ODK Collect App a
 
 * ODK Central Configuration
 * Field Registration
-* Use [**ODK Importer**](../../products/pbms/_archive/previous-generation/functionality/odk-importer/) or [**MTS Connector**](../../products/pbms/_archive/previous-generation/developer-zone/odoo-modules/mts-connector.md)
+* Bringing the data into the registry
 
 ### ODK Central Configuration
 
 A program administrator/manager performs the configuration. The program administrator/manager must perform these necessary configurations to enable the field registration agent to collect information on the ODK Collect App.
 
-* Program creation - To learn the steps, click [here](../../resources/_archive/guides/user-guides/pbms/create-a-program.md).
 * Create ODK form in ODK Central - To learn the steps, click [here](user-guides/create-a-form.md).
 * Provide ODK form access to the field registration agent - To learn the steps, click [here](user-guides/provide-form-access-to-field-agent.md).
 
@@ -41,23 +40,14 @@ After downloading the app, the agent visits the field and follows these steps fo
 
 The submitted forms are uploaded to ODK Central once the agent moves to an area with internet connectivity.
 
-### Create ODK MTS Connector
+### Bringing the data into the registry
 
-### ODK Importer
+The registry reads submitted forms from ODK Central in one of two ways:
 
-ODK and OpenG2P are connected through the ODK Importer module, which is specifically designed to import ODK forms of beneficiaries into OpenG2P Systems. The ODK Importer streamlines data transfer from ODK forms directly into OpenG2P Systems, eliminating manual data entry and improving data accuracy and efficiency in data management.
+* **Registrations and updates to records** come in through the [Connector](../../platform/platform-services/connector/functional-specifications.md#odk-central-as-a-source), and go through the registry's approval.
+* **Activities**, such as visits or sowings, are [pulled into an activity register](../../products/registry/registry/features/activity-register.md#pulling-activities-from-odk-central).
 
-The ODK Importer module acts as a bridge between ODK forms and OpenG2P Systems, facilitating the integration and efficient management of data collected through ODK in the OpenG2P platform.
-
-Based on the business scenario, a program administrator must create an ODK [MTS Connector](https://docs.mosip.io/1.2.0/integrations/mosip-token-seeder/mts-odk-importer) for each individual /group to map the ODK forms available in the ODK Central to the OpenG2P registry.
-
-A program administrator must create an ODK MTS Connector to map the ODK forms in ODK Central to the OpenG2P registry. MTS Connector is the glue that holds ODK Central, MTS, and OpenG2P Registry together.
-
-<table><thead><tr><th width="373">No Verification</th><th>Verification</th></tr></thead><tbody><tr><td>A program administrator creates an ODK MTS Connector for individual/group to map the ODK forms available in the ODK Central.</td><td>A program administrator creates an ODK MTS Connector for individual/group to map the ODK forms available in the ODK Central.</td></tr><tr><td>The ODK MTS Connector regularly queries the ODK Central for the submitted forms. Whenever forms are available, the MTS Connector maps the individual/group KYC data from them.</td><td>The ODK MTS Connector regularly queries the ODK Central for the submitted forms. Whenever forms are available, the MTS Connector maps the individual/group KYC data from them and sends to MTS (MOSIP Token Seeder).</td></tr><tr><td></td><td>MTS outputs an authentication token for each individual/ group's KYC data after performing ID verification. The authentication token is the proof of the registrant's authentication by the MOSIP ID Authentication system.</td></tr><tr><td>The ODK MTS Connector then calls OpenG2P Rest APIs to populate the OpenG2P registry with the individual/group KYC data.</td><td>Post-authentication, the MTS Connector maps the registrant information from the submitted form and the authentication token in the JSON format accepted by OpenG2P. The ODK MTS connector then calls OpenG2P Rest APIs to populate the OpenG2P registry with the registrant’s information in JSON object.</td></tr></tbody></table>
-
-_Note: The OpenG2P registry accepts the individual or group KYC data only in JSON format._
-
-To learn the steps to create an ODK MTS Connector, click [here](../../products/pbms/_archive/previous-generation/functionality/mts-connector/user-guides/create-mts-connector/create-odk-mts-connector.md).
+For the wider picture, see [Offline Capabilities](../../products/registry/registry/features/offline-capabilities.md).
 
 ## ODK language support
 
@@ -69,12 +59,8 @@ To learn the steps to create an ODK MTS Connector, click [here](../../products/p
 
 ## Related user guides
 
-:notebook\_with\_decorative\_cover:[Create Program](../../resources/_archive/guides/user-guides/pbms/create-a-program.md)
-
 :notebook\_with\_decorative\_cover:[Create ODK Form](user-guides/create-a-form.md)
 
 :notebook\_with\_decorative\_cover:[Provide ODK Form Access to Field Agent](user-guides/provide-form-access-to-field-agent.md)
 
 :notebook\_with\_decorative\_cover:[Download Form on ODK Collect](user-guides/download-form-on-odk-collect.md)
-
-:notebook\_with\_decorative\_cover:[Create ODK MTS Connector](../../products/pbms/_archive/previous-generation/functionality/mts-connector/user-guides/create-mts-connector/create-odk-mts-connector.md)

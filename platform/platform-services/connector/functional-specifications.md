@@ -93,6 +93,18 @@ Each pipeline keeps the position of its last fetch. That position is driven by a
 
 What the fetch worker collects is stored the same way a pushed payload is stored, and from that point the two paths are identical. A record does not carry any trace of whether it was pushed or fetched once it is waiting to be sent.
 
+### ODK Central as a source
+
+Forms filled in offline with [ODK Collect](../../../tools/odk-collection-app/README.md) reach the registry through ODK Central. A pipeline reads them by scheduled fetch:
+
+* **Source configuration** holds the ODK Central address, the project and the form.
+* **Authentication** is the session method, with an ODK Central user who can access the project.
+* **Progress** is tracked by submission date, so each run picks up only new submissions.
+* **Repeat groups** in a form, such as household members, are read with the submission.
+* **Attachments**, such as photos, are not fetched.
+
+A submission becomes a new registration or an update to an existing record, depending on whether the registry finds its ID ([how it decides](../../../products/registry/registry/features/ingestion-pipeline.md#add-and-update-pipeline-actions)). Activities do not use this path: an activity register [reads ODK Central itself](../../../products/registry/registry/features/activity-register.md#pulling-activities-from-odk-central).
+
 ## Delivering to the registry
 
 The push worker runs on its own interval. On each run it takes the records that are waiting, in the order they were received, up to the batch size configured for the pipeline, maps each one, and sends the batch to the registry Partner API in a single call.
