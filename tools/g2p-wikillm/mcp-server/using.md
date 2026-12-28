@@ -4,7 +4,7 @@ description: How to ask questions, use @, and run workflows
 
 # Using OpenG2P in your AI tool
 
-First [connect ChatGPT](connect-chatgpt.md) or [connect Claude](connect-claude.md).
+First connect [ChatGPT](connect-chatgpt.md), [Claude](connect-claude.md) or [Cursor](connect-cursor.md).
 
 ## Tell the tool to use OpenG2P
 
@@ -13,12 +13,13 @@ First [connect ChatGPT](connect-chatgpt.md) or [connect Claude](connect-claude.m
 | **ChatGPT** | Type `@`, select **openg2p**, then write your question. The selection applies to that message only, so **select it again for each follow-up question** |
 | **Claude, web and Desktop** | Select **+** → **Connectors**, turn **openg2p** on, then ask. Naming it in the question ("using openg2p") makes its use more certain |
 | **Claude Code** | Just ask, and name OpenG2P in the question ("using OpenG2P"). There is no `@openg2p` |
+| **Cursor (Grok Build)** | Just ask, and name OpenG2P in the question ("using openg2p") |
 
 {% hint style="info" %}
 **`@` works differently in each tool.** In ChatGPT, `@openg2p` selects the server. In Claude Code, `@` attaches files and MCP resources. This server has no resources, so `@openg2p` does nothing there.
 {% endhint %}
 
-The examples below use ChatGPT's `@openg2p`. In Claude, write "using openg2p" instead.
+The examples below use ChatGPT's `@openg2p`. In Claude and Cursor, write "using openg2p" instead.
 
 ## Ask questions
 

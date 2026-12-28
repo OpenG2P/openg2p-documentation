@@ -80,6 +80,7 @@ A workflow is a method written by the OpenG2P team that the AI tool follows step
 
 * [Connect ChatGPT](connect-chatgpt.md)
 * [Connect Claude](connect-claude.md)
+* [Connect Cursor (Grok Build)](connect-cursor.md)
 * [Using OpenG2P in your AI tool](using.md)
 * [Deployment](deployment.md)
 * [G2P WikiLLM](../README.md): how the knowledge base is built and updated

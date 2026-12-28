@@ -104,7 +104,7 @@ Use this only if you did not add the connector, or if you use Claude Code with a
 
 ## Other tools
 
-Cursor, VS Code and other tools that support remote MCP servers with OAuth sign-in can use the same address and client ID. The server accepts sign-ins that return to `localhost`. A web-based tool also needs its own address [added in Keycloak](deployment.md#sign-in-addresses).
+For Cursor, see [Connect Cursor (Grok Build)](connect-cursor.md). VS Code and other tools that support remote MCP servers with OAuth sign-in can use the same address and client ID. The server accepts sign-ins that return to `localhost`. A web-based tool also needs its own address [added in Keycloak](deployment.md#sign-in-addresses).
 
 ## Problems
 

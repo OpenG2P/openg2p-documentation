@@ -883,6 +883,7 @@
   * [OpenG2P MCP Server](tools/g2p-wikillm/mcp-server/README.md)
     * [Connect ChatGPT](tools/g2p-wikillm/mcp-server/connect-chatgpt.md)
     * [Connect Claude](tools/g2p-wikillm/mcp-server/connect-claude.md)
+    * [Connect Cursor (Grok Build)](tools/g2p-wikillm/mcp-server/connect-cursor.md)
     * [Using OpenG2P in your AI tool](tools/g2p-wikillm/mcp-server/using.md)
     * [Deployment](tools/g2p-wikillm/mcp-server/deployment.md)
   * [Updating the wiki](tools/g2p-wikillm/updating.md)

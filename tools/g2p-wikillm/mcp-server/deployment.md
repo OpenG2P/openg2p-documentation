@@ -129,7 +129,7 @@ The chart creates no users. For each person, in the Keycloak admin console, swit
 3. **Role mapping** → **Assign role** → filter by clients → `openg2p-mcp` **MCP_PARTNER**. Without this role, the user can sign in, but the server refuses access.
 4. **Attributes:** add `tenant` with the organisation's short name, such as `agri-ministry`. It groups the organisation's usage in the logs and limits.
 
-Then send the user the server address, their account, and the guide for [ChatGPT](connect-chatgpt.md) or [Claude](connect-claude.md). To remove access later, see [Disable a user](#disable-a-user).
+Then send the user the server address, their account, and the guide for [ChatGPT](connect-chatgpt.md), [Claude](connect-claude.md) or [Cursor](connect-cursor.md). To remove access later, see [Disable a user](#disable-a-user).
 
 ### Disable a user
 
@@ -153,6 +153,8 @@ After sign-in, Keycloak returns only to addresses listed under **Valid redirect 
 | Tools on the user's computer | `http://localhost/*`, `http://127.0.0.1/*` |
 
 The chart sets these addresses only when it first creates the client. If one is missing later, add it in Keycloak: **Clients** → `openg2p-mcp` → **Settings** → **Valid redirect URIs**. Upgrading the chart does not add it, and does not remove addresses that you added.
+
+**Cursor (Grok Build):** its desktop app needs nothing more. Its Cloud Agents need one more address, which the chart does not add: `https://www.cursor.com/agents/mcp/oauth/callback`.
 
 {% hint style="info" %}
 AI tools must use the client `openg2p-mcp`. Do not enable dynamic client registration for them. A client that registers itself would lack the role and audience that the server checks.
