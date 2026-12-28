@@ -18,7 +18,7 @@ Each consuming application is assigned an **ID type** (e.g., `farmer`, `househol
 ### Adding an ID type
 
 1. Add the new ID type to the configuration (YAML config or Helm values).
-2. Restart pods (rolling restart or Helm upgrade).
+2. Restart the pods. On Kubernetes, see [Upgrade](deployment.md#upgrade).
 3. The service auto-creates the database table and fills the initial pool.
 4. Existing ID type tables and their data are fully preserved.
 
@@ -79,6 +79,8 @@ The service maintains a **pre-generated pool** of AVAILABLE IDs per ID type in P
 | `pool_generation_batch_size`   | Number of IDs to generate per replenishment cycle        |
 | `pool_check_interval_seconds`  | How often to check pool levels (default: 30s)            |
 | `exhaustion_max_attempts`      | Valid IDs in a row that already exist before the space is declared exhausted (default: 1000) |
+| `sub_batch_size`               | Most IDs generated in one step (default: 10000)          |
+| `max_issue_batch_size`         | Most IDs that one batch request can issue (default: 1000) |
 
 * **Background replenishment** runs on every pod, coordinated via PostgreSQL advisory locks.
 * **No archive table** — at expected scale (up to 50M IDs per type), a single table with a status column is sufficient.
@@ -147,6 +149,8 @@ id_generator:
   pool_generation_batch_size: 20000
   pool_check_interval_seconds: 30
   exhaustion_max_attempts: 1000
+  sub_batch_size: 10000
+  max_issue_batch_size: 1000
 
   # ID types
   id_types:
@@ -156,12 +160,18 @@ id_generator:
       id_length: 10
 ```
 
-Any setting can be overridden via environment variables using `__` as the nested delimiter:
+The service reads these settings from the YAML file named by `CONFIG_PATH`. On Kubernetes, the Helm chart creates that file from `idGenerator.appConfig`.
+
+An environment variable can supply a setting that is **not** in the file, with `__` between the levels:
 
 ```bash
-ID_GENERATOR__POOL_MIN_THRESHOLD=5000
+ID_GENERATOR__MAX_ISSUE_BATCH_SIZE=500
 ID_GENERATOR__ID_TYPES__NATIONAL_ID__ID_LENGTH=12
 ```
+
+{% hint style="warning" %}
+If a setting is in the file, the value in the file is used and the environment variable is ignored.
+{% endhint %}
 
 ## Database schema
 
@@ -186,10 +196,16 @@ For the complete API reference, see [API Reference](api-reference.md).
 | Method | Path                                           | Description                          |
 | ------ | ---------------------------------------------- | ------------------------------------ |
 | POST   | `/v1/idgenerator/{id_type}/id`                 | Issue one ID from the pool           |
+| POST   | `/v1/idgenerator/{id_type}/ids?count=N`        | Issue many IDs from the pool         |
 | GET    | `/v1/idgenerator/{id_type}/id/validate/{id}`   | Validate an ID's structure           |
 | GET    | `/v1/idgenerator/health`                       | Health check                         |
 | GET    | `/v1/idgenerator/version`                      | Service version and build info       |
 | GET    | `/v1/idgenerator/config`                       | Active configuration                 |
+
+## Not covered by the service
+
+* **Authentication and rate limiting** — the service has none of its own. Restrict access at the network or gateway.
+* **Audit trail** — the service records when an ID was issued, but not who requested it.
 
 ## Reference
 

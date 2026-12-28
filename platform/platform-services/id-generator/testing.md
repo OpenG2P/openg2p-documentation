@@ -14,7 +14,7 @@ These exercise the real service end-to-end through its HTTP API, without mocking
 
 ## Test categories
 
-Tests are organized into 6 categories, executed in order:
+Tests are organized into 6 categories:
 
 | Phase | Category       | Marker          | Description                                                |
 | ----- | -------------- | --------------- | ---------------------------------------------------------- |
@@ -27,7 +27,7 @@ Tests are organized into 6 categories, executed in order:
 
 ## Test cases
 
-A complete, human-readable list of all test cases is maintained in [`tests/test_cases.yaml`](https://github.com/OpenG2P/id-generator/blob/develop/tests/test_cases.yaml). Each entry includes the test ID, name, category, file, and description. This file serves as a reviewable inventory of what is tested.
+For all 56 tests and what each one checks, see [Test Cases](test-cases.md).
 
 ## Running tests
 
@@ -42,30 +42,46 @@ pip install -r requirements-test.txt
 ```bash
 cd tests
 
-# Fast tests — API contract + filters (~2 seconds)
-pytest -m "api_contract or filters" --base-url=http://localhost:8000 -v
+# Fast tests (~2 seconds). FLT-015 needs the exhaustive tests, so it is left out
+pytest -m "(api_contract or filters) and not slow" --base-url=http://localhost:8000 -v
 
-# All tests in order
-pytest --base-url=http://localhost:8000 -v
-
-# With HTML report
-pytest --base-url=http://localhost:8000 --html=report.html --self-contained-html -v
+# All tests, with an HTML report
+pytest test_pool_exhaustion.py test_api_contract.py test_exhaustive.py \
+  test_exhaustion.py test_filters.py test_performance.py \
+  --base-url=http://localhost:8000 --html=report.html --self-contained-html -v
 
 # Against a remote service
-pytest --base-url=https://idgen.staging.example.com -v
+pytest -m "(api_contract or filters) and not slow" --base-url=https://idgen.staging.example.com -v
 
 # Individual categories
 pytest -m unit -v
 pytest -m api_contract --base-url=http://localhost:8000 -v
-pytest -m filters --base-url=http://localhost:8000 -v
+pytest -m "filters and not slow" --base-url=http://localhost:8000 -v
 pytest -m performance --base-url=http://localhost:8000 -v
-pytest -m exhaustive --base-url=http://localhost:8000 -v
-pytest -m exhaustion --base-url=http://localhost:8000 -v
+
+# Exhaustive and exhaustion tests must run together, in this order
+pytest test_exhaustive.py test_exhaustion.py --base-url=http://localhost:8000 -v
+
+# One test
+pytest -k test_version_endpoint --base-url=http://localhost:8000 -v
 ```
 
-{% hint style="warning" %}
-**Exhaustive tests** drain all IDs from the two smallest-ID-length types. After running them, those ID types are fully consumed. Drop their tables and restart the service to re-run.
+Run all commands from the `tests/` folder. Instead of `--base-url`, you can set the `IDGEN_BASE_URL` environment variable. The default is `http://localhost:8000`.
+
+{% hint style="info" %}
+List the test files in the order shown when you run all tests. By default, pytest runs the exhaustion tests before the exhaustive tests, and they fail.
 {% endhint %}
+
+{% hint style="warning" %}
+**Exhaustive tests** drain all IDs from the two smallest-ID-length types. After running them, those ID types are fully consumed. Never run them against ID types that are in real use.
+{% endhint %}
+
+To run the exhaustive tests again, stop the service, drop the tables of those two ID types and start the service:
+
+```bash
+psql -h localhost -U postgres -d idgenerator \
+  -c "DROP TABLE IF EXISTS id_pool_farmer, id_pool_household;"
+```
 
 ## Test auto-discovery
 
@@ -77,6 +93,33 @@ The test framework:
 2. Sorts ID types by `id_length`
 3. Uses the two smallest for exhaustive/exhaustion tests
 4. Uses the largest for performance tests
+
+The service must therefore have at least three ID types: two with short IDs and one with long IDs. For quick exhaustive tests, use 5 digits, which gives 3,723 IDs per type:
+
+```yaml
+id_types:
+  farmer:
+    id_length: 5
+  household:
+    id_length: 5
+  test_perf_id:
+    id_length: 12
+```
+
+## Skipped tests
+
+| Test             | When it is skipped                                              |
+| ---------------- | --------------------------------------------------------------- |
+| FLT-010, FLT-011 | The longest ID type has fewer than 11 digits                    |
+| FLT-012          | Always, because the tests do not configure restricted numbers   |
+
+## Independent checks
+
+`tests/helpers/` contains a second implementation of the checksum and all 10 filters, separate from the service code. The filter tests use it to build valid and invalid IDs, so a mistake in the service's own filters is not repeated in the tests.
+
+## Adding tests
+
+All tests share one HTTP client and one event loop. Mark new asynchronous API tests with `@pytest.mark.asyncio(loop_scope="session")`, otherwise they fail with "event loop is closed". Add each new test to [Test Cases](test-cases.md).
 
 ## HTML report
 

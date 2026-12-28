@@ -129,7 +129,18 @@ The chart creates no users. For each person, in the Keycloak admin console, swit
 3. **Role mapping** → **Assign role** → filter by clients → `openg2p-mcp` **MCP_PARTNER**. Without this role, the user can sign in, but the server refuses access.
 4. **Attributes:** add `tenant` with the organisation's short name, such as `agri-ministry`. It groups the organisation's usage in the logs and limits.
 
-Then send the user the server address, their account, and the guide for [ChatGPT](connect-chatgpt.md) or [Claude](connect-claude.md). To remove access, disable the user.
+Then send the user the server address, their account, and the guide for [ChatGPT](connect-chatgpt.md) or [Claude](connect-claude.md). To remove access later, see [Disable a user](#disable-a-user).
+
+### Disable a user
+
+In the Keycloak admin console, in the **mcp-partners** realm, open **Users**, select the user, and turn **Enabled** off.
+
+**This takes effect within about 5 minutes.** The user's AI tool holds an access token, which keeps working until it expires. When the tool then asks for a new one, Keycloak refuses, so further questions fail and the user cannot sign in again.
+
+* **The delay** is the realm's **Access Token Lifespan**, under **Realm settings** → **Tokens**. Keycloak's default is 5 minutes.
+* **To block only the MCP server,** and keep the account, remove the user's `MCP_PARTNER` role instead. The delay is the same.
+* **To restore access,** turn **Enabled** on again. The user may have to sign in again.
+* **API keys are separate.** Disabling a user does not stop a key that they hold. [Revoke the key](#api-keys-for-scripts) too, which takes effect at once.
 
 ### Sign-in addresses
 

@@ -40,6 +40,8 @@ AVAILABLE  →  TAKEN
 * **AVAILABLE** — In pool, ready to be issued.
 * **TAKEN** — Issued to a caller; permanently consumed. Never re-issued.
 
+The caller does not need to confirm that it received the ID.
+
 ## Detailed documentation
 
 | Page                                                      | Description                                                                                      |
@@ -47,8 +49,10 @@ AVAILABLE  →  TAKEN
 | [Functional Specifications](functional-specifications.md) | ID types, generation rules, 10 filter rules, pool management, exhaustion handling, configuration |
 | [API Reference](api-reference.md)                         | REST API endpoints, request/response formats, error codes, OpenAPI spec                          |
 | [Technical Architecture](technical-architecture.md)       | Async stack, database design, concurrency patterns, Kubernetes deployment                        |
-| [Deployment](deployment.md)                               | Helm chart installation, Docker setup, local development, environment variables                  |
+| [Deployment](deployment.md)                               | Helm chart installation and values, Docker setup, environment variables                          |
+| [Local Setup](local-setup.md)                             | Running the service on your own computer, troubleshooting                                        |
 | [Testing](testing.md)                                     | Test categories, execution commands, HTML reporting                                              |
+| [Test Cases](test-cases.md)                               | All tests and what each one checks                                                               |
 
 ## Versions
 
@@ -78,6 +82,7 @@ The changelog starts at 1.1.0 (2026-07-14). Earlier release:
 | DB Driver     | asyncpg                | Apache 2.0                      |
 | ORM           | SQLAlchemy 2.x (async) | MIT                             |
 | Config        | Pydantic Settings      | MIT                             |
+| YAML parser   | PyYAML                 | MIT                             |
 | Database      | PostgreSQL             | PostgreSQL License (permissive) |
 | Deployment    | Kubernetes + Helm      | Apache 2.0                      |
 
