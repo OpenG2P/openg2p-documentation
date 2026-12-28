@@ -27,12 +27,9 @@ An intake form groups sections (via G2PIntakeFormUITab and G2PIntakeFormUITabSec
 
 ### Intake workflow
 
-When a user submits an intake form:
-
-1. The platform creates intake submission records and **change requests per section**.
-2. The **primary section** (G2PRegisterSection) is processed first.
-3. Required verifications must complete before approval.
-4. On approval, change requests are applied to the register.
+1. The user saves the form as a draft, then submits it.
+2. The required verifications are done, and the submission is approved or rejected.
+3. On approval, a background worker writes the new records and their history directly to the registers. **No change requests are created**; those are for later edits.
 
 ***
 

@@ -130,11 +130,16 @@ The db-seed entrypoint runs each file as:
 psql -v ON_ERROR_STOP=0 -f "$f"
 ```
 
-so an error **aborts that file and lets the Job exit `0`**.
+so a failed statement is skipped, the rest of the file still runs, and the **Job exits `0`**.
 
-**Symptom:** on the second install a duplicate-key error stops the rest of that
-file, and the upgrade is reported as successful with the metadata partially
-applied. Screens that existed before the upgrade quietly stop appearing.
+**Symptom:** on an upgrade, an `INSERT` with no `ON CONFLICT` hits rows that are
+already there and fails as a whole. Nothing in that statement is applied, neither
+your changes to existing rows nor the new rows added beside them, and the upgrade
+is still reported as successful.
+
+**Fix:** use `ON CONFLICT … DO UPDATE` for rows you maintain, so changes reach
+installed registries. Use `DO NOTHING` for rows a country edits itself, such as the
+registry's name and logo, so an upgrade does not overwrite them.
 
 **Check:** grep every `.sql` under `meta_data/` for an `INSERT INTO` with no
 `ON CONFLICT`.
@@ -199,7 +204,7 @@ Technology Type". Nothing errors; the screen just looks unfinished.
 **`translation/domain.json` is read by nothing.** The reference registries carry
 this file, but no script, CI job, Dockerfile or chart template references it. The
 values reach the database only as `registry_languages.domain_translation`, a JSON
-literal inside `meta_data/registry-configurations/g2p_registry_languages.sql`,
+literal inside `meta_data/registry-configurations/registry_languages.sql`,
 and keeping the two identical is manual. Editing `domain.json` alone changes
 nothing.
 {% endhint %}
@@ -227,7 +232,7 @@ that are not guessable:
 | `g2p_completion_score_computation_queue` | Keyed per **(record, section)**, not per record. `compute_status` and `compute_number_of_attempts` are `NOT NULL`. One row per record leaves every section but one uncomputed |
 | `g2p_register_scores` | `triggered_by_cr_id` is **`NOT NULL`** — and not a foreign key, so a marker such as `'seed'` is fine. The unique index is on `(link_internal_record_id, score_type)`, so that is the `ON CONFLICT` target, not the primary key |
 | register tables | The image column is `record_image_document_id`. Some older seeded UI JSON says `record_image_storage_id`, which binds to nothing |
-| `g2p_register_definitions` | `register_purpose` is `REGISTER`, `PROGRAM_REGISTER`, `TABLE` or `CORE_TABLE` — see [G2PRegisterDefinition](concepts/registry-and-register-metadata/g2pregisterdefinition.md) |
+| `g2p_register_definitions` | `register_purpose` is `REGISTER`, `PROGRAM_REGISTER`, `TABLE`, `CORE_TABLE` or `ACTIVITY` — see [G2PRegisterDefinition](concepts/registry-and-register-metadata/g2pregisterdefinition.md) |
 
 Two habits that make this class of problem self-limiting:
 
@@ -263,7 +268,19 @@ None of these need a cluster, a database or credentials — they read the
 repository (and, for the §8 code checks, a checkout of the country pack in
 openg2p-data), and they run in well under a second. Add them as
 `test/test_metadata_consistency.py` alongside the inherited pin guard, and wire
-them into CI on every push:
+them into CI on every push.
+
+**Start from the [Disability Registry's file](https://github.com/OpenG2P/disability-registry/blob/develop/test/test_metadata_consistency.py)**
+and change:
+
+* the paths and register names, to yours;
+* the dropdown and enum checks, which read code lists kept in that repository:
+  compare with the country pack instead (§8);
+* the test that consent scopes are keys of the outbound template: remove it, since
+  scopes no longer come from the template (§4). The Farmer Registry's
+  [`test_data_scopes.py`](https://github.com/OpenG2P/farmer-registry/blob/develop/test/test_data_scopes.py) checks a scope catalogue.
+
+What the suite should cover:
 
 | Check | Catches |
 |---|---|
@@ -275,7 +292,7 @@ them into CI on every push:
 | every section is reachable from a tab | invisible sections |
 | tab-sections reference existing tabs and sections | dangling references |
 | register ids are consistent across metadata files | typo'd frozen UUIDs |
-| consent scopes exist in the outbound template | §4 |
+| data scopes your extension ships name real sections and fields | §4 |
 | AWE policy keys match between registry and AWE seeds | §9 |
 | every register `tab_label` is a lowercase key with a translation | §11 |
 | every seed `INSERT` has `ON CONFLICT` | §6 |

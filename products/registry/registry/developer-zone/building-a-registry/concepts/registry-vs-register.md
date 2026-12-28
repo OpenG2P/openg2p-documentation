@@ -8,11 +8,15 @@ description: Base registry models available in the platform
 
 Within the OpenG2P platform, a deployed registry instance is referred to as a **Registry**, while the individual data stores (tables or models) that hold records are referred to as **Registers**.
 
-The platform classifies registers into three categories, defined as enumerations in the [`g2p_register_metadata.py`](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/g2p_register_metadata.py) file within the [`openg2p-registry-core`](https://github.com/OpenG2P/registry-platform/tree/develop/core/openg2p-registry-core) module:
+The platform classifies registers by purpose (`RegisterPurposeEnum`), defined in the [`enum.py`](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/enum.py) file within the [`openg2p-registry-core`](https://github.com/OpenG2P/registry-platform/tree/develop/core/openg2p-registry-core) module:
 
 * **REGISTER**
 * **TABLE**
 * **PROGRAM\_REGISTER**
+* **ACTIVITY**: things that happen, such as a visit or a sowing, kept as an append-only log
+* **CORE\_TABLE**: tables the platform itself owns, such as scores. You add only the metadata row
+
+Most registries need the first two. The first three are described below. For activities, see [Activity Register](../../../features/activity-register.md).
 
 ***
 
@@ -60,7 +64,7 @@ Similar to registers, records in a program register typically undergo **verifica
 
 Within OpenG2P, a **Program Register** commonly serves as the **base register for benefit programs managed by the Program and Benefit Management System (PBMS)**. Eligibility rules defined as part of the program configuration are evaluated against the records stored in the program register to determine which applicants qualify for benefits.
 
-The following table provides a quick summary of these 3 categories.
+The following table provides a quick summary of REGISTER, TABLE and PROGRAM\_REGISTER.
 
 <table><thead><tr><th width="130.671142578125">Aspect</th><th>REGISTER</th><th>TABLE</th><th>PROGRAM_REGISTER</th></tr></thead><tbody><tr><td><strong>Purpose</strong></td><td>Represents a formally managed register that defines the core purpose of a registry instance.</td><td>Stores supporting or repeating attributes related to records in a register.</td><td>Collects and manages applications from individuals or households for a specific benefit program.</td></tr><tr><td><strong>Typical Usage</strong></td><td>Core datasets such as Farmers, Households, Individuals, Vehicles, etc.</td><td>Supporting datasets linked to a register, often representing one-to-many relationships.</td><td>Application datasets used to capture requests to participate in a benefit program.</td></tr><tr><td><strong>Functional ID</strong></td><td>Each record is assigned a <strong>functional identifier</strong> (e.g., Farmer ID, Household ID).</td><td>No functional identifier is assigned to table records.</td><td>Will typically assign an <strong>Application ID</strong> or similar identifier to each submitted application.</td></tr><tr><td><strong>Relationship to Registry</strong></td><td>One or more registers typically define the primary scope of a registry instance.</td><td>Always linked to a parent register and cannot exist independently.</td><td>Typically associated with a specific program and may serve as the base dataset for program processing.</td></tr><tr><td><strong>Data Structure Pattern</strong></td><td>Usually represents <strong>primary entities</strong> managed by the registry.</td><td>Represents <strong>supporting or repeating attributes</strong> of a register record.</td><td>Represents <strong>applications or requests</strong> submitted by the population for a benefit program.</td></tr><tr><td><strong>Approval Workflow</strong></td><td>Changes to records are treated as <strong>claims</strong> and go through verification and approval workflows.</td><td>Typically does not have independent approval workflows; follows the parent register’s processes.</td><td>Applications undergo <strong>verification and approval workflows</strong> before eligibility determination.</td></tr><tr><td><strong>Example</strong></td><td>Household Register, Individual Register, Farmer Register.</td><td>Utility Connections Table, Education History Table, Contact Numbers Table.</td><td>Farmer Subsidy Application Register, Scholarship Application Register.</td></tr><tr><td><strong>Use in PBMS</strong></td><td>May provide the base population for programs.</td><td>Not directly used by programs.</td><td>Often used as the <strong>base register for Program and Benefit Management System (PBMS)</strong> eligibility evaluation.</td></tr></tbody></table>
 

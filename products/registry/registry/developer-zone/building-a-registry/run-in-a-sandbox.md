@@ -84,19 +84,25 @@ Concepts: [Country Packs](../../../../../platform/platform-services/master-data-
 **From Rancher** (recommended — the form is generated from your chart):
 
 1. **Apps → Repositories** — add the OpenG2P catalogue if it is not there.
-2. **Apps → Charts** — pick your registry. Tick **Show pre-release versions** for
-   `0.0.0-develop.N` builds.
+2. **Apps → Charts** — pick your registry. Tick **Show pre-release versions** to
+   see development builds.
 3. Name the release, tick **Customize Helm options before install**.
 4. Set the ingress hostname; leave the rest at defaults for a sandbox.
 
 **From the CLI:**
 
 ```bash
-helm dependency update ./helm/openg2p-<domain>
-helm install <release> ./helm/openg2p-<domain> \
+helm repo add openg2p https://openg2p.github.io/openg2p-helm
+helm repo update
+helm install <release> openg2p/openg2p-<domain>-registry \
+  --version <published-version> \
   --namespace <namespace> --create-namespace \
   --set global.registryHostname=<host>
 ```
+
+Install the **published** chart, not the folder in your repository: CI sets the image
+versions only when it publishes. If you publish to your own Helm repository, use its
+address.
 
 The release name scopes Keycloak clients, S3 buckets and secrets, so several
 registries can share a namespace.
@@ -116,13 +122,13 @@ misunderstood:
     </tr>
     <tr>
       <td><strong>Bulk</strong></td>
-      <td>Tens or hundreds of thousands of invented records, so dashboards and maps have volume. Nobody reads an individual row.</td>
+      <td>Tens or hundreds of thousands of invented records, so dashboards and maps have volume. Nobody reads an individual row. Only for a registry that ships its own generator: the National Social Registry does, the Farmer Registry does not.</td>
       <td><code>analytics.bulkSample.enabled</code></td>
     </tr>
   </tbody>
 </table>
 
-For a sandbox, sample and bulk on:
+For a sandbox, turn on sample data, and bulk data if your registry has a generator:
 
 ```yaml
 registry:
@@ -131,7 +137,7 @@ registry:
     loadImages: true
 analytics:
   bulkSample:
-    enabled: true
+    enabled: true      # only if your chart has a bulk generator
 ```
 
 {% hint style="info" %}
@@ -156,8 +162,9 @@ analytics:
     enabled: true
     generate: true
     refreshSchedule: "0 * * * *"
+registry:
   dashboards:
-    enabled: true
+    enabled: true      # imports the bundle your chart ships
 mapsContent:
   enabled: true
 ```
@@ -189,7 +196,7 @@ Work down this list; each failure points somewhere specific.
 | You can sign in as `admin` (password `admin`, from commons-base) or, with sample data, as a demo staff user (**AWE Approver User Password**) | Change the temporary password when prompted |
 | Your registers appear, with their tabs and sections | `meta_data/register-metadata` — most likely a section/ORM field-name mismatch |
 | A sample record opens and shows data | Sample data did not load, or the fields disagree |
-| Dashboards show numbers | Reporting views, or bulk data missing |
+| Dashboards show numbers | Reporting views, or no data loaded |
 | The map drills down | MDS hierarchy missing or geo columns absent from the views |
 | The sanity job passed | Read its log: each check is titled, with its result |
 

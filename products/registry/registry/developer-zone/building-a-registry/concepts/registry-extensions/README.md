@@ -2,19 +2,15 @@
 
 Understanding the registry architecture is necessary before you write code. These pages explain **how the platform loads your extension**, what metadata drives the UI, and how async pipelines interact with domain code.
 
-| Document                      | Summary                                                                                                          |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Platform and extension model  | Core vs extension, API vs Celery startup, import map, end-to-end flows                                           |
-| Registers and metadata        | Register types, hierarchy, register-metadata tables, section flags                                               |
-| Extension contract            | Required classes, enrichers, score compute, ID generator                                              |
-| Section UI schema and widgets | Authoring `section_ui_schema` JSON — panels, widgets, data paths                                                 |
-| Ingestion and outgestion      | Partner pipeline, enrichers, Jinja templates, ADD/UPDATE                                                         |
-| Background jobs and Celery    | Which workers call extension code; beat vs worker                                                                |
-| Domain Services               | Implementer contract for `G2PRegisterDomainService{Mnemonic}` — naming, search text, validation, lifecycle hooks |
-
-Register-metadata table field reference: Register metadata index (10 G2P\* pages aligned with `meta_data/register-metadata/` SQL files).
-
-Non-register-metadata SQL folders: Metadata folder reference.
+| Page | Answers |
+| --- | --- |
+| [Extensions Contract](extensions-contract.md) | Which classes, methods and names the platform looks for |
+| [Anatomy of an extension](../../anatomy-of-an-extension.md) | What goes in each folder, including the `meta_data/` folders |
+| [Register Metadata](../registry-and-register-metadata/README.md) | Which table drives which part of the screen |
+| [Widget Reference](../../../../design/ui-engineering-design/widget-reference.md) | How to write a section's `section_ui_schema`: fields, data paths, dropdowns, conditions |
+| [Ingestion pipeline](../../../../design/ingestion-pipeline.md) and [Outgestion pipeline](../../../../design/outgestion-pipeline.md) | How partner data comes in and goes out: enrichers, templates, new record or update |
+| [Score computation framework](../../../../design/score-computation-framework.md) | How to add a computed score |
+| [Activity Register Design](../../../../design/activity-register.md) | What an activity register's extension provides |
 
 ***
 

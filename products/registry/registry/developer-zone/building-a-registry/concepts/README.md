@@ -38,7 +38,7 @@ Three repositories, and the boundary between them is the whole design.
 Your repository holds one Python package (the domain), four ~10-line
 Dockerfiles, a values overlay over the platform chart, and a handful of tests.
 Everything else is inherited. If you find yourself copying platform code,
-templates or CI into your repository, stop — that is the pre-1.0 model.
+templates or CI into your repository, stop: that is the old model.
 
 To start, copy the
 [Farmer Registry, `develop` branch](https://github.com/OpenG2P/farmer-registry/tree/develop).
@@ -61,6 +61,7 @@ them.
 | `G2PGeoShape` | A register with a boundary (a land parcel) |
 | `G2PTable` | A pure child table with no register semantics |
 | `G2PProgramRegister` | A programme-enrolment register, keyed on `foundational_id` |
+| `G2PActivity` | An [activity register](../../../design/activity-register.md), which works differently from the rest of this page |
 
 Each register needs **three** tables — the live record, its history twin, and
 its intake-form twin — and all three must carry the same domain columns. Declare
@@ -90,20 +91,22 @@ screens look like, which dataset each dropdown draws on (the options themselves
 come from Master Data), and who must approve a change. A registry installed with migrations but no metadata has tables and no
 screens.
 
-That is what makes the platform metadata-driven: adding a field to an existing
-register is a seed-SQL change, not a release of the platform.
+That is what makes the platform metadata-driven: screens, labels, dropdowns and
+approval rules change in seed SQL, with no release of the platform. A **new field**
+also needs a column in your extension, so it needs new images of your registry
+([Changing a live registry](../go-to-production.md#changing-a-live-registry)).
 
 Each table is documented under
 [Register Metadata](registry-and-register-metadata/README.md).
 
 ## Database scripts
 
-Three different kinds of SQL, often confused. They run at different times, in
+Four kinds of script, often confused. They run at different times, in
 different databases, with different rules.
 
 | Kind | Lives in | Runs | Must be idempotent? |
 |---|---|---|---|
-| **Migrations** | `app.py` → `create_migrate()` per ORM class | API container start | Yes — `CREATE TABLE IF NOT EXISTS`, handled for you |
+| **Migrations** | `app.py` → `create_migrate()` per ORM class | API container start | Yes — handled for you, but it only creates **missing tables**. It never adds a column to an existing one |
 | **Seed SQL** | `meta_data/` | The db-seed Job, on **every** install and upgrade | **Yes — and it is on you** |
 | **AWE seed SQL** | `awe_meta_data/` | The db-seed Job, against the **AWE** database: the callback secret always; the approval policies (sample data) only when `loadSampleData=true` | Yes, and defensively — see below |
 | **Sample data** | `docker/db-seed/load_sample_data.py` | The db-seed Job, only when `loadSampleData=true` | Yes |
@@ -114,10 +117,10 @@ Three rules follow from that table:
    needs in order to *be* that registry belongs in `meta_data/`, which is why
    `dbSeed.enabled` stays `true` in production while every demo switch goes off.
 2. **Every `INSERT` in `meta_data/` needs an `ON CONFLICT` clause.** The seed
-   re-runs on each upgrade, and the entrypoint runs `psql` with
-   `ON_ERROR_STOP=0` — so a duplicate-key error aborts that file and the job
-   still exits `0`. The upgrade is reported as successful with the metadata
-   half-applied.
+   re-runs on each upgrade. Without the clause, an insert whose rows already exist
+   fails as a whole, the rest of the file carries on, and the Job still exits `0`:
+   the upgrade is reported as successful without your changes
+   ([details](../contracts-that-fail-silently.md#id-6.-seed-sql-runs-with-on_error_stop-0)).
 3. **`awe_meta_data/` targets a shared database.** AWE is one deployment serving
    every registry in the environment, so another registry may already own the
    same `policy_key` under a different id. Use untargeted

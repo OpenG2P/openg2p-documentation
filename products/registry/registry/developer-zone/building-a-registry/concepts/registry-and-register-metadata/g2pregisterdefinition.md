@@ -6,7 +6,7 @@ description: g2p_register_definitions - the principal metadata information on Re
 
 This table - [g2p\_register\_definitions](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/g2p_register_metadata.py) - stores the core metadata definition for all register types within the platform.
 
-Every dataset in the registry whether it is a **REGISTER**, **TABLE**, **PROGRAM\_REGISTER**, or **CORE\_TABLE** must have a corresponding entry in this table.
+Every dataset in the registry whether it is a **REGISTER**, **TABLE**, **PROGRAM\_REGISTER**, **CORE\_TABLE** or **ACTIVITY** must have a corresponding entry in this table.
 
 ***
 
@@ -75,7 +75,7 @@ This hierarchy enables the platform to understand **parent-child relationships b
 
 | Attribute             | Description                                                                               |
 | --------------------- | ----------------------------------------------------------------------------------------- |
-| **register\_purpose** | Classification of the register: `REGISTER`, `TABLE`, `PROGRAM_REGISTER`, or `CORE_TABLE`. |
+| **register\_purpose** | Classification of the register: `REGISTER`, `TABLE`, `PROGRAM_REGISTER`, `CORE_TABLE` or `ACTIVITY` ([Activity Register Design](../../../../design/activity-register.md)). |
 
 ***
 
@@ -117,6 +117,14 @@ The attributes used for deduplication are defined as JSON in [`g2p_register_sche
 
 ***
 
+### Outgestion Configuration
+
+| Attribute | Description |
+| --- | --- |
+| **outgest\_applicable** | Whether approved changes to this register are sent out through the [outgestion pipeline](../../../../design/outgestion-pipeline.md). |
+
+***
+
 ### Registrant Authentication Configuration
 
 | Attribute                                       | Description                                                                                       |
@@ -131,9 +139,6 @@ The attributes used for deduplication are defined as JSON in [`g2p_register_sche
 
 A reference implementation of the **register metadata configuration** can be found in the Farmer Registry extension.
 
-The SQL script that initializes the `g2p_register_definition` table and other registry metadata is available in the [OpenG2P Registry Extensions repository](https://github.com/OpenG2P/farmer-registry/tree/develop/farmer-extension) — Farmer Extension.
+The SQL script that initializes the `g2p_register_definitions` table and other registry metadata is available in the [OpenG2P Registry Extensions repository](https://github.com/OpenG2P/farmer-registry/tree/develop/farmer-extension) — Farmer Extension.
 
-The g2p\_register\_definition database script for Farmer Registry is available [here](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/meta_data/register-metadata/g2p_register_definitions.sql).
-
-```
-```
+The `g2p_register_definitions` database script for Farmer Registry is available [here](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/meta_data/register-metadata/g2p_register_definitions.sql).

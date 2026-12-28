@@ -58,4 +58,4 @@ erDiagram
     }
 ```
 
-Intake forms **reuse** section definitions from register metadata. Submitting the form creates change requests against the referenced sections.
+Intake forms **reuse** section definitions from register metadata. When the form is approved, the records are written directly to those sections' registers ([Intake workflow](g2pintakeformdefinition.md#intake-workflow)).

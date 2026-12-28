@@ -22,7 +22,7 @@ phases from an empty repository, through a sandbox, to production.
 |---|---|
 | The **extension package** — domain models, schemas, services, factory | Core, APIs, celery and the UI — already in the images |
 | **Seed content** — register/UI/AWE metadata SQL, DCI templates, sample data | The seeding machinery in `db-seed` |
-| **Field-specific tests** — the assertions shaped by your fields | The test harness and the extension-independent tests in `sanity-tests` |
+| **Repository checks** — field names, dropdowns, data scopes and seed SQL, run in CI without a cluster | The sanity suite (`sanity-tests` image), used as it is |
 | **Thin Dockerfiles**, a **values overlay**, and templates for anything the platform has no concept of (analytics, dashboards, maps) | Every service template, IAM/Keycloak wiring and job in the `openg2p-registry` chart |
 | A **~40-line CI stub** declaring what this repo has | All build, version, publish and changelog logic, centrally in [`openg2p-packaging`](https://github.com/OpenG2P/openg2p-packaging) |
 

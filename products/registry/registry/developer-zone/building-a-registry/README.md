@@ -63,7 +63,7 @@ satisfied by the platform images and chart you inherit. The split:
 | Inherited — you get it by extending | Yours to uphold |
 |---|---|
 | Backend on `openg2p-fastapi-common`; staff / partner / beneficiary API separation | **Naming** — derive everything from one slug: repo, Python package, images, chart, DB, Keycloak clients ([§1](../../../../../platform/platform-services/creating-a-new-service.md)) |
-| Keycloak clients and roles, partner keys and caching, audit integration | **Your roles → permissions catalog**, registered into IAM by the inherited `iam-register` job |
+| Keycloak clients and roles, partner keys and caching, audit integration | **Your registry's name in IAM** (`registry.iamRegister.applicationDescription`). The roles and permissions themselves come from the platform |
 | Non-root images, restricted `securityContext`, CPU-only HPA, CronJobs | Nothing — these come with the base images and chart |
 | One Helm chart, the central versioning/CI pipeline, generated `questions.yaml` | **Pin discipline** — `RP_VERSION` and the chart dependency move together (Phase 1 step 7) |
 | The sanity suite: smoke checks on every install and upgrade | Nothing — they do not depend on your fields |
@@ -86,6 +86,8 @@ rather than do something, they link here — read these when you want the *why*:
 * [**Contracts that fail silently**](contracts-that-fail-silently.md) — the names
   that must match across files nothing type-checks, and what breaks when they do
   not. Read it before writing metadata; it is where the time goes otherwise.
+* [**Widget Reference**](../../design/ui-engineering-design/widget-reference.md) —
+  every field type you can use in a section screen, and its settings.
 * [**Concepts**](concepts/README.md) — registry vs register, base models, register
   metadata, the extensions contract.
 * [**Extension**](../../extension/README.md) — how
@@ -102,6 +104,7 @@ useful for a different shape of domain:
 | | Shape | |
 |---|---|---|
 | [**Farmer Registry**](../../../farmer-registry/README.md) | Two registers | **Start here.** Farmer + Household, with land, farm inputs, livestock, disability and membership sub-registers. [Source](https://github.com/OpenG2P/farmer-registry/tree/develop) |
+| [**Crop Sown Registry**](../../../crop-sown-registry/README.md) | **An activity register** | Records what happens in a crop season, as an append-only [activity register](../../features/activity-register.md), plus a Cluster register. [Source](https://github.com/OpenG2P/crop-sown-registry) |
 | [**National Social Registry**](../../../national-social-registry/README.md) | Two registers | Individual + Household, with the socio-economic sub-registers used for targeting. [Source](https://github.com/OpenG2P/national-social-registry) |
 | [**Disability Registry**](../../../disability-registry/README.md) | **One register** | A single `PersonWithDisability` register with eight sub-registers and no group register — the example to follow if your domain has one subject. Built to the SPDCI Disability Registry data objects. [Source](https://github.com/OpenG2P/disability-registry) |
 

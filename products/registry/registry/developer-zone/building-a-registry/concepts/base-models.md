@@ -188,4 +188,4 @@ The platform provides the following base schemas:
 
 Domain implementations must define their **domain-specific schemas** by extending the appropriate base schemas listed above. This ensures that all domain schemas inherit the **core attributes and validation rules** required by the registry platform.
 
-Implementation teams can refer to the [**Farmer Registry reference implementation**](https://github.com/OpenG2P/farmer-registry/tree/develop/farmer-extension/src/openg2p_registry_farmer_extension/register_domain/schemas) for an example of how domain schemas are defined by extending these base schemas.ORM Models for Defining Registry Domain Models
+Implementation teams can refer to the [**Farmer Registry reference implementation**](https://github.com/OpenG2P/farmer-registry/tree/develop/farmer-extension/src/openg2p_registry_farmer_extension/register_domain/schemas) for an example of how domain schemas are defined by extending these base schemas.

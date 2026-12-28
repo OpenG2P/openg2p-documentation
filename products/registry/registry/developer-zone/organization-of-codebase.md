@@ -89,13 +89,24 @@ The following repositories are being **deprecated** in favour of `registry-platf
 
 ## External service dependencies
 
-The Registry platform depends on the following services, deployed separately:
+The Registry platform uses these shared services, which are deployed separately.
 
-| Service                  | Purpose                                                                                                                                                                            | Documentation                                                               |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| **IAM Service**          | Gateway for ID and Access Token validation; interfaces with OIDC/OAuth providers (Keycloak) for token issuance; provides a shared library for token validation across OpenG2P APIs | [Identity & Access Management](../../../../identity-and-access-management/) |
-| **ID Generator Service** | Generates unique Functional IDs for registrants; usage is configurable per Register via Register Metadata                                                                          | [ID Generator](../../../../platform/platform-services/id-generator/)        |
-| **Master Data Service**  | Provides Partner and Geo Lookup data via API                                                                                                                                       | —                                                                           |
+| Service | Purpose |
+| --- | --- |
+| **PostgreSQL** | The registry's database |
+| **Keycloak** | Sign-in for staff, agents and services |
+| **S3 object store** | Documents, photos and templates |
+| [**Identity & Access Management**](../../../../identity-and-access-management/README.md) | Roles and permissions, and checking who a user is |
+| [**Master Data Service**](../../../../platform/platform-services/master-data-service/README.md) | Geography, and the lists behind every coded field |
+| [**Approval Workflow Engine**](../../../../platform/platform-services/approval-workflow-engine/README.md) | Approvals of intake submissions and change requests |
+| [**Partner Management**](../../../../platform/platform-services/partner-management/README.md) | Partners, their keys, and what data they may receive |
+| [**Consent Manager**](../../../../consent-management/README.md) | Whether a person has consented to sharing their data |
+| [**Audit Manager**](../../../../platform/platform-services/audit-manager/README.md) | The audit trail |
+| [**Notifications**](../../../../platform/platform-services/notifications/README.md) | Messages to staff and registrants |
+| [**WebSub**](../../../../platform/platform-services/websub/README.md) | Publishing registry events to subscribers |
+| [**Verifiable Credentials**](../../../../platform/platform-services/vc-issuance/README.md) | Issuing credentials, if the registry does |
+
+The [ID Generator](../../../../platform/platform-services/id-generator/README.md), which creates functional IDs, is installed with the registry itself.
 
 ## Versions
 

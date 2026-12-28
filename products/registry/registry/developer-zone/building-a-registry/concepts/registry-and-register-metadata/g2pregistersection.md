@@ -4,7 +4,7 @@ description: g2p_register_sections
 
 # G2PRegisterSection
 
-The [`g2p_register_sections`](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/g2p_register_sections.py) table defines **sections within a tab of a register**. Each tab can contain one or more sections, where each section represents a **logical grouping of related attributes**.
+The [`g2p_register_sections`](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/g2p_register_sections.py) table defines a register's **sections**. Each section is a **logical grouping of related attributes**. Where a section appears, and in what order, is set separately for [record tabs](g2pregisteruitabsections.md) and [intake form tabs](g2pintakeformuitabsections.md).
 
 Examples of sections include:
 
@@ -25,7 +25,6 @@ Any modification to a section creates a **Change Request (CR)**. The change requ
 | ------------------------- | --------------------------------------------------------------------------------- |
 | **section\_id**           | Primary key of the table. Uniquely identifies a section across the platform.      |
 | **register\_id**          | Identifier of the register to which this section belongs (for display in the UI). |
-| **tab\_id**               | Identifier of the tab under which this section appears.                           |
 | **section\_register\_id** | Specifies the underlying dataset that the section operates on.                    |
 
 ***
@@ -65,12 +64,12 @@ The platform **does allow modifications to TABLE datasets** from within the pare
 
 ***
 
-## Section Lifecycle Attributes
+## Other Attributes
 
 | Attribute                | Description                                                                                                                                                          |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **is\_primary\_section** | Indicates that the section is the **primary and mandatory section** required for creating a record in the register. A record cannot be created without this section. |
-| **section\_order**       | Defines the order in which sections appear within a tab.                                                                                                             |
+| **is\_core\_section** | Marks the section as core data. The separate core-data change request operations accept only these sections. |
+| **section\_weightage** | How much the section counts towards the record's [completion score](../../../../design/completion-score.md). |
 | **section\_mnemonic**    | Unique name used to identify the section within the platform.                                                                                                        |
 | **section\_description** | Describes the purpose and contents of the section.                                                                                                                   |
 
@@ -78,13 +77,7 @@ The platform **does allow modifications to TABLE datasets** from within the pare
 
 ## Intake Form Behavior
 
-When an **intake form** contains multiple sections:
-
-1. Submitting the intake form creates **Change Requests for each section**.
-2. The **primary section** is processed first.
-3. Once the intake submission is approved, the associated **change requests are automatically approved**.
-
-This process ensures that the record is created only after the mandatory section has been validated.
+An **intake form** reuses these sections to create a new record. It does not create change requests: once the form is approved, the platform writes the record and its history directly. Change requests are for later edits. See [G2PIntakeFormDefinition](g2pintakeformdefinition.md#intake-workflow).
 
 ***
 
@@ -137,6 +130,8 @@ The schema describes how the section should behave in:
 The Registry UI dynamically renders the section interface using **React components** based on this JSON schema.
 
 This metadata-driven approach allows UI changes without modifying frontend code.
+
+Every field type and its settings: [Widget Reference](../../../../design/ui-engineering-design/widget-reference.md).
 
 ***
 

@@ -30,7 +30,7 @@ These metadata definitions allow the platform to dynamically:
 
 The metadata is also important for the **Registry UI layer**, which uses these definitions to dynamically render register interfaces and workflows.
 
-The primary metadata table used for this purpose is **`g2p_register_definition`**.
+The primary metadata table used for this purpose is **`g2p_register_definitions`**.
 
 Register metadata can be created either:
 

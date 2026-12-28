@@ -10,6 +10,8 @@ For each `REGISTER`, `TABLE`, or `PROGRAM_REGISTER` in `g2p_register_definitions
 
 <table><thead><tr><th width="216">Artefact</th><th>Class name</th></tr></thead><tbody><tr><td>Live ORM</td><td><code>G2PRegister{Mnemonic}</code></td></tr><tr><td>History ORM</td><td><code>G2PRegisterHistory{Mnemonic}</code></td></tr><tr><td>Intake ORM</td><td><code>G2PIntakeForm{Mnemonic}</code></td></tr><tr><td>Live schema</td><td><code>G2PRegisterSchema{Mnemonic}</code></td></tr><tr><td>History schema</td><td><code>G2PRegisterHistorySchema{Mnemonic}</code></td></tr><tr><td>Intake schema</td><td><code>G2PIntakeFormSchema{Mnemonic}</code></td></tr><tr><td>Domain service</td><td><code>G2PRegisterDomainService{Mnemonic}</code></td></tr></tbody></table>
 
+An `ACTIVITY` register follows a different contract (`G2PActivity{Mnemonic}` and its companions): see [Activity Register Design](../../../../design/activity-register.md).
+
 Export all classes from package `__init__.py` files. `CORE_TABLE` registers (e.g. `Score`) use core ORM - seed metadata only; optional `G2PScoreComputeService{Type}`.
 
 ***
@@ -26,6 +28,8 @@ Export all classes from package `__init__.py` files. `CORE_TABLE` registers (e.g
 | `post_approve`                 | Optional             | After approval commits (session available)                                                            |
 | `post_ingest`                  | Optional             | After intake → register insert (session available)                                                    |
 | `validate_intake_parent_link`  | Optional             | Enforce rules on resolved intake parent links                                                         |
+| `validate_intake_submission` | Optional | Check a whole intake submission before it is approved |
+| `resolve_contact` | Optional | Where to find the phone or email for notifications; default reads them from the record |
 
 {% hint style="info" %}
 Dedup logic is **inherited**. Configure it via `g2p_register_schemas.deduplicate_schema` JSON, not in domain services.
@@ -73,4 +77,4 @@ Working example: [Farmer Registry extension, `develop` branch](https://github.co
 | `G2PIdGeneratorService`        | `register_domain/id_generator/`         | Lazy via factory; keys match Helm `idTypes` (lowercase)                        |
 | `G2PScoreComputeService{Type}` | `score_compute/services/`               | Factory; `score_type` in metadata → class name                                 |
 | Enrichers                      | `ingestion_pipeline/enricher_services/` | Exact class name in semantic pattern config                                    |
-| Jinja templates                | `templates/ingest`, `templates/outgest` | Upload to S3; and attach to related references and `g2p_registry_documents` |
+| Jinja templates | `templates/` (one flat folder) | db-seed uploads every file to the object store. Refer to each one in `g2p_registry_documents` and in the incoming or outgoing templates SQL |

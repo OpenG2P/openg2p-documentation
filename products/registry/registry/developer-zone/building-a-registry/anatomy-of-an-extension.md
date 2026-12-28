@@ -20,8 +20,8 @@ open alongside: it is the most current and complete example of this layout.
 <domain>-registry/
 ├── <domain>-extension/     ← the Python package: your domain (see below)
 ├── docker/                 ← thin Dockerfiles + the content your images carry
-├── helm/openg2p-<domain>/  ← your Helm chart (wraps the platform chart)
-├── test/                   ← your field-specific sanity tests + the pin guard
+├── helm/openg2p-<domain>-registry/  ← your Helm chart (wraps the platform chart)
+├── test/                   ← your repository checks, including the pin guard
 ├── scripts/                ← bump-rp-version.sh, uninstall-registry.sh
 └── .github/workflows/          ← ~40 lines; all logic lives in openg2p/packaging
 ```
@@ -29,9 +29,9 @@ open alongside: it is the most current and complete example of this layout.
 | Folder | You own | Notes |
 |---|---|---|
 | `<domain>-extension/` | **All of it** | The only place your domain logic lives |
-| `docker/` | The `FROM` line and what you copy in | Each Dockerfile is ~10 lines. See [Phase 1 § images](build-your-registry.md#4-build-thin-images) |
-| `helm/openg2p-<domain>/` | A values overlay, plus any templates for things the platform has no concept of (analytics jobs, dashboards, maps) | Everything else comes from the pinned platform subchart |
-| `test/` | Your **Set 2** field tests only | The harness and generic tests are inherited. See [Testing & the sanity suite](../../deployment/testing-and-sanity-suite.md) |
+| `docker/` | The `FROM` line and what you copy in | Each Dockerfile is ~10 lines. See [Phase 1 § images](build-your-registry.md#id-4.-build-thin-images) |
+| `helm/openg2p-<domain>-registry/` | A values overlay, plus any templates for things the platform has no concept of (analytics jobs, dashboards, maps) | Everything else comes from the pinned platform subchart |
+| `test/` | Your repository checks | They run in CI with no cluster. The sanity suite is inherited as it is. See [Testing & the sanity suite](../../deployment/testing-and-sanity-suite.md) |
 | `scripts/bump-rp-version.sh` | Nothing — copy it | Moves the platform pin in the Dockerfiles and chart together |
 
 ## The extension package
@@ -110,7 +110,8 @@ turns your ORM tables into a working registry: registers and screens.
 | `awe-integration/` | Binds registers to approval policies |
 | `data-scopes/` | The catalogue of [data scopes](../../design/data-scopes.md) partners can be given |
 | `vc-views/` | The database view a verifiable credential is filled from, if you issue credentials |
-| `zz-upgrades/` | Corrections for installs that already hold older metadata. **Do not copy the Farmer Registry's**; start empty |
+| `zz-upgrades/` | Corrections for installs that already hold older metadata. **Do not copy the Farmer Registry's**; start empty, and add to it once you are live ([Changing a live registry](go-to-production.md#changing-a-live-registry)) |
+| `activity-config/` | Settings of an [activity register](../../design/activity-register.md), if you have one |
 
 Each metadata table is documented under
 [Concepts → Register Metadata](concepts/registry-and-register-metadata/README.md).
@@ -205,10 +206,9 @@ A frequent source of confusion — these live in the repo but outside the packag
 | Thing | Where it actually lives |
 |---|---|
 | Sample data (demo records) | `docker/db-seed/seed-data/*.json` |
-| Sample-data loader, image uploader | `docker/db-seed/*.py` — **always yours.** The platform's are written against the reference registry's tables and will crash-loop against yours; the entrypoint hard-fails if `LOAD_SAMPLE_DATA=true` and no variant loader is present |
+| Sample-data loader, image uploader | `docker/db-seed/*.py` — **always yours.** The platform has none, because sample data writes your registry's own tables; the entrypoint hard-fails if `LOAD_SAMPLE_DATA=true` and no variant loader is present |
 | Reporting views, `reporting.yaml` | `docker/db-seed/` |
-| Dashboards (the **builder**), maps | `docker/dashboards/`, `helm/openg2p-<domain>/files/` |
-| Analytics jobs, maps ConfigMap, reporting-refresh CronJob | `helm/openg2p-<domain>/templates/` — the umbrella chart owns no *service* templates, but it does own the analytics layer |
-| Sanity field tests | `test/sanity/` |
+| Dashboards (the **builder**), maps | `docker/dashboards/`, `helm/openg2p-<domain>-registry/files/` |
+| Analytics jobs, maps ConfigMap, reporting-refresh CronJob | `helm/openg2p-<domain>-registry/templates/` — the umbrella chart owns no *service* templates, but it does own the analytics layer |
 | Repository guards (metadata consistency, pin lockstep) | `test/` — see [Contracts that fail silently](contracts-that-fail-silently.md) |
 | Domain translations | `translation/domain.json` — **advisory copy only.** Nothing reads it; the values reach the database via `registry_languages.domain_translation` in `meta_data/registry-configurations/registry_languages.sql` |

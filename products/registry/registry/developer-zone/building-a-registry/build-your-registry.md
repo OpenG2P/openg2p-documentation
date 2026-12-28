@@ -13,6 +13,7 @@ Keep [Anatomy of an extension](anatomy-of-an-extension.md) open alongside this �
 {% hint style="info" %}
 **Copy, don't invent.** Use the [Farmer Registry, `develop` branch](https://github.com/OpenG2P/farmer-registry/tree/develop) as your reference. It is kept up to date with the platform and uses most of its features, so nearly every step below has a working example there. Look at another registry only for what Farmer does not show:
 
+* **Activities rather than records** (visits, sowing, training): [Crop Sown Registry](https://github.com/OpenG2P/crop-sown-registry).
 * **One register, no household:** [Disability Registry](https://github.com/OpenG2P/disability-registry).
 * **Partners updating existing records:** [National Social Registry](https://github.com/OpenG2P/national-social-registry) (`incoming_model_register_semantic_patterns.sql`).
 {% endhint %}
@@ -33,6 +34,8 @@ Write this down before touching code — it drives everything after it.
 4. **List the fields per register**, marking which are datasets (dropdowns) and which are free text. For each dataset, note the **Master Data list** it uses (its `attribute_id` in the country pack) — if the pack does not carry it, it is added to the pack, not to your extension.
 5. **Decide which registers mint functional IDs.** Only those get `functional_id_generation_required = TRUE`, an ID pool in the chart (`registry.idgenerator.idGenerator.appConfig.idTypes.<mnemonic-lowercase>`) and a branch in `id_generator/`. Sub-registers reached through a parent normally need none of the three.
 
+Recording things that *happen*, such as visits or sowings, rather than facts about a person? That is an [activity register](../../features/activity-register.md). It is built differently: [Activity Register Design](../../design/activity-register.md).
+
 A single-register registry is a perfectly good shape — do not add a household register because the worked examples have one. Unsure whether something is a register: [Registry vs Register](concepts/registry-vs-register.md).
 
 **Done when** you can fill in this table for your domain, because every later step reads from it:
@@ -49,7 +52,7 @@ A single-register registry is a perfectly good shape — do not add a household 
 <domain>-registry/
 ├── <domain>-extension/
 ├── docker/
-├── helm/openg2p-<domain>/
+├── helm/openg2p-<domain>-registry/
 ├── test/
 ├── scripts/
 └── .github/workflows/
@@ -69,7 +72,7 @@ mv <domain>-extension/src/openg2p_registry_farmer_extension \
 Then make it yours:
 
 * **Rename the package** in `pyproject.toml` (`name` and the `[tool.hatch.version]` path), and set `__variant__` in `__init__.py`.
-* **Delete what only the Farmer Registry needs:** `tests/`, and `meta_data/zz-upgrades/`, which corrects older Farmer installs. In `app.py`, drop the helpers that upgrade existing Farmer tables (`add_missing_columns`, `convert_land_size_to_numeric`) and their calls.
+* **Delete what only the Farmer Registry needs:** `tests/`, and `meta_data/zz-upgrades/`, which corrects older Farmer installs. In `app.py`, remove `convert_land_size_to_numeric` and its calls. Keep `add_missing_columns`: you will need it once your registry is live ([Changing a live registry](go-to-production.md#changing-a-live-registry)).
 * **Replace the farmer domain** (models, schemas, services, metadata, templates) with your own in step 3. Use the farmer files as the pattern, and remove each one as yours takes its place.
 
 {% hint style="info" %}
@@ -84,7 +87,7 @@ Do **not** add a `[tool.hatch.build.targets.wheel.sources]` alias onto `openg2p_
 Write `<domain>-extension/README.md` now. `pyproject.toml` declares `readme = "README.md"`, and a missing file fails the **Docker build** in step 4 with `OSError: Readme file does not exist` — a long way from the cause.
 {% endhint %}
 
-**Everything derives from one slug.** `<domain>` is the repo name, the Python package, the image names, the chart, the DB schema prefix and the Keycloak clients — pick it once and use it verbatim everywhere. This is the OpenG2P naming convention for any service; see [Creating a New Platform Service](../../../../../platform/platform-services/creating-a-new-service.md) for the full set of conventions a registry inherits.
+**Everything derives from one slug.** `<domain>` is the repo name, the Python package, the image names, the chart, and the registry variant — pick it once and use it everywhere: repository `<domain>-registry`, chart `openg2p-<domain>-registry`, images `openg2p-<domain>-registry-<name>`. This is the OpenG2P naming convention for any service; see [Creating a New Platform Service](../../../../../platform/platform-services/creating-a-new-service.md) for the full set of conventions a registry inherits.
 
 **Done when:**
 
@@ -107,15 +110,16 @@ In `src/openg2p_registry_<domain>_extension/`:
 5. **`meta_data/register-metadata/`** — the seed SQL, in this order: register definitions → sections → schemas → UI tabs → tab-sections → intake equivalents.
 6. **`meta_data/registry-inbound-message-rules/`** — partner-ingest seed, applied with the other `meta_data/` SQL: `incoming_model_key_paths`, `incoming_model_semantic_patterns` (intake form for ADD, section for UPDATE), `incoming_model_register_semantic_patterns` (pass 1: register + `key_path_for_record_identifier`), `incoming_templates`. Forgetting the register-pattern rows means every partner ingest for that data model is an ADD. See [Partner-ingest classification](anatomy-of-an-extension.md#partner-ingest-classification) and [Ingestion pipeline](../../design/ingestion-pipeline.md).
 7. **Dropdowns** — bind each coded field to its Master Data list in the section JSON (`widget-data-source` with an `attribute_id`). The extension ships **no dataset SQL**; the options come from Master Data live. See [Contracts that fail silently §8](contracts-that-fail-silently.md#id-8.-datasets-and-enums-must-agree).
-8. **`templates/`** — your DCI templates.
-9. **`awe_meta_data/`** — your sample approval policy, stages and approvers. Sample data: db-seed applies it only with **Load Sample Data**; in production the country sets its policies up in AWE ([Approval policies and demo staff](../../deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
+8. **Section screens** — each section's `section_ui_schema` JSON lists its panels and fields. This is most of the metadata work. Copy a similar section from the [Farmer Registry](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/meta_data/register-metadata/g2p_register_sections.sql), and look up each field type in the [Widget Reference](../../design/ui-engineering-design/widget-reference.md).
+9. **`templates/`** — your DCI templates.
+10. **`awe_meta_data/`** — your sample approval policy, stages and approvers. Sample data: db-seed applies it only with **Load Sample Data**; in production the country sets its policies up in AWE ([Approval policies and demo staff](../../deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
 
 Reference: [Extensions contract](concepts/registry-extensions/extensions-contract.md) for class names, [Base models](concepts/base-models.md) for inherited fields, [Register metadata](concepts/registry-and-register-metadata/) for each metadata table.
 
 {% hint style="danger" %}
 **This is where the platform's one real hazard lives.** Almost everything in this step is names matching across files that never import one another, and when they do not match **nothing raises**:
 
-Read [Contracts that fail silently](contracts-that-fail-silently.md) **before** writing the metadata, and add its check suite as `test/test_metadata_consistency.py` while you go. It needs no cluster and no database, so it runs on every push and catches the first six rows on the first `pytest`. The last row is not one of those checks: classification still completes, and every partner ingest is an ADD.
+Read [Contracts that fail silently](contracts-that-fail-silently.md) **before** writing the metadata, and add its check suite as `test/test_metadata_consistency.py` while you go. Start from the [Disability Registry's](https://github.com/OpenG2P/disability-registry/blob/develop/test/test_metadata_consistency.py) and adapt it ([what to change](contracts-that-fail-silently.md#the-check-suite)); the Farmer Registry does not have one. It needs no cluster and no database, so it runs on every push and catches the first six rows on the first `pytest`. The last row is not one of those checks: classification still completes, and every partner ingest is an ADD.
 {% endhint %}
 
 | Mismatch                                | What you see                                           |
@@ -125,7 +129,7 @@ Read [Contracts that fail silently](contracts-that-fail-silently.md) **before** 
 | enum / written code ↔ Master Data code  | the field refuses to save, or the value is unreachable |
 | inbound template key ↔ section mnemonic | ingested records arrive with empty tables              |
 | consent scope ↔ data scope catalogue    | every shared record renders empty                      |
-| seed `INSERT` with no `ON CONFLICT`     | the second install half-applies metadata and exits `0` |
+| seed `INSERT` with no `ON CONFLICT`     | your later changes never reach an installed registry, and the Job still exits `0` |
 | no register semantic patterns for the data model | every partner ingest is an ADD                  |
 
 Two habits that remove whole categories of this:
@@ -175,8 +179,10 @@ No sanity image of your own: the platform's `openg2p-registry-sanity-tests` (smo
 
 The Farmer Registry's `docker/` has three more images. Add them only when you need them:
 
-* **`agent-portal-api`**: required if you turn on the Agent Portal. It creates register tables at startup, so the platform's own image would create them in the wrong shape.
+* **`agent-portal-api`**: `FROM` the platform's agent-portal-api image, like the others. Required if you turn on the Agent Portal. It creates register tables at startup, so the platform's own image would create them in the wrong shape.
 * **`staff-ui`** and **`agent-ui`**: only if you change the screens ([UI Extendability](../../design/ui-engineering-design/ui-extendability.md)).
+
+Add each one to CI as well (step 7).
 
 {% hint style="warning" %}
 **The build context is the repository root**, not the Dockerfile's directory — every image copies `<domain>-extension/` from it:
@@ -227,7 +233,7 @@ A variant loader has to do four things the ORM would otherwise do for it:
 
 See [Contracts that fail silently](contracts-that-fail-silently.md).
 
-**Done when** all four images build from a clean checkout **and the three Python images actually boot**:
+**Done when** all your images build from a clean checkout **and the three Python images actually boot**:
 
 ```bash
 for i in staff-api partner-api celery db-seed; do
@@ -258,14 +264,16 @@ The celery image carries **both** codebases — `openg2p_registry_celery_worker`
 {% hint style="danger" %}
 **"It builds" is not "it runs", and the two fail in different images.** Every image `pip install`s the same extension, so a build succeeds everywhere — but the platform packages differ per image, and only `staff-api` carries `openg2p_registry_staff_api`. An import that reaches across packages therefore breaks `partner-api` and `celery` while `staff-api` stays green, and you find out in a `CrashLoopBackOff` two steps later.
 
-Import each image's own app module — `openg2p_registry_staff_api.app`, `openg2p_registry_partner_api.app`, `openg2p_registry_celery_workers.main` — after aliasing the extension, exactly as the entrypoint does.
+Import each image's own app module — `openg2p_registry_staff_api.app`, `openg2p_registry_partner_api.app`, `openg2p_registry_celery_worker.main` — after aliasing the extension, exactly as the entrypoint does.
 
 This also smoke-tests the **base image you pinned**, so a broken platform build is caught here rather than in a cluster.
 {% endhint %}
 
+To check a change without a cluster, run this boot check and the guards in step 6. To run a single API from source, see [Developer Install](../developer-install/README.md); install your own extension and set `REGISTRY_EXTENSION_MODULE` to it.
+
 ## 5. Write the chart
 
-`helm/openg2p-<domain>/Chart.yaml` declares the platform chart as a **pinned dependency**, aliased so your overlay nests under one key:
+`helm/openg2p-<domain>-registry/Chart.yaml` declares the platform chart as a **pinned dependency**, aliased so your overlay nests under one key:
 
 ```yaml
 dependencies:
@@ -279,12 +287,12 @@ dependencies:
 
 ```yaml
 global:
-  registryVariant: <domain>
+  registryVariant: <domain>-registry     # also the prefix of your consent scope names
   registryHostname: '{{ .Release.Name }}.{{ .Release.Namespace }}.openg2p.org'
 
 registry:                    # values for the platform subchart
   staffApi:
-    image: { repository: openg2p/openg2p-<your-repo>-staff-api, tag: 0.0.0-develop }
+    image: { repository: openg2p/openg2p-<domain>-registry-staff-api, tag: develop }   # CI sets the published version
   dbSeed:
     loadSampleData: true
   idgenerator:
@@ -343,7 +351,7 @@ Each unused pool is an empty table and nothing more — it costs nothing at runt
 Verify what actually rendered, rather than what you wrote:
 
 ```bash
-helm template test ./helm/openg2p-<domain> \
+helm template test ./helm/openg2p-<domain>-registry \
   | python -c "
 import sys, yaml
 for d in yaml.safe_load_all(sys.stdin):
@@ -369,7 +377,7 @@ You do **not** write a `questions.yaml`. CI generates it from the pinned platfor
 A registry that ships none of these installs cleanly and has **no reporting at all**, with nothing to indicate anything is missing. Hook weights matter: the analytics chain sits above the sanity suite (25) so that rebuilding the views cannot change what the sanity tests asserted against.
 
 {% hint style="info" %}
-The Superset bundle is produced by `docker/dashboards/build_bundle.py`, which reads the reporting views' real column list — so the views must exist when you build it. Consider building it as a release step and gitignoring the ZIP rather than committing a binary nobody can diff.
+The Superset bundle is produced by `docker/dashboards/build_bundle.py`, which reads the reporting views' real column list — so the views must exist when you build it. Commit the ZIP: CI has no database to build it from. Rebuild it whenever the views change, rather than editing it by hand.
 
 The platform chart imports it: its `<release>-dashboards` Job (weight 50) mounts the ConfigMap `<release>-dashboard-bundle`, key `dashboards.zip`, and imports the bundle under the release's names, so several installs can share one Superset ([Several installs in one Superset](../../../../../platform/platform-services/reporting-and-analytics/dashboards.md#several-installs-in-one-superset)). Your ConfigMap must be a hook with a lower weight (49), and you turn the Job on with `registry.dashboards.enabled: true`. It is off in the platform, so a registry that ships no bundle needs nothing.
 {% endhint %}
@@ -377,11 +385,11 @@ The platform chart imports it: its `<release>-dashboards` Job (weight 50) mounts
 **Done when:**
 
 ```bash
-helm dependency update ./helm/openg2p-<domain>
-helm lint ./helm/openg2p-<domain>
-helm template test ./helm/openg2p-<domain> > /tmp/render.yaml
+helm dependency update ./helm/openg2p-<domain>-registry
+helm lint ./helm/openg2p-<domain>-registry
+helm template test ./helm/openg2p-<domain>-registry > /tmp/render.yaml
 # the overlay actually took effect — not the subchart's defaults
-grep -q "openg2p/openg2p-<your-repo>-staff-api" /tmp/render.yaml
+grep -q "openg2p/openg2p-<domain>-registry-staff-api" /tmp/render.yaml
 ```
 
 ## 6. Write the repository guards
@@ -398,58 +406,27 @@ Full model: [Testing & the sanity suite](../../deployment/testing-and-sanity-sui
 
 ## 7. Wire up CI
 
-CI runs on GitHub Actions. `.github/workflows/build-publish.yml` declares only what your repo has; all build, version and publish logic is central, in [`openg2p-packaging`](https://github.com/OpenG2P/openg2p-packaging):
+CI runs on GitHub Actions. All build, version and publish logic is central, in [`openg2p-packaging`](https://github.com/OpenG2P/openg2p-packaging); your repository only declares what it has.
+
+Copy [`build-publish.yml`](https://github.com/OpenG2P/farmer-registry/blob/develop/.github/workflows/build-publish.yml) from the Farmer Registry's `.github/workflows/` and change only these inputs. Leave the rest as it is, including the `uses:` line and the secrets.
 
 ```yaml
-name: Build & Publish
-
-on:
-  push:
-    branches: ["**"]
-    tags: ["**"]
-  workflow_dispatch:
-    inputs:
-      changelog_skip_ai:
-        description: 'Skip the AI summary — publish the changelog from commit messages only (use when AI is unavailable). Leave OFF for a normal run.'
-        type: boolean
-        default: false
-      changelog_regenerate:
-        description: 'Backfill the AI summary for a release that published without one: enter its release version e.g. 1.0.1 (a bare N.N.N, not a develop version). Leave EMPTY for a normal run.'
-        type: string
-        default: ''
-
-jobs:
-  build-publish:
-    uses: openg2p/openg2p-packaging/.github/workflows/build-publish.yml@v1
-    with:
-      changelog_skip_ai: ${{ inputs.changelog_skip_ai || false }}
-      changelog_regenerate: ${{ inputs.changelog_regenerate || '' }}
-
       images: |
         [
-          {"name": "staff-api",   "repo": "openg2p/openg2p-<your-repo>-staff-api",   "dockerfile": "docker/staff-api/Dockerfile"},
-          {"name": "partner-api", "repo": "openg2p/openg2p-<your-repo>-partner-api", "dockerfile": "docker/partner-api/Dockerfile"},
-          {"name": "celery",      "repo": "openg2p/openg2p-<your-repo>-celery",      "dockerfile": "docker/celery/Dockerfile"},
-          {"name": "db-seed",     "repo": "openg2p/openg2p-<your-repo>-db-seed",     "dockerfile": "docker/db-seed/Dockerfile"}
+          {"name": "staff-api",   "repo": "openg2p/openg2p-<domain>-registry-staff-api",   "dockerfile": "docker/staff-api/Dockerfile"},
+          {"name": "partner-api", "repo": "openg2p/openg2p-<domain>-registry-partner-api", "dockerfile": "docker/partner-api/Dockerfile"},
+          {"name": "celery",      "repo": "openg2p/openg2p-<domain>-registry-celery",      "dockerfile": "docker/celery/Dockerfile"},
+          {"name": "db-seed",     "repo": "openg2p/openg2p-<domain>-registry-db-seed",     "dockerfile": "docker/db-seed/Dockerfile"}
         ]
 
-      chart-path: helm/openg2p-<domain>
+      chart-path: helm/openg2p-<domain>-registry
 
       chart-image-paths: |
         [".registry.staffApi.image.tag", ".registry.partnerApi.image.tag", ".registry.celeryWorker.image.tag", ".registry.celeryBeat.image.tag", ".registry.dbSeed.image.tag"]
-
-      chart-inherit-questions: '{"dependency":"openg2p-registry","alias":"registry"}'
-
-      packaging-ref: v1
-
-    secrets:
-      docker_hub_actor: ${{ secrets.docker_hub_actor }}
-      docker_hub_token: ${{ secrets.docker_hub_token }}
-      OPENG2P_BOT_GITHUB_PAT: ${{ secrets.OPENG2P_BOT_GITHUB_PAT }}
-      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
 ```
 
-Give every image its full `repo`. Without it, the image is published as `openg2p/<name>` (for example `openg2p/staff-api`), which is not the name your chart uses.
+* **Give every image its full `repo`.** Without it, the image is published as `openg2p/<name>` (for example `openg2p/staff-api`), which is not the name your chart uses.
+* **List only the images you build.** The Farmer Registry's file also has `agent-portal-api`, `staff-ui` and `agent-ui`. If you build one of these, keep both its `images` entry and its path in `chart-image-paths` (`.registry.agentPortalApi.image.tag`, `.registry.staffUi.image.tag`, `.registry.agentPortalUi.image.tag`), and set its image in your `values.yaml`. If you do not, remove both.
 
 **What the workflow does.** Four steps — version, images, chart, changelog. It derives **one version from git** for the whole commit, builds every image in `images`, rewrites each `chart-image-paths` entry to that version so the chart can never reference a tag it did not ship with, generates `questions.yaml` from the pinned platform chart, packages, and publishes. On a feature branch it builds the images only: no chart or changelog is published, so you can try your setup there first.
 
@@ -457,7 +434,7 @@ Give every image its full `repo`. Without it, the image is published as `openg2p
 
 | Artifact   | Destination                                                                                              |
 | ---------- | -------------------------------------------------------------------------------------------------------- |
-| Images     | Docker Hub — the `repo` of each image, `openg2p/openg2p-<your-repo>-<name>`                              |
+| Images     | Docker Hub — the `repo` of each image, `openg2p/openg2p-<domain>-registry-<name>`                              |
 | Helm chart | The shared OpenG2P Helm repository, `https://openg2p.github.io/openg2p-helm`                             |
 | Changelog  | Published per component and indexed at [openg2p.github.io/versions](https://openg2p.github.io/versions/) |
 
@@ -475,27 +452,10 @@ Give every image its full `repo`. Without it, the image is published as `openg2p
 
 ### Run the repository guards
 
-The guards from step 6 go in a second workflow, `.github/workflows/checks.yml`:
+The guards from step 6 go in a second workflow. Copy the Farmer Registry's [`checks.yml`](https://github.com/OpenG2P/farmer-registry/blob/develop/.github/workflows/checks.yml), then:
 
-```yaml
-name: Checks
-
-on:
-  push:
-    branches: ["**", "!dependabot/**"]
-  pull_request:
-
-jobs:
-  guard:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install --quiet pytest pyyaml
-      - run: python -m pytest test/ -q
-```
+* install `pytest` and `pyyaml`, and run `python -m pytest test/ -q`;
+* keep the `openg2p-data` checkout, with your own country pack, if your checks compare codes with the pack. Otherwise remove it, and the sample herds step.
 
 {% hint style="warning" %}
 **A failed check does not stop the build.** The two workflows run side by side, so images and a chart can be published from a commit whose checks failed. Look at both before you deploy a version.
@@ -538,7 +498,7 @@ gh run view <run-id> --web
 
 Setting up a repository, step by step: [Onboarding a repo](../../../../../releases/helm-docker-versioning-and-ci/onboarding-a-new-repo.md).
 
-Versioning rules: [Helm & Docker versioning and CI](https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci).
+Versioning rules: [Helm & Docker versioning and CI](../../../../../releases/helm-docker-versioning-and-ci/README.md).
 
 ## 8. Publish and check
 
@@ -546,7 +506,7 @@ Push. CI builds every image and the chart at **one version**, and publishes them
 
 Confirm before moving on:
 
-* [ ] All four images published at the same version
+* [ ] All your images published at the same version
 * [ ] The chart published at that same version
 * [ ] `./scripts/bump-rp-version.sh -n` reports no pin drift
 * [ ] The repository guards pass
@@ -558,9 +518,9 @@ Confirm before moving on:
 ```bash
 pytest test/ -q                                    # pin lockstep + metadata guards
 ./scripts/bump-rp-version.sh -n                    # no drift
-helm dependency update ./helm/openg2p-<domain>
-helm lint  ./helm/openg2p-<domain>
-helm template test ./helm/openg2p-<domain> > /dev/null && echo OK
+helm dependency update ./helm/openg2p-<domain>-registry
+helm lint  ./helm/openg2p-<domain>-registry
+helm template test ./helm/openg2p-<domain>-registry > /dev/null && echo OK
 ```
 
 {% hint style="info" %}

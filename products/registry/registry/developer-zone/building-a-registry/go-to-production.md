@@ -17,10 +17,9 @@ cleanly separated from real registrants afterwards. Install fresh.
 
 ## 1. Pin a frozen version
 
-Sandboxes may track `0.0.0-develop.N`. Production must not: those are moving
-builds with no release notes.
+Sandboxes may use development builds. Production must not: they are not releases.
 
-Use a **frozen three-part version** (`1.2.0`) for your registry chart, and pin the
+Use a **released version** (three numbers, with no `-develop` or `-rc` suffix) for your registry chart, and pin the
 platform deliberately:
 
 ```bash
@@ -31,7 +30,7 @@ platform deliberately:
 Then release your own registry version, and record both. Which platform version
 you shipped on is the first question any later investigation asks.
 
-Rules: [Helm & Docker versioning and CI](https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci)
+Rules: [Helm & Docker versioning and CI](../../../../../releases/helm-docker-versioning-and-ci/README.md)
 
 ## 2. Load the real country pack
 
@@ -66,9 +65,11 @@ registry:
     loadImages: false        # no demo photos
   sanity:
     enabled: true            # smoke checks; create nothing
+  dashboards:
+    enabled: true            # if your chart ships dashboards
 analytics:
   bulkSample:
-    enabled: false           # no invented records
+    enabled: false           # no invented records (only if your chart has a generator)
   reportingViews:
     enabled: true            # KEEP: dashboards read these
 ```
@@ -129,12 +130,16 @@ with `CreateContainerConfigError` at pod start — upgrade commons first.
 ## 6. Install and verify
 
 ```bash
-helm dependency update ./helm/openg2p-<domain>
-helm install <release> ./helm/openg2p-<domain> \
+helm repo add openg2p https://openg2p.github.io/openg2p-helm
+helm repo update
+helm install <release> openg2p/openg2p-<domain>-registry \
   --namespace <namespace> --create-namespace \
-  --version <frozen-version> \
+  --version <released-version> \
   -f production-values.yaml
 ```
+
+Install the **published** chart. Installing from the folder in your repository ignores
+`--version` and does not use your released images.
 
 Then verify **emptiness as well as function**:
 
@@ -151,27 +156,51 @@ Then verify **emptiness as well as function**:
 * [ ] **Rotate every default credential** — the staff user `admin` (created by
       commons-base with password `admin`), the Superset service account, any
       generated secret you did not supply.
+* [ ] **Change or disable the demo field agent.** The chart creates a user `agent` in
+      the Keycloak `agent` realm, with the password in `global.agentUserPassword`. Set
+      it before the first install: changing the setting later does not change an
+      existing user's password. If demo staff users were ever loaded, remove them too
+      (`global.aweApproverUserPassword`).
 * [ ] **Set up the approval policies in AWE** under your registry's policy keys,
       with the country's approvers: production loads none
       ([Approval policies and demo staff](../../deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
 * [ ] **Back-ups configured and a restore rehearsed** —
-      [Backups](https://docs.openg2p.org/operations/deployment/backups/README.md).
+      [Backups](../../../../../operations/deployment/backups/README.md).
       An untested restore is not a back-up.
 * [ ] **Record the version pair** — your registry version *and* the platform
       version it was built on.
 * [ ] **Know how you will upgrade.** Seeding is re-runnable, so a chart upgrade
-      re-applies metadata; `loadSampleData` must stay off.
+      re-applies metadata; `loadSampleData` must stay off. See
+      [Changing a live registry](#changing-a-live-registry).
 * [ ] **Decide who owns the country pack.** Administrative hierarchies change;
       someone must own updating MDS.
+
+## Changing a live registry
+
+Once real records exist, a new version of your registry has to bring the installed
+database along. Some of that is automatic, and some is not:
+
+| Change | What you need to do |
+|---|---|
+| **New register** | Nothing extra. Its tables are created when the API starts |
+| **New field** | Add the column to the model (its mixin, so history and intake get it too), the schema and the section, with its translation. **An existing table does not get the column by itself**: add it at startup, as `add_missing_columns` does in the Farmer Registry's [`app.py`](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/app.py) |
+| **Changed column type** | Convert the existing values yourself at startup. `convert_land_size_to_numeric` in the same file is an example |
+| **Changed screens, labels or settings** | Seed SQL with `ON CONFLICT … DO UPDATE`. It also overwrites changes made to those rows in the Staff Portal |
+| **Removed or corrected metadata** | A file in `meta_data/zz-upgrades/`, which runs after all other metadata. It must be safe to run again. See the [Farmer Registry's](https://github.com/OpenG2P/farmer-registry/tree/develop/farmer-extension/src/openg2p_registry_farmer_extension/meta_data/zz-upgrades) |
+
+Before upgrading production, take a back-up and try the upgrade on a copy that has data
+in it. A fresh install does not show these problems. Afterwards, read the db-seed log:
+the Job succeeds even when a statement fails
+([why](contracts-that-fail-silently.md#id-6.-seed-sql-runs-with-on_error_stop-0)).
 
 ## Sandbox and production, side by side
 
 | | Sandbox | Production |
 |---|---|---|
-| Version | `0.0.0-develop.N` | Frozen `N.N.N` |
+| Version | Development build | Released version |
 | Country pack | Sample pack, samples on | Real hierarchy, samples off |
 | Sample data | On | **Off** |
-| Bulk data | On | **Off** |
+| Bulk data, if your registry has it | On | **Off** |
 | Metadata seeding | On | **On** |
 | DCI templates | On | **On** |
 | Enforcement gates | On | **On** |
