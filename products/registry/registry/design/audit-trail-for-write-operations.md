@@ -8,12 +8,12 @@ _April 2026_
 
 ### Table of Contents
 
-1. [Executive Summary](https://claude.ai/local_sessions/local_6b9a08db-4fa7-4595-998a-cfa5a5aee039#executive-summary)
-2. [Architecture Overview](https://claude.ai/local_sessions/local_6b9a08db-4fa7-4595-998a-cfa5a5aee039#architecture-overview)
-3. [Implementation Strategy](https://claude.ai/local_sessions/local_6b9a08db-4fa7-4595-998a-cfa5a5aee039#implementation-strategy)
-4. [Database Schema](https://claude.ai/local_sessions/local_6b9a08db-4fa7-4595-998a-cfa5a5aee039#database-schema)
-5. [Security Considerations](https://claude.ai/local_sessions/local_6b9a08db-4fa7-4595-998a-cfa5a5aee039#security-considerations)
-6. [Implementation Checklist](https://claude.ai/local_sessions/local_6b9a08db-4fa7-4595-998a-cfa5a5aee039#implementation-checklist)
+1. [Executive Summary](#executive-summary)
+2. [Architecture Overview](#architecture-overview)
+3. [Implementation Strategy](#implementation-strategy)
+4. [Database Schema](#database-schema)
+5. [Security Considerations](#security-considerations)
+6. [Implementation Checklist](#implementation-checklist)
 
 ***
 

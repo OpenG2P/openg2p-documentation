@@ -93,8 +93,8 @@ The following sub-pages cover individual design topics in detail:
 [deduplication.md](deduplication.md)
 {% endcontent-ref %}
 
-{% content-ref url="/broken/pages/nOAbiWS0autyWLUUyxO4" %}
-[Broken link](/broken/pages/nOAbiWS0autyWLUUyxO4)
+{% content-ref url="score-computation-framework.md" %}
+[score-computation-framework.md](score-computation-framework.md)
 {% endcontent-ref %}
 
 {% content-ref url="vc-issuance.md" %}

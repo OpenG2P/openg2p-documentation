@@ -43,7 +43,7 @@ Remote commands run under `sudo bash -lc` with `TERM=dumb` so login-shell profil
 
 **Why built-in and not external:** RKE2 already has the snapshot mechanism, schedule, and cluster-reset-from-snapshot path. Adding etcdctl-based jobs would duplicate that and risk drift. We just configure the schedule (`etcd-snapshot-schedule-cron`) and rsync-pull the resulting files.
 
-[Backup and restore](https://docs.rke2.io/backup_restore)
+[Backup and restore](https://docs.rke2.io/datastore/backup_restore)
 
 ### rancher-backup operator — Kubernetes resources
 
@@ -51,7 +51,7 @@ Remote commands run under `sudo bash -lc` with `TERM=dumb` so login-shell profil
 
 **Storage model:** The operator writes to a PVC mounted at `/var/lib/backups` inside its pod. We provision a **static NFS PV** (`openg2p-rancher-backup-store`) bound to `/srv/nfs/<cluster>/rancher-backup` on the storage export — not dynamic per-helm-revision PVCs (which rotate empty on every `helm upgrade`). `Backup` / `Restore` CRs omit `storageLocation` (the operator only supports explicit S3 there). Tarballs are AES-encrypted (`*.tar.gz.enc`) via an `encryptionConfigSecretName` Secret applied at install.
 
-[Backup-restore-operator](https://github.com/rancher/backup-restore-operator) · [Rancher docs](https://ranchermanager.docs.rancher.com/integrations-in-rancher/backup-restore-and-disaster-recovery)
+[Backup-restore-operator](https://github.com/rancher/backup-restore-operator) · [Rancher docs](https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/backup-restore-and-disaster-recovery)
 
 ### restic — NFS data and config files
 

@@ -50,7 +50,7 @@ import name**, and an environment variable decides which one is active:
 ENV REGISTRY_EXTENSION_MODULE=openg2p_registry_<your>_extension
 ```
 
-At startup the platform aliases that module into the name its factories import.
+At startup the platform aliases that module into the name it imports.
 Nothing is uninstalled and nothing collides — which is why a domain image is a
 `FROM` plus a `pip install`, not a rebuild.
 
@@ -65,9 +65,11 @@ The classes the platform resolves by register mnemonic are specified in the
 
 ## Worked examples
 
-These are built exactly this way, and are the best reference while you work:
+**Use the Farmer Registry's `develop` branch as your reference.** It is kept up to
+date with the platform and uses most of its features. The others show a different
+shape of domain:
 
-* [Farmer Registry](https://github.com/OpenG2P/farmer-registry) — Farmer
+* [Farmer Registry](https://github.com/OpenG2P/farmer-registry/tree/develop) — Farmer
   and Household, with land, livestock, farm-input and cooperative sections.
 * [Crop Sown Registry](https://github.com/OpenG2P/crop-sown-registry) — an
   activity register of crop seasons, plus a Cluster register.

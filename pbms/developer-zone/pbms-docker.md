@@ -36,9 +36,7 @@ PBMS's own code is built from the repo; a few **shared** OpenG2P libraries and b
 Images are built by GitHub Actions workflows in the repository. They run automatically on a push that touches the relevant code paths, and can also be triggered manually via `workflow_dispatch` (where the build-arg refs above are exposed as inputs). The image tag is derived from the branch name (`develop` → `:develop`).
 
 <table><thead><tr><th width="330">Workflow</th><th>Builds</th></tr></thead><tbody>
-<tr><td><a href="https://github.com/OpenG2P/pbms/blob/develop/.github/workflows/docker-build-core.yml">docker-build-core.yml</a></td><td><code>openg2p-pbms-core</code> (Odoo)</td></tr>
-<tr><td><a href="https://github.com/OpenG2P/pbms/blob/develop/.github/workflows/docker-build-apis.yml">docker-build-apis.yml</a></td><td><code>staff-portal-api</code>, <code>bene-portal-api</code></td></tr>
-<tr><td><a href="https://github.com/OpenG2P/pbms/blob/develop/.github/workflows/docker-build-bg-tasks.yml">docker-build-bg-tasks.yml</a></td><td><code>bg-task-celery-workers</code>, <code>bg-task-celery-beat-producers</code></td></tr>
+<tr><td><a href="https://github.com/OpenG2P/pbms/blob/develop/.github/workflows/build-publish.yml">build-publish.yml</a></td><td><code>openg2p-pbms-core</code> (Odoo), <code>staff-portal-api</code>, <code>bene-portal-api</code>, <code>bg-task-celery-workers</code>, <code>bg-task-celery-beat-producers</code></td></tr>
 </tbody></table>
 
 To build locally, run `docker build` from the repository root, pointing at the relevant Dockerfile — for example:

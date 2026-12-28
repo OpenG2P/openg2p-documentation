@@ -81,7 +81,7 @@ Shows all attributes of the selected application (model: `StaffPortalApplication
 * **Add** button opens a popup to create a new data policy for the application.
 * User can **remove** an existing data policy.
 
-> **Implementation note:** How data policies are modelled (`DP_`-prefixed roles) and how they reach Keycloak is described in [Staff RBAC](/broken/pages/s3m01FOkuQUMPO3z5NVf).
+> **Implementation note:** How data policies are modelled (`DP_`-prefixed roles) and how they reach Keycloak is described in [Data Policies: Staff Portal Users](../../../../identity-and-access-management/data-policies/staff-portal-users.md).
 
 ### 4. Login Providers
 

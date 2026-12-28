@@ -113,8 +113,8 @@ much larger pod than 2 vCPU).
 
 ## PostgreSQL & PgBouncer configuration
 
-From [`postgres-settings/pg-settings.txt`](../postgres-settings/pg-settings.txt)
-and [`postgres-settings/pgbouncer-config.txt`](../postgres-settings/pgbouncer-config.txt)
+From [`postgres-settings/pg-settings.txt`](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/postgres-settings/pg-settings.txt)
+and [`postgres-settings/pgbouncer-config.txt`](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/postgres-settings/pgbouncer-config.txt)
 — the storage node (`t3a.2xlarge`, 8 vCPU / 32 GB, ~31 GB usable) is tuned as:
 
 | PostgreSQL parameter | Value | Rationale |

@@ -6,7 +6,7 @@ Understanding the registry architecture is necessary before you write code. Thes
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Platform and extension model  | Core vs extension, API vs Celery startup, import map, end-to-end flows                                           |
 | Registers and metadata        | Register types, hierarchy, register-metadata tables, section flags                                               |
-| Extension contract            | Required classes, factories, enrichers, score compute, ID generator                                              |
+| Extension contract            | Required classes, enrichers, score compute, ID generator                                              |
 | Section UI schema and widgets | Authoring `section_ui_schema` JSON — panels, widgets, data paths                                                 |
 | Ingestion and outgestion      | Partner pipeline, enrichers, Jinja templates, ADD/UPDATE                                                         |
 | Background jobs and Celery    | Which workers call extension code; beat vs worker                                                                |

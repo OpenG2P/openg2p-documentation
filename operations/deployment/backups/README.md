@@ -19,7 +19,7 @@ Backups are **required for production** and must be in place before go-live — 
 
 ## What this is, in one paragraph
 
-A 4th "backup" node, on the same VPC, runs cron-driven backups of every part of an OpenG2P production install — PostgreSQL via pgBackRest with WAL streaming for \~1-minute RPO, etcd snapshots from RKE2's built-in mechanism, Kubernetes resources via the [rancher-backup operator](https://ranchermanager.docs.rancher.com/integrations-in-rancher/backup-restore-and-disaster-recovery), NFS data via [restic](https://restic.net/) with a sidecar manifest that maps NFS UUID directories back to their PVC/namespace/app, filesystem state (Wireguard, Nginx, RKE2 TLS) via restic over SSH-tar, and (opt-in) MinIO/S3 object data via rclone read-only mount + restic. All repos are encrypted at rest. Install also wires Prometheus textfile metrics, an independent WAL-health probe, optional SMTP daily/failure mail, and a PrometheusRule into `cattle-monitoring-system`. Drills run weekly. Restores are deliberate — staged into temp dirs, never overwriting live data without an operator's runbook step.
+A 4th "backup" node, on the same VPC, runs cron-driven backups of every part of an OpenG2P production install — PostgreSQL via pgBackRest with WAL streaming for \~1-minute RPO, etcd snapshots from RKE2's built-in mechanism, Kubernetes resources via the [rancher-backup operator](https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/backup-restore-and-disaster-recovery), NFS data via [restic](https://restic.net/) with a sidecar manifest that maps NFS UUID directories back to their PVC/namespace/app, filesystem state (Wireguard, Nginx, RKE2 TLS) via restic over SSH-tar, and (opt-in) MinIO/S3 object data via rclone read-only mount + restic. All repos are encrypted at rest. Install also wires Prometheus textfile metrics, an independent WAL-health probe, optional SMTP daily/failure mail, and a PrometheusRule into `cattle-monitoring-system`. Drills run weekly. Restores are deliberate — staged into temp dirs, never overwriting live data without an operator's runbook step.
 
 ## Sub-pages
 
@@ -93,6 +93,6 @@ All of these are configurable via `backup-config.yaml` schedules. The defaults m
 * [pgBackRest user guide](https://pgbackrest.org/user-guide.html)
 * [restic documentation](https://restic.readthedocs.io/)
 * [rclone documentation](https://rclone.org/docs/)
-* [RKE2 backup and restore](https://docs.rke2.io/backup_restore)
-* [Rancher Backup Operator](https://ranchermanager.docs.rancher.com/integrations-in-rancher/backup-restore-and-disaster-recovery)
+* [RKE2 backup and restore](https://docs.rke2.io/datastore/backup_restore)
+* [Rancher Backup Operator](https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/backup-restore-and-disaster-recovery)
 * [Kubernetes encryption at rest](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/)

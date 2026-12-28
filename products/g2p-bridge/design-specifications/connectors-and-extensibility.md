@@ -147,7 +147,7 @@ An adopter never forks core. The end-to-end steps:
 1. **Implement the interface** in your own small package, depending on the relevant
    connector package (in `g2p-bridge-connectors`) for the interface + DTOs. E.g. a
    bank connector subclasses `BankConnectorInterface` and implements
-   `check_funds` / `block_funds` / `disburse_funds` / etc.
+   `check_funds` / `block_funds` / `initiate_payment` / etc.
 2. **Build a derived image** from the published Celery image:
    ```dockerfile
    FROM openg2p/openg2p-bridge-celery:<version>

@@ -144,7 +144,7 @@ The endpoints below are the **real routes** of the OpenG2P Registry platform
 (`registry-platform/apis/...`), POST JSON unless noted. Each scenario is a
 standalone Locust `User` class, run in isolation for Step 1 (§3). For Step 2
 (§3, §7), the same 5 `User` classes are spawned together as a weighted mix by
-[`blended/blended_locustfile.py`](../../locust/api/staff-api/blended/blended_locustfile.py)
+[`blended/blended_locustfile.py`](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/locust/api/staff-api/blended/blended_locustfile.py)
 — no separate scenario code, just each class's `weight` set so Locust's
 spawner draws users in that ratio:
 
@@ -351,15 +351,15 @@ Reaching `MAX_USERS` with no breach freezes and holds the same way, with
 hardcoded weights (`register_read` 40, `cr_read_and_approve` 20,
 `intake_read_and_approve` 20, `cr_create` 10, `intake_create` 10 — set
 directly in
-[`soak_locustfile.py`](../../locust/api/staff-api/blended/soak_locustfile.py),
+[`soak_locustfile.py`](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/locust/api/staff-api/blended/soak_locustfile.py),
 not read from an environment variable). It does **not** use
 `SLOStepRampShape` — no SLO/CPU-breach freeze logic applies here. Instead
 it's plain Locust `-u`/`-r`/`-t`: a fixed `SOAK_USERS` count, ramped at a
 fixed spawn rate, held for `SOAK_RUN_TIME` (8h). Total HTTP throughput is
 capped by
-[`shared/rps_gate.py`](../../locust/api/shared/rps_gate.py)'s
+[`shared/rps_gate.py`](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/locust/api/shared/rps_gate.py)'s
 `SOAK_MAX_RPS` token-bucket limiter, active only when `IN_CLUSTER_SOAK=1`
-([`shared/in_cluster.py`](../../locust/api/shared/in_cluster.py)) — so
+([`shared/in_cluster.py`](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/locust/api/shared/in_cluster.py)) — so
 soak is an in-cluster-only Step; end-to-end/laptop runs of Steps 1-2 must
 leave it unset. `SOAK_USERS`/`SOAK_MAX_RPS` are set directly in `k8s/soak-job.yaml`,
 chosen to hold pod CPU near a target band — **~1.7-1.8 of the 2-vCPU pod
@@ -427,7 +427,7 @@ latency-vs-RPS "knee" chart) via `synthesize_report.py`.
 
 ### Step 2 — Blended (per Volume-Tier × Pod-Scale cell)
 
-Run [`blended/blended_locustfile.py`](../../locust/api/staff-api/blended/blended_locustfile.py)
+Run [`blended/blended_locustfile.py`](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/locust/api/staff-api/blended/blended_locustfile.py)
 instead of a single scenario's locustfile — same ramp/warmup/freeze/hold
 procedure as Step 1 (§6, `BlendedRampShape` changes no logic, only which
 `User` classes are spawned), but Locust draws simulated users from all 5
@@ -454,7 +454,7 @@ across Volume-Tier (fixed pod-scale) gives **data-volume sensitivity** — see
 ### Step 3 — Soak (typically one cell — the production-representative one)
 
 Run via the in-cluster Job,
-[`k8s/soak-job.yaml`](../../locust/api/k8s/soak-job.yaml) — a laptop
+[`k8s/soak-job.yaml`](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/locust/api/k8s/soak-job.yaml) — a laptop
 run through `locust-staff-api.sh` exists as a fallback but is not the
 production-representative path (no RPS cap, no pod pinning; the script
 itself warns "will die if the machine sleeps"):

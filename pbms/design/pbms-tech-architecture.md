@@ -21,4 +21,4 @@ layout:
 
 # PBMS Tech Architecture
 
-<div data-full-width="true"><figure><img src="../../../.gitbook/assets/Tech Arch - PBMS.jpg" alt=""><figcaption><p>PBMS - Tech Architecture</p></figcaption></figure></div>
+<div data-full-width="true"><figure><img src="../../.gitbook/assets/Tech Arch - PBMS.jpg" alt=""><figcaption><p>PBMS - Tech Architecture</p></figcaption></figure></div>

@@ -26,7 +26,7 @@ Built with **FastAPI** + **async SQLAlchemy** + **PostgreSQL**. Designed for **h
 * **Versioned policies** — every edit to an active policy creates a new draft version. In-flight requests stay pinned to the version they started with, so policy changes never rewrite mid-flight approvals.
 * **Flexible approver resolution** — five rule types per stage: literal `user`, Keycloak `role`, Keycloak `group`, `expression` (JSONLogic over the request context), and `http` (escape hatch calling the caller's resolver endpoint). Rules union within a stage.
 * **Multiple decision modes** — `all`, `any-N`, `quorum:N`, `percentage:P`. Skip rules (`skip_if` JSONLogic, `on_empty`) handle conditional bypass and zero-approver stages.
-* **Push notification via signed webhooks** — state changes are POSTed to the caller with an HMAC signature and timestamp; retries with exponential backoff (1m → 5m → 15m → 1h → 6h) over \~24 hours before giving up.
+* **Push notification via signed webhooks** — state changes are POSTed to the caller with an HMAC signature and timestamp; retries with exponential backoff (1m → 5m → 15m → 1h → 6h) over about 7 hours before giving up.
 * **Idempotent request creation** — `Idempotency-Key` header dedups retried `POST /v1/awe/requests` calls so a caller's retry policy never creates duplicate approval flows.
 * **Immutable audit log** — every state transition emits an `approval_event` row; the API exposes a full timeline per request.
 * **Keycloak-native** — inbound bearer tokens verified against JWKS; approver/group lookups use the Keycloak admin API.

@@ -86,7 +86,7 @@ The explicit `rancher.` record takes precedence over the wildcard, so the two IP
 
 ### TLS certificate
 
-**One wildcard certificate** for `*.<DOMAIN>`, with SANs covering both `*.<DOMAIN>` and the apex `<DOMAIN>`. This single cert serves the admin hostname (`rancher`), every per-environment service (`keycloak`, `minio`, `superset`, …), and every citizen-facing service, since all are subdomains of `<DOMAIN>` — see [Why a single wildcard certificate](prerequisites-procurement.md#why-a-single-wildcard-certificate).
+**One wildcard certificate** for `*.<DOMAIN>`, with SANs covering both `*.<DOMAIN>` and the apex `<DOMAIN>`. This single cert serves the admin hostname (`rancher`), every per-environment service (`keycloak`, `minio`, `superset`, …), and every citizen-facing service, since all are subdomains of `<DOMAIN>` — see [Wildcard vs per-FQDN certs](deployment-guide/dns-and-certificates.md#wildcard-vs-per-fqdn-certs).
 
 Accepted formats (the install scripts auto-detect):
 

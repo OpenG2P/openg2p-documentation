@@ -41,8 +41,7 @@ Dedup logic is **inherited**. Configure it via `g2p_register_schemas.deduplicate
 
 | Component                  | Notes                                                                                                                                                                   |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `G2PRegisterDomainFactory` | Standard boilerplate resolves `G2PRegisterDomainService{Mnemonic}` via `importlib`                                                                                      |
-| `app.py` Initializer       | `CoreInitializer()` → factory → optional eager domain services                                                                                                          |
+| `app.py` Initializer       | `CoreInitializer()` → optional eager domain services                                                                                                          |
 | `migrate_database()`       | Must call `create_migrate()` on **every** domain ORM class                                                                                                              |
 | `pyproject.toml`           | `name` and `[tool.hatch.version]` point at **your own** package. No source map — see below. A `readme = "README.md"` line means the file must exist, or the build fails |
 
@@ -50,20 +49,20 @@ Dedup logic is **inherited**. Configure it via `g2p_register_schemas.deduplicate
 Celery workers do not run `migrate_database()`, API containers must start first.
 {% endhint %}
 
-### The module alias — two halves that look contradictory
+### The module alias
+
+Your package has one name, and the platform finds it under another:
 
 1. **Your package installs under its own import name** (`openg2p_registry_<domain>_extension`). Do **not** add a `[tool.hatch.build.targets.wheel.sources]` map onto `openg2p_registry_extensions`. That was the pre-1.0 mechanism; it prevents your extension from coexisting with the platform's reference extension in one image.
-2.  **Code the platform resolves must nevertheless import the alias.** The container entrypoint (`openg2p_registry_staff_api/main.py` and its siblings) installs the module named by `REGISTRY_EXTENSION_MODULE` into `sys.modules` as `openg2p_registry_extensions` before any platform import runs. So the factories do:
+2. **The platform looks for it as `openg2p_registry_extensions`.** At startup the container entrypoint (`openg2p_registry_staff_api/main.py` and its siblings) registers the module named by `REGISTRY_EXTENSION_MODULE` under that name.
 
-    ```python
-    importlib.import_module("openg2p_registry_extensions.register_domain.services")
-    ```
+Inside your package, use relative imports.
 
-    Changing that to your own package name works in your image and breaks the moment the reference extension is the one selected. **Copy the factories unchanged** — the only thing you adjust is which services exist.
-
-{% hint style="danger" %}
-Rule of thumb: **package name → yours. Import target inside the factories → `openg2p_registry_extensions`.**
+{% hint style="info" %}
+**No factories to write.** The classes that look up your domain services and ID generator (`G2PRegisterDomainFactory`, `G2PIdGeneratorFactory`) are part of the platform. Older extensions carried their own copies in `register_domain/factory/`; those still work, but a new extension should not have the folder.
 {% endhint %}
+
+Working example: [Farmer Registry extension, `develop` branch](https://github.com/OpenG2P/farmer-registry/tree/develop/farmer-extension).
 
 ***
 

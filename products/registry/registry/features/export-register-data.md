@@ -25,7 +25,7 @@ On Browse Register, **Export Records** and **Export History** sit in the more me
 Staff UI lives in [registry-platform `ui/staff-ui`](https://github.com/OpenG2P/registry-platform/tree/develop/ui/staff-ui), not in the separate `staff-portal` repo:
 
 * Modal and queue: [`src/features/export/register/`](https://github.com/OpenG2P/registry-platform/tree/develop/ui/staff-ui/src/features/export/register)
-* Browse Register wiring: [`src/app/[locale]/register/[type]/page.tsx`](https://github.com/OpenG2P/registry-platform/blob/develop/ui/staff-ui/src/app/\[locale]/register/\[type]/page.tsx)
+* Browse Register wiring: [`src/app/[locale]/register/[type]/page.tsx`](https://github.com/OpenG2P/registry-platform/blob/develop/ui/staff-ui/src/app/%5Blocale%5D/register/%5Btype%5D/page.tsx)
 * BFF: [`export-register-records/route.ts`](https://github.com/OpenG2P/registry-platform/blob/develop/ui/staff-ui/src/app/api/register/export-register-records/route.ts), [`get-export-queue-records/route.ts`](https://github.com/OpenG2P/registry-platform/blob/develop/ui/staff-ui/src/app/api/register/get-export-queue-records/route.ts)
 
 The BFF posts to Staff API `POST /register-data/export_register_records` and `POST /register-data/get_export_queue_records`.

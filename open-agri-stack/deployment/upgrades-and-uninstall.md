@@ -12,7 +12,7 @@ Each install is upgraded on its own, in Rancher (**Apps → Installed Apps → �
 | --- | --- | --- |
 | Commons Base, Commons Services | Each component's own Jobs and sanity checks run again | [Commons Helm chart](../../deployment/openg2p-commons-helm-chart.md); the CM's sanity suite runs on every upgrade ([CM deployment](../../consent-management/deployment/README.md#sanity-tests-in-cluster)) |
 | Farmer Registry | The db-seed and sanity hook Jobs run again | [Data seeding](../../products/registry/farmer-registry/deployment/data-seeding.md#install-sequence) |
-| Crop Sown Registry | The seed runs again (idempotent); activity types, indicators and the ODK mapping are updated in place | [Crop Sown Registry → Deployment](../../products/registry/crop-sown-registry/deployment/README.md); [upgrading an early install](../../products/registry/crop-sown-registry/versions/README.md#upgrading-an-early-install) |
+| Crop Sown Registry | The seed runs again (idempotent); activity types, indicators and the ODK mapping are updated in place | [Crop Sown Registry → Deployment](../../products/registry/crop-sown-registry/deployment/README.md) |
 | Livestock Registry | The seed runs again (idempotent); registers, event types and indicators updated in place, reporting views recreated; the dashboards Job updates its Superset dashboards | [Livestock Registry → Deployment](../../products/registry/livestock-registry/deployment/README.md#what-happens-on-install) |
 | Composite | The console's database Job (idempotent), its IAM registration and the sanity hook run again | Below |
 

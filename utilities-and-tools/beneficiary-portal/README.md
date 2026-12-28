@@ -25,7 +25,7 @@ This portal integrates all major modulesâ€”Registry, PBMS, SPAR, and G2P Bridgeâ
 
 ## Wireframes
 
-{% embed url="https://www.figma.com/proto/3hYyBVpNpqSl4PbaXy8rgw/Beneficiary-Portal?node-id=1-2&page-id=0:1&starting-point-node-id=1:2&t[%E2%80%A6]ntent-scaling=fixed" %}
+{% embed url="https://www.figma.com/proto/3hYyBVpNpqSl4PbaXy8rgw/Beneficiary-Portal?node-id=1-2&page-id=0:1&starting-point-node-id=1:2" %}
 
 ## Architecture
 

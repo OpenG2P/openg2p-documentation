@@ -10,10 +10,9 @@ A registry is one repository. This page is the map: what each folder is for, and
 what you must put in it. It is a **reference**, not a sequence — the order to do
 things in is [Phase 1](build-your-registry.md).
 
-Everything here is real: the paths match the
-[Farmer Registry](https://github.com/OpenG2P/farmer-registry) and the
-[National Social Registry](https://github.com/OpenG2P/national-social-registry)
-as they are built today.
+Everything here is real. Keep the
+[Farmer Registry, `develop` branch](https://github.com/OpenG2P/farmer-registry/tree/develop)
+open alongside: it is the most current and complete example of this layout.
 
 ## The repository
 
@@ -71,10 +70,7 @@ The package installs under **its own import name** and is selected at runtime by
 in `pyproject.toml` — that was the previous mechanism and it prevents your
 extension from coexisting with the platform's reference extension in one image.
 
-The mirror of that rule: the **factories must still import the alias**
-(`openg2p_registry_extensions.register_domain.services`), because the entrypoint
-installs it into `sys.modules` before any platform import runs. See
-[Extensions Contract](concepts/registry-extensions/extensions-contract.md#the-module-alias-two-halves-that-look-contradictory).
+See [Extensions Contract](concepts/registry-extensions/extensions-contract.md#the-module-alias).
 {% endhint %}
 
 ### `register_domain/` — the domain model
@@ -84,9 +80,8 @@ The heart of the extension. One set of files per register.
 | Subfolder | Contains | Farmer Registry has |
 |---|---|---|
 | `models/` | SQLAlchemy ORM models — one file per register, plus `enums.py`. Each declares three tables: the register, its `history`, and its `intake_form` | 9 files |
-| `schemas/` | Pydantic mirrors of the models, used by the APIs | 9 files |
-| `services/` | `G2PRegisterDomainService{Mnemonic}` — the per-register behaviour the platform calls into. `services/utils/` holds anything shared between them (validation helpers, recompute logic) | 10 files |
-| `factory/` | `g2p_register_domain_factory.py` and `g2p_id_generator_factory.py` — resolve mnemonic → your classes. **Copy unchanged**; the only thing you adjust is which services exist | 2 files |
+| `schemas/` | Pydantic mirrors of the models, used by the APIs | 10 files |
+| `services/` | `G2PRegisterDomainService{Mnemonic}` — the per-register behaviour the platform calls into. `services/utils/` holds anything shared between them (validation helpers, recompute logic) | 13 files |
 | `id_generator/` | Functional-ID generation, if your registers need it | 1 file |
 
 {% hint style="info" %}
@@ -113,6 +108,9 @@ turns your ORM tables into a working registry: registers and screens.
 | `registry-inbound-message-rules/` | Partner-ingest classification, applied with the other seed SQL. `incoming_model_key_paths.sql`, `incoming_model_semantic_patterns.sql` (intake form for ADD, section for UPDATE), `incoming_model_register_semantic_patterns.sql` (pass 1: register + `key_path_for_record_identifier`), `incoming_templates.sql` |
 | `registry-outbound-messages-templates/` | Outgoing templates |
 | `awe-integration/` | Binds registers to approval policies |
+| `data-scopes/` | The catalogue of [data scopes](../../design/data-scopes.md) partners can be given |
+| `vc-views/` | The database view a verifiable credential is filled from, if you issue credentials |
+| `zz-upgrades/` | Corrections for installs that already hold older metadata. **Do not copy the Farmer Registry's**; start empty |
 
 Each metadata table is documented under
 [Concepts → Register Metadata](concepts/registry-and-register-metadata/README.md).
@@ -124,7 +122,7 @@ Each metadata table is documented under
 
 UPDATE still needs a row in `incoming_model_semantic_patterns` for that register, with `section_id` and `pattern_for_section`, or classification fails with `SECTION_PATTERN_NOT_MATCHED`. ADD matches `pattern_for_intake_form` on that table; no match fails with `INTAKE_FORM_PATTERN_NOT_MATCHED`.
 
-With no register-pattern rows for the data model, classification is legacy and the action is always **ADD**, even when `incoming_model_semantic_patterns` exists. The payload still has to match an intake-form pattern, or classification fails with `INTAKE_FORM_PATTERN_NOT_MATCHED`. That is how an extension ships intake-only partner ingest. The Farmer Registry's folder is this shape: key paths, semantic patterns and templates, and no `incoming_model_register_semantic_patterns.sql`.
+With no register-pattern rows for the data model, classification is legacy and the action is always **ADD**, even when `incoming_model_semantic_patterns` exists. The payload still has to match an intake-form pattern, or classification fails with `INTAKE_FORM_PATTERN_NOT_MATCHED`. That is how an extension ships intake-only partner ingest. The Farmer Registry's folder is this shape: key paths, semantic patterns and templates, and no `incoming_model_register_semantic_patterns.sql`. For partner updates, follow the [National Social Registry](https://github.com/OpenG2P/national-social-registry), which has it.
 
 `pattern_for_register`, `pattern_for_intake_form` and `pattern_for_section` are `jsonpath=>regex`, and the regex must full-match. Example only: `$.body.message.reg_type=>^Individual$`.
 
@@ -213,4 +211,4 @@ A frequent source of confusion — these live in the repo but outside the packag
 | Analytics jobs, maps ConfigMap, reporting-refresh CronJob | `helm/openg2p-<domain>/templates/` — the umbrella chart owns no *service* templates, but it does own the analytics layer |
 | Sanity field tests | `test/sanity/` |
 | Repository guards (metadata consistency, pin lockstep) | `test/` — see [Contracts that fail silently](contracts-that-fail-silently.md) |
-| Domain translations | `translation/domain.json` — **advisory copy only.** Nothing reads it; the values reach the database via `registry_languages.domain_translation` in `meta_data/registry-configurations/g2p_registry_languages.sql` |
+| Domain translations | `translation/domain.json` — **advisory copy only.** Nothing reads it; the values reach the database via `registry_languages.domain_translation` in `meta_data/registry-configurations/registry_languages.sql` |

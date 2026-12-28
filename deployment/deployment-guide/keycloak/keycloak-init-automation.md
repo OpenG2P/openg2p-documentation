@@ -190,7 +190,7 @@ The changelog starts at 1.2.0 (2026-09-01). Earlier versions:
 
 | Helm Chart Version                                               | Date        | Contents                                                                                                        |
 | ---------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
-| [1.1.1](https://github.com/OpenG2P/keycloak-init/tree/v1.1.1)    | 08 May 2026 | Proper valid redirect URL feature added. See. [G2P-4456](https://openg2p.atlassian.net/browse/G2P-4456)         |
+| [1.1.1](https://github.com/OpenG2P/keycloak-init/tree/1.1.1)    | 08 May 2026 | Proper valid redirect URL feature added. See. [G2P-4456](https://openg2p.atlassian.net/browse/G2P-4456)         |
 | [**1.1.0**](https://github.com/OpenG2P/keycloak-init/tree/1.1.0) | 19 Apr 2026 | Feature added to add users in a realm and assign roles. This is used to create default users when system is up. |
 | [**1.0.0**](https://github.com/OpenG2P/keycloak-init/tree/1.0.0) | 17 Apr 2026 | Stable version. No diff w.r.t previous version (0.0.0-develop, Mar 2026).                                       |
 | 0.0.0-develop                                                    | Mar 2026    | Realm creation, composite client roles, global.keycloakBaseUrl fallback, suffix on realm names.                 |

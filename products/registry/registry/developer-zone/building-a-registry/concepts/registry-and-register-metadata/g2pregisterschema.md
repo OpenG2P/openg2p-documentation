@@ -48,4 +48,4 @@ Applicable to datasets classified as **REGISTER** or **PROGRAM\_REGISTER**.
 
 ## Reference Implementation
 
-A reference implementation of `G2PRegisterSchema` can be found [here](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/db_scripts/register-metadata/g2p_register_schemas.sql) in the Farmer Extension repository.
+A reference implementation of `G2PRegisterSchema` can be found [here](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/meta_data/register-metadata/g2p_register_schemas.sql) in the Farmer Extension repository.

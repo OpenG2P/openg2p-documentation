@@ -133,7 +133,7 @@ A reference implementation of the **register metadata configuration** can be fou
 
 The SQL script that initializes the `g2p_register_definition` table and other registry metadata is available in the [OpenG2P Registry Extensions repository](https://github.com/OpenG2P/farmer-registry/tree/develop/farmer-extension) — Farmer Extension.
 
-The g2p\_register\_definition database script for Farmer Registry is available [here](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/db_scripts/register-metadata/g2p_register_definitions.sql).
+The g2p\_register\_definition database script for Farmer Registry is available [here](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/meta_data/register-metadata/g2p_register_definitions.sql).
 
 ```
 ```

@@ -75,7 +75,7 @@ External prerequisites the chart connects to:
 
 **Install order:** deploy the commons layer (PostgreSQL, Keycloak, S3 object store, Keymanager, Mail) and the Social Registry (NSR) release **before** installing `openg2p-pbms`. The chart's `postgres-init` init step needs the PostgreSQL server and its `commons-postgresql` secret to already exist, and the background-task and portal components expect the `registry` NSR database to be present.
 
-**Overriding installation names:** the defaults above assume the standard commons release names. When a dependency was installed under a different release name, override the corresponding keys (e.g. `global.postgresqlHost`, `global.s3ServiceName` / `global.s3Port` / `global.s3Secret`, `global.keymanagerInstallationName`, `global.mailInstallationName`, `global.redisInstallationName`) so the derived in-cluster service names resolve correctly. See the [Two-Database Model](#two-database-model) and [Social Registry (NSR) Connection](#social-registry-nsr-connection) sections for overriding the NSR release name.
+**Overriding installation names:** the defaults above assume the standard commons release names. When a dependency was installed under a different release name, override the corresponding keys (e.g. `global.postgresqlHost`, `global.s3ServiceName` / `global.s3Port` / `global.s3Secret`, `global.keymanagerInstallationName`, `global.mailInstallationName`, `global.redisInstallationName`) so the derived in-cluster service names resolve correctly. See the [Two-Database Model](#two-database-model) and [Registry Connections](#registry-connections) sections for overriding the NSR release name.
 
 ## Namespace-Derived Hostnames
 

@@ -89,7 +89,7 @@ sudo service nginx restart
 ```
 
 * **Start Openg2p IAM Service**: Ensure that Openg2p IAM Service is up and running. Refer to the Openg2p IAM Service documentation.
-* **Run Openg2p Staff Portal UI**: This command starts the development server. Open a web browser and navigate to the specified URL ([http://localhost:3000](http://localhost:3000/)) or a specific domain as per nginx server ([http://staff-portal.openg2p.my](http://farmer-registry.openg2p.my/)) to access the UI interface.
+* **Run Openg2p Staff Portal UI**: This command starts the development server. Open a web browser and navigate to the specified URL ([http://localhost:3000](http://localhost:3000/)) or a specific domain as per nginx server ([http://staff-portal.openg2p.my](http://staff-portal.openg2p.my/)) to access the UI interface.
 
 ```
 npm run dev

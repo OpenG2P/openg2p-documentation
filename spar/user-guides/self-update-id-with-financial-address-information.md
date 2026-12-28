@@ -13,7 +13,7 @@ This document contains step-by-step instructions for the beneficiaries to login 
 
 ## Prerequisites
 
-* The user must have access to [SPAR](https://spar.explore.openg2p.net/selfservice/en/login) which is available in public portal via internet
+* The user must have access to the SPAR self-service portal of their deployment, which is available on the internet
 * The user must have his/her National ID, bank account, mobile wallet, and email ID details.
 
 ## Procedure

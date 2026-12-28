@@ -70,11 +70,11 @@ The chart has an installation form with the most common settings: hostname, Post
 helm upgrade id-generator openg2p/openg2p-id-generator -n trial -f my-values.yaml
 ```
 
-To add or remove ID types, update `appConfig.idTypes` and run `helm upgrade`. Then restart the pods, because a change to `appConfig` alone does not restart them:
+To add or remove ID types, update `appConfig.idTypes` and run `helm upgrade`. The pods restart automatically when `appConfig` changes.
 
-```bash
-kubectl rollout restart deployment/id-generator -n trial
-```
+{% hint style="info" %}
+Chart versions up to 1.1.3 do not restart the pods when only `appConfig` changes. With those versions, also run `kubectl rollout restart deployment/id-generator -n trial`.
+{% endhint %}
 
 Tables for new ID types are created at startup. Tables of removed ID types are kept in the database.
 
@@ -187,7 +187,7 @@ These rules decide which IDs are allowed, and they strongly affect how many IDs 
 
 #### Other environment variables
 
-The chart sets the database connection and the config file path. To set other [environment variables](#environment-variables), such as `UVICORN_WORKERS`, add them under `idGenerator.envVars`.
+The chart sets the database connection and the config file path. To set other [environment variables](#environment-variables), such as `UVICORN_WORKERS`, add them under `idGenerator.envVars`. Variables that start with `ID_GENERATOR__` [override `appConfig`](functional-specifications.md#configuration).
 
 ### Startup sequence
 

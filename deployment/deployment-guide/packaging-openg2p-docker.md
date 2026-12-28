@@ -6,7 +6,7 @@ This page contains steps for packaging different Odoo add-ons repositories into 
 
 Steps to create the Docker image are given below.
 
-* Clone the [https://github.com/OpenG2P/openg2p-packaging](https://github.com/OpenG2P/openg2p-packaging) and go to the [packaging](https://github.com/OpenG2P/openg2p-packaging/tree/develop/packaging) directory.
+* Clone the [https://github.com/OpenG2P/openg2p-packaging](https://github.com/OpenG2P/openg2p-packaging) and go to the [packaging](https://github.com/OpenG2P/openg2p-packaging/tree/main/packaging) directory.
 *   Create a text file, for example `my-package.txt` . This signifies a package. This file should include all OpenG2P modules (repositories) to be packaged into a new docker. Each line describes one repository to include, and the structure of each line looks like this.
 
     ```

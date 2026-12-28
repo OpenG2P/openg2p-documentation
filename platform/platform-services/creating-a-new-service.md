@@ -109,7 +109,7 @@ Provision via the chart's **`keycloak-init`** dependency (it creates clients, ro
 
 * **Confidential service client** `<slug>` (serviceAccountsEnabled) in the `staff` realm — defines your admin/approver **client roles**; its service account drives automation and gets a client-credentials secret (auto-created Secret named after the client). The service itself validates inbound tokens via JWKS (no secret needed to validate).
 * **Staff login through IAM.** A new staff console logs in through the IAM staff portal API (`iam-core` in the backend; the UI gets `IAM_URL`, the login provider ID and the application mnemonic), as MDS and the Composite do. It needs no public Keycloak client. Older consoles (CM, AWE) log in with `keycloak-js` and a public client `<slug>-ui`.
-* **Register the application in IAM.** Ship `files/iam-registration/payload.json` (application tile, permissions, roles) and an `iamRegister` Job that pushes it to the IAM staff portal API with the service client's credentials. The application mnemonic must equal the Keycloak client ID. See [Staff Portal Application Registration](/broken/pages/5CcBdQgnXlNM2WnBYXnZ).
+* **Register the application in IAM.** Ship `files/iam-registration/payload.json` (application tile, permissions, roles) and an `iamRegister` Job that pushes it to the IAM staff portal API with the service client's credentials. The application mnemonic must equal the Keycloak client ID. See [Staff Portal tiles](../../identity-and-access-management/authentication-flow/staff-portal-users.md#staff-portal-tiles).
 * **`iamRegister.runAsHook`** (default `true`): the Job runs as a `post-install,post-upgrade` hook in a standalone install. Set it `false` in umbrella charts (e.g. commons-services), where one failing hook stops every later hook and Rancher may skip hooks; the Job then runs as a regular resource. Put the release revision in the Job name either way, and use `hook-delete-policy: before-hook-creation,hook-succeeded` so a later switch to `false` does not collide with a leftover hook object. PM, MDS and the Composite follow this pattern.
 * **Assign the first-install admin user** (and the service account, where it drives automation) to your roles via `clientRoleMappings`.
 
@@ -150,7 +150,7 @@ If any action needs human approval, integrate the shared **Approval Workflow Eng
 
 ## 7. Integration with Audit Manager
 
-Keep an **in-house, append-only audit trail** (decision/action log; signed receipts where applicable) as the authoritative record — it's needed for the hot path and low-latency queries. For **centralized, long-term, tamper-evident** compliance, add a forwarder that emits **CloudEvents over HTTP** to the [Audit Manager](audit-manager/) (Kafka-buffered). Treat the forwarder as an add-on, not a replacement; start in-house and add it when centralized retention is a requirement.
+Keep an **in-house, append-only audit trail** (decision/action log; signed receipts where applicable) as the authoritative record — it's needed for the hot path and low-latency queries. For **centralized, long-term** retention, add a forwarder that emits **CloudEvents over HTTP** to the [Audit Manager](audit-manager/) (Kafka-buffered). Treat the forwarder as an add-on, not a replacement; start in-house and add it when centralized retention is a requirement.
 
 * Configure it with `<PREFIX>_AUDIT_MANAGER_URL` (chart default `http://commons-services-auditmanager:80`); empty turns it off. Events go to `POST {url}/v1/auditmanager/events`.
 * Never block or fail a request on the Audit Manager: send in the background and log failures (the Composite), or keep an outbox and retry until accepted (MDS).
@@ -306,6 +306,6 @@ Make each hostname a `global.<name>Hostname` value built from the Base Domain, e
 * [Partner Management](partner-management/) · [PM integration (keys, policies, caching)](partner-management/integration.md)
 * [Approval Workflow Engine](approval-workflow-engine/)
 * [Audit Manager](audit-manager/)
-* [Staff Portal Application Registration](/broken/pages/5CcBdQgnXlNM2WnBYXnZ)
+* [Staff Portal tiles](../../identity-and-access-management/authentication-flow/staff-portal-users.md#staff-portal-tiles)
 * [Consent Manager](../../consent-management/) — the most complete worked example of every pattern here.
 * [Helm & Docker Versioning Strategy and CI](../../releases/helm-docker-versioning-and-ci/) · [Helm charts](../../releases/helm-charts.md)

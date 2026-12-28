@@ -155,4 +155,4 @@ If the value is **FALSE**, the generated change request must be **manually verif
 
 ## Reference Implementation
 
-Database scripts for g2p\_register\_sections for a Reference Farmer Registry are available [here](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/db_scripts/register-metadata/g2p_register_sections.sql).
+Database scripts for g2p\_register\_sections for a Reference Farmer Registry are available [here](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/meta_data/register-metadata/g2p_register_sections.sql).

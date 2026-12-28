@@ -15,25 +15,32 @@
 ```
 registry-platform/
 ├── core/
-│   └── openg2p-registry-core                  Core library: ORM models, Pydantic
-│                                               schemas, core business logic.
-│                                               Packaged INTO each runtime — not
-│                                               deployed on its own.
+│   └── openg2p-registry-core              Core library: ORM models, schemas and
+│                                          business logic. Packaged into each
+│                                          image, not deployed on its own.
 ├── apis/
-│   ├── openg2p-registry-staff-portal-api       REST APIs for the Staff Portal UI
-│   ├── openg2p-registry-partner-api            REST APIs for the partner ecosystem
-│   └── openg2p-registry-bene-portal-api        REST APIs for the Beneficiary Portal
+│   ├── openg2p-registry-staff-api         APIs for the Staff Portal
+│   ├── openg2p-registry-partner-api       APIs for partners
+│   ├── openg2p-registry-bene-api          APIs for the Beneficiary Portal
+│   └── openg2p-registry-agent-portal-api  APIs for the Agent Portal
 ├── celery/
-│   ├── openg2p-registry-celery-beat-producers  Periodic task scheduler. Must run as
-│   │                                            exactly ONE instance (POD).
-│   └── openg2p-registry-celery-workers         Async task workers. Scale PODs out
-│                                                to handle higher volumes.
-└── ui/
-    ├── staff-portal-ui                          Next.js Staff Portal UI runtime
-    └── ui-widgets                               Shared UI widget library
+│   ├── openg2p-registry-celery-beat       Periodic task scheduler. Must run as
+│   │                                      exactly one instance (pod).
+│   └── openg2p-registry-celery-worker     Background workers. Add pods to handle
+│                                          higher volumes.
+├── ui/
+│   ├── staff-ui                           Staff Portal (Next.js)
+│   ├── agent-ui                           Agent Portal (Next.js)
+│   └── ui-widgets                         Shared UI widget library
+├── docker/                                Dockerfiles for the API, Celery, db-seed
+│                                          and sanity test images
+├── helm/openg2p-registry                  The Helm chart that deploys any registry
+├── reference-extension/                   A small registry that keeps the platform
+│                                          images runnable on their own
+└── test/, functional-testing/             Sanity suite and functional tests
 ```
 
-Each runtime above (the APIs, the two Celery runtimes and the Staff Portal UI) is built into a Docker image; `openg2p-registry-core` and `ui-widgets` are libraries that the runtimes embed rather than deploy separately.
+The APIs, Celery and the UIs are built into Docker images. `openg2p-registry-core` and `ui-widgets` are libraries those images include.
 
 ## The platform is installable, and registries extend it
 
@@ -55,26 +62,21 @@ graph LR
 How that works: [Extension](../extension/README.md).
 To build one: [Building a Registry](building-a-registry/README.md).
 
-## Manifestations
+## Domain registries
 
-A **manifestation** is a deployable registry product built on the platform. The current manifestations are:
+Each domain registry has its own repository, which holds only what is specific to that domain. The most complete and current one is the [Farmer Registry](../../farmer-registry/README.md) ([source, `develop` branch](https://github.com/OpenG2P/farmer-registry/tree/develop)); use it as the reference for your own. The others are listed under [Registry](../../README.md).
 
-* [**National Social Registry (NSR)**](../../national-social-registry/)
-* [**Farmer Registry**](../../farmer-registry/README.md)
+A domain registry's repository provides:
 
-Each manifestation is its own repository and is **self-contained**. It provides:
+1. **A domain extension**: its registers, schemas, services and metadata SQL (e.g. `farmer-extension/`).
+2. **Thin Docker images**: a few lines each, built `FROM` the platform's images, adding the extension.
+3. **A wrapper Helm chart**: it depends on the platform's `openg2p-registry` chart at a pinned version and adds the registry's own values. It has templates only for what the platform does not cover, such as the registry's dashboards.
 
-1. **Domain extension** — the registers, supporting tables, schemas and meta-data SQL specific to that product (e.g. NSR's `nsr-extension/`).
-2. **Docker build scripts** — the Dockerfiles and spec files that assemble the platform runtimes + the manifestation's extension into the product's images, along with path-scoped CI workflows that build and push them.
-3. **A complete, self-sufficient Helm chart** — the full set of templates, values and sub-dependencies needed to deploy the product. There is **no shared "base registry chart"** to depend on (see note below); each manifestation owns its chart end-to-end.
-
-{% hint style="info" %}
-**There is no longer a "base registry chart".** Earlier, manifestations deployed via a thin wrapper that depended on a published `openg2p-registry` base chart. That model has been retired — each manifestation now ships a complete Helm chart of its own.
-{% endhint %}
+It does not copy the platform's code, Dockerfiles or chart templates. Folder by folder: [Anatomy of an extension](building-a-registry/anatomy-of-an-extension.md).
 
 ## Deprecated repositories
 
-The following repositories are being **deprecated** in favour of `registry-platform` (code) and the per-manifestation repositories (images + Helm):
+The following repositories are being **deprecated** in favour of `registry-platform` and the domain registry repositories:
 
 | Deprecated repository                   | Replaced by                                                   |
 | --------------------------------------- | ------------------------------------------------------------- |
@@ -83,7 +85,7 @@ The following repositories are being **deprecated** in favour of `registry-platf
 | `openg2p-registry-gen2-celery`          | `registry-platform/celery/*`                                  |
 | `openg2p-registry-gen2-staff-portal-ui` | `registry-platform/ui/staff-ui`                        |
 | `openg2p-registry-gen2-ui-widgets`      | `registry-platform/ui/ui-widgets`                             |
-| `openg2p-registry-gen2-deployment`      | Per-manifestation Helm charts (e.g. NSR's `helm/openg2p-nsr`) |
+| `openg2p-registry-gen2-deployment`      | `registry-platform/helm/openg2p-registry` and `registry-platform/docker`, plus each domain registry's wrapper chart and images |
 
 ## External service dependencies
 
@@ -97,13 +99,6 @@ The Registry platform depends on the following services, deployed separately:
 
 ## Versions
 
-The **version of the `registry-platform` repository is the platform version** — there is no separate base-chart version to track. Each manifestation carries its own product version independently.
+The platform's images and Helm chart are built together and carry the same version. Each domain registry has its own version, and pins the platform version it is built on.
 
-| Branch / tag | Release date | Notes |
-| ------------ | ------------ | ----- |
-| `develop` | 08-Jul-2026 | Latest running version; in progress. |
-| [1.1](https://github.com/OpenG2P/registry-platform/tree/1.1) | 17-Jul-2026 | Running release line for 1.1.x patches and support. |
-| [v1.1.0](https://github.com/OpenG2P/registry-platform/tree/1.1.0) | 06-Jul-2026 | Tagged release. [Release notes](../versions/registry-platform-release-notes-v1.1.0.md). |
-| [v1.0.0](https://github.com/OpenG2P/registry-platform/tree/v1.0.0) | 19-Jun-2026 | Tagged release. [Release notes](../versions/registry-platform-release-notes-v1.0.0.md). |
-
-Legacy Helm chart history (4.0.0, 4.1.0) is in [Versions](../versions/).
+Released versions and what changed: [Versions](../versions/README.md).

@@ -25,7 +25,7 @@ The platform ships everything a registry needs, in-built and complete:
 
 | In-built               | What it means                                                                                                                   |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| **Reference registry** | A minimal but real registry (Individual + Household) that runs as-is — used for demos, CI and as the canonical example to copy. |
+| **Reference registry** | A minimal but real registry (Individual + Household) that runs as-is — used for demos and CI. To build your own, copy the Farmer Registry instead. |
 | **Helm chart**         | One chart, `openg2p-registry`, that deploys any registry. No per-registry chart copy.                                           |
 | **Docker images**      | The full set of runtime images, published and versioned together.                                                               |
 | **Seeding**            | A `db-seed` image + machinery; the reference registry's seed ships with it.                                                     |
@@ -41,7 +41,8 @@ A domain registry (social registry, farmer registry, disability registry, …) i
 | Dockerfiles                          | `registry-platform/docker/*` (+ [`ui/staff-ui/Dockerfile`](https://github.com/OpenG2P/registry-platform/blob/develop/ui/staff-ui/Dockerfile))                                                                                                        |
 | Helm chart                           | `registry-platform/helm/openg2p-registry`, published to the OpenG2P Helm repository — [`openg2p.github.io/openg2p-helm`](https://openg2p.github.io/openg2p-helm) |
 | Docker images                        | Docker Hub, the `openg2p/openg2p-registry-*` repositories                                                                                                        |
-| Reference extension (example)        | `registry-platform/reference-extension`                                                                                                                          |
+| Example to copy for your own registry | [Farmer Registry, `develop` branch](https://github.com/OpenG2P/farmer-registry/tree/develop) |
+| Reference extension (runs the platform images) | `registry-platform/reference-extension` |
 | Version catalogue / changelog        | [Registry Platform changelog](https://openg2p.github.io/versions/registry-platform/CHANGELOG.html)                                                               |
 
 ## Versioning & CI

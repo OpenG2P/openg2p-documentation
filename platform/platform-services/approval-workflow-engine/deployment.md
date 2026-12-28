@@ -323,15 +323,18 @@ All keys under `awe:` in [`config/default.yaml`](https://github.com/OpenG2P/awe/
 | `keycloak.jwks_url`            | `""`                 | JWKS endpoint for signature verification.                             |
 | `keycloak.audience`            | `""`                 | Required `aud` claim. Empty disables audience check.                  |
 
-### Notifier
+### Notifications
 
-| Key                     | Default                | Purpose                                |
-| ----------------------- | ---------------------- | -------------------------------------- |
-| `notifier.enabled`      | `false`                | Enable SMTP emails on task assignment. |
-| `notifier.smtp_host`    | `""`                   | SMTP server hostname.                  |
-| `notifier.smtp_port`    | `587`                  | SMTP port.                             |
-| `notifier.from_address` | `no-reply@openg2p.org` | Envelope `From:` on sent mail.         |
-| `notifier.use_tls`      | `true`                 | STARTTLS.                              |
+AWE sends staff notifications through [Novu](../notifications/README.md), from version 1.2.3. Set these Helm values:
+
+| Key | Default | Purpose |
+| --- | --- | --- |
+| `global.notificationEnabled` | `true` | Send notifications to staff. |
+| `global.notificationProvider` | `novu` | Notification provider. |
+| `global.notificationProviderUrl` | `http://commons-novu-api:3000` | Address of the Novu API. |
+| `global.notificationApiKeySecret` | `commons-novu` | Secret with the Novu API key. |
+| `global.notificationWorkflows` | All eight AWE events | Which events are sent, and the Novu workflow for each. An event that is not listed is never sent. |
+| `global.staffPortalBaseUrl` | `""` | Staff Portal address, for links in the messages. |
 
 ## Operational runbook
 
@@ -346,7 +349,14 @@ To force a retry: flip `next_attempt_at` to `now()` in Postgres. The dispatcher 
 
 ### A delivery is marked `exhausted`
 
-The caller missed \~24 hours of retries. After fixing the root cause:
+The caller missed all retries, about 7 hours in total. Fix the root cause, then re-queue the delivery. This needs the `AWE_ADMIN` role:
+
+* **Admin UI:** open the webhook deliveries page and click **Retry**.
+* **API:** `POST /v1/awe/admin/deliveries/{id}/retry`
+
+Both reset the attempts, and the dispatcher sends the delivery on its next tick. The retry is recorded in the audit log.
+
+If neither is available, update the database directly. This is not recorded in the audit log:
 
 ```sql
 UPDATE webhook_delivery

@@ -9,7 +9,7 @@ description: >-
 
 The bundled AWS provisioning is a separate, optional step that creates a **single** Ubuntu 24.04 EC2 instance (`m5a.4xlarge` by default) and the supporting AWS resources, then writes `provision-output.yaml` for the single-node install scripts to consume. Lives at `automation/single-node/aws/`.
 
-Use it if you don't already have a VM. If you have your own VM (other clouds, on-prem, manual EC2), skip this page and go straight to [Quick Start](./#quick-start) on the sandbox page.
+Use it if you don't already have a VM. If you have your own VM (other clouds, on-prem, manual EC2), skip this page and go straight to [Part 2 — Guide](./#part-2-guide) on the sandbox page.
 
 {% hint style="info" %}
 **Flow:** optional AWS provisioning (this page) → [laptop orchestrator `openg2p-single-node.sh`](./) → on-box infra + environment scripts over SSH. Creates one EC2 instance; you drive the install from your laptop.
@@ -81,7 +81,7 @@ All resources are tagged with `Project=<project>` and `ManagedBy=openg2p-aws-sin
 
 ## Default sizing
 
-Matches the OpenG2P [single-node resource requirements](https://docs.openg2p.org/deployment/resource-requirements#single-node).
+Matches the OpenG2P [single-node resource requirements](./#prerequisites).
 
 | Role        | Instance type | vCPU | RAM   | Root disk (gp3) |
 | ----------- | ------------- | ---- | ----- | --------------- |

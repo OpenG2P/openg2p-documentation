@@ -11,7 +11,10 @@ Eight steps, in order. No cluster is needed until step 8.
 Keep [Anatomy of an extension](anatomy-of-an-extension.md) open alongside this — it says what goes in each folder; this says what to do.
 
 {% hint style="info" %}
-**Copy, don't invent.** Start from [`farmer-registry`](https://github.com/OpenG2P/farmer-registry) (two registers, several sub-registers) or [`national-social-registry`](https://github.com/OpenG2P/national-social-registry). Every step below has a working example in both.
+**Copy, don't invent.** Use the [Farmer Registry, `develop` branch](https://github.com/OpenG2P/farmer-registry/tree/develop) as your reference. It is kept up to date with the platform and uses most of its features, so nearly every step below has a working example there. Look at another registry only for what Farmer does not show:
+
+* **One register, no household:** [Disability Registry](https://github.com/OpenG2P/disability-registry).
+* **Partners updating existing records:** [National Social Registry](https://github.com/OpenG2P/national-social-registry) (`incoming_model_register_semantic_patterns.sql`).
 {% endhint %}
 
 {% hint style="success" %}
@@ -52,19 +55,29 @@ A single-register registry is a perfectly good shape — do not add a household 
 └── .github/workflows/
 ```
 
-Copy the reference extension from the platform as your starting point:
+Copy the Farmer Registry's extension, from its `develop` branch, as your starting point:
 
 ```bash
-git clone https://github.com/OpenG2P/registry-platform
-cp -r registry-platform/reference-extension <domain>-registry/<domain>-extension
+git clone -b develop https://github.com/OpenG2P/farmer-registry
+mkdir -p <domain>-registry
+cp -r farmer-registry/farmer-extension <domain>-registry/<domain>-extension
+cd <domain>-registry
+mv <domain>-extension/src/openg2p_registry_farmer_extension \
+   <domain>-extension/src/openg2p_registry_<domain>_extension
 ```
 
-Then rename the package to `openg2p_registry_<domain>_extension` — the directory under `src/`, the `name` in `pyproject.toml`, and the `[tool.hatch.version]` path.
+Then make it yours:
+
+* **Rename the package** in `pyproject.toml` (`name` and the `[tool.hatch.version]` path), and set `__variant__` in `__init__.py`.
+* **Delete what only the Farmer Registry needs:** `tests/`, and `meta_data/zz-upgrades/`, which corrects older Farmer installs. In `app.py`, drop the helpers that upgrade existing Farmer tables (`add_missing_columns`, `convert_land_size_to_numeric`) and their calls.
+* **Replace the farmer domain** (models, schemas, services, metadata, templates) with your own in step 3. Use the farmer files as the pattern, and remove each one as yours takes its place.
+
+{% hint style="info" %}
+The platform repository also has a `reference-extension`. It is there so the platform's own images can run; do not start from it. It has fewer features and is not kept as current as the Farmer Registry.
+{% endhint %}
 
 {% hint style="danger" %}
-Do **not** add a `[tool.hatch.build.targets.wheel.sources]` alias onto `openg2p_registry_extensions`. The package must install under its own name.
-
-The factories are the exception and stay as they are: they import `openg2p_registry_extensions...`, which the entrypoint aliases at startup. Copy them unchanged. See [Extensions Contract](concepts/registry-extensions/extensions-contract.md#the-module-alias-two-halves-that-look-contradictory).
+Do **not** add a `[tool.hatch.build.targets.wheel.sources]` alias onto `openg2p_registry_extensions`. The package must install under its own name; the platform finds it through `REGISTRY_EXTENSION_MODULE`. See [Extensions Contract](concepts/registry-extensions/extensions-contract.md#the-module-alias).
 {% endhint %}
 
 {% hint style="warning" %}
@@ -80,8 +93,7 @@ test -f <domain>-extension/pyproject.toml
 test -f <domain>-extension/README.md          # required by pyproject
 test -d <domain>-extension/src/openg2p_registry_<domain>_extension
 ! grep -q "wheel.sources" <domain>-extension/pyproject.toml   # no alias
-grep -q "openg2p_registry_extensions" \
-  <domain>-extension/src/openg2p_registry_<domain>_extension/register_domain/factory/*.py
+! grep -rq "openg2p_registry_farmer_extension" <domain>-extension   # rename complete
 ```
 
 ## 3. Write the domain
@@ -91,7 +103,7 @@ In `src/openg2p_registry_<domain>_extension/`:
 1. **`register_domain/models/`** — one file per register. Each declares the register table, its `history` twin and its `intake_form` twin, inheriting the platform base classes. Put enums in `enums.py`.
 2. **`register_domain/schemas/`** — a Pydantic mirror per model.
 3. **`register_domain/services/`** — `G2PRegisterDomainService{Mnemonic}` per register.
-4. **`register_domain/factory/`** — map each mnemonic to your classes. Alongside it, `register_domain/id_generator/` returns the prefix/suffix for each register that mints functional IDs. It branches on the **lowercased mnemonic**, and those branches must match the ID pools you declare in the chart — see [Functional-ID pools](build-your-registry.md#functional-id-pools) in step 5.
+4. **`register_domain/id_generator/`** — returns the prefix/suffix for each register that mints functional IDs. It branches on the **lowercased mnemonic**, and those branches must match the ID pools you declare in the chart — see [Functional-ID pools](build-your-registry.md#functional-id-pools) in step 5.
 5. **`meta_data/register-metadata/`** — the seed SQL, in this order: register definitions → sections → schemas → UI tabs → tab-sections → intake equivalents.
 6. **`meta_data/registry-inbound-message-rules/`** — partner-ingest seed, applied with the other `meta_data/` SQL: `incoming_model_key_paths`, `incoming_model_semantic_patterns` (intake form for ADD, section for UPDATE), `incoming_model_register_semantic_patterns` (pass 1: register + `key_path_for_record_identifier`), `incoming_templates`. Forgetting the register-pattern rows means every partner ingest for that data model is an ADD. See [Partner-ingest classification](anatomy-of-an-extension.md#partner-ingest-classification) and [Ingestion pipeline](../../design/ingestion-pipeline.md).
 7. **Dropdowns** — bind each coded field to its Master Data list in the section JSON (`widget-data-source` with an `attribute_id`). The extension ships **no dataset SQL**; the options come from Master Data live. See [Contracts that fail silently §8](contracts-that-fail-silently.md#id-8.-datasets-and-enums-must-agree).
@@ -134,7 +146,8 @@ python -m compileall -q <domain>-extension/src
 Four Dockerfiles under `docker/`, each `FROM` the matching platform image. They are \~10 lines; the platform image already carries the runtime, the entrypoint and the CMD.
 
 ```dockerfile
-ARG RP_VERSION=0.0.0-develop.383
+# Start with the version the Farmer Registry pins on develop
+ARG RP_VERSION=<platform-version>
 FROM openg2p/openg2p-registry-staff-api:${RP_VERSION}
 
 ENV REGISTRY_EXTENSION_MODULE=openg2p_registry_<domain>_extension
@@ -159,6 +172,11 @@ COPY docker/db-seed/seed-data/                                                 /
 No sanity image of your own: the platform's `openg2p-registry-sanity-tests` (smoke checks) runs as it is.
 
 `staff-ui` and `bene-api` carry no domain code: use the platform images as-is.
+
+The Farmer Registry's `docker/` has three more images. Add them only when you need them:
+
+* **`agent-portal-api`**: required if you turn on the Agent Portal. It creates register tables at startup, so the platform's own image would create them in the wrong shape.
+* **`staff-ui`** and **`agent-ui`**: only if you change the screens ([UI Extendability](../../design/ui-engineering-design/ui-extendability.md)).
 
 {% hint style="warning" %}
 **The build context is the repository root**, not the Dockerfile's directory — every image copies `<domain>-extension/` from it:
@@ -253,7 +271,7 @@ This also smoke-tests the **base image you pinned**, so a broken platform build 
 dependencies:
   - name: openg2p-registry
     alias: registry
-    version: 0.0.0-develop.383      # same value as RP_VERSION above
+    version: <platform-version>      # same value as RP_VERSION above
     repository: https://openg2p.github.io/openg2p-helm
 ```
 
@@ -491,7 +509,7 @@ Validate both files before you push, with [`actionlint`](https://github.com/rhys
 actionlint .github/workflows/*.yml
 ```
 
-**Also copy three files** from a reference registry:
+**Also copy three files** from the [Farmer Registry](https://github.com/OpenG2P/farmer-registry/tree/develop) (`develop`). In the first two, change the chart path to yours:
 
 * `scripts/bump-rp-version.sh` — moves the platform pin in the Dockerfiles **and** the chart dependency together (`-n` previews, `<version>` pins explicitly).
 * `test/test_rp_pin_lockstep.py` — fails the checks if those two ever drift. This has caught real breakage: a chart on one platform version with images built against another produces an overlay landing on a harness it does not match.

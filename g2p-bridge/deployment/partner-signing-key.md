@@ -63,7 +63,7 @@ This produces:
   secret** the Bridge signs with. Never commit it.
 * **`g2p-bridge.crt`** — the public certificate (PEM). **Not secret** — this is what
   the SPAR operator onboards so SPAR can verify the Bridge (see
-  [Onboarding Partners → Register the Bridge with SPAR](onboarding-partners.md#register-the-bridge-with-spar)).
+  [Onboarding Partners → Register the Bridge with SPAR](onboarding-partners.md#register-the-bridge-with-spar-outbound)).
 
 ## Step 2 — Feed the `.p12` to the chart
 
@@ -112,7 +112,7 @@ global:
 
 Signing is only half the handshake: SPAR must trust the Bridge's **public
 certificate** (as `PARTNER_G2P_BRIDGE`) or it rejects the signed resolve calls. See
-[Onboarding Partners → Register the Bridge with SPAR](onboarding-partners.md#register-the-bridge-with-spar).
+[Onboarding Partners → Register the Bridge with SPAR](onboarding-partners.md#register-the-bridge-with-spar-outbound).
 
 ## Switching from demo to a real key later
 

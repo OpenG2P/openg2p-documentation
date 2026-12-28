@@ -97,7 +97,7 @@ Each approval stage in a policy can carry a deadline expressed in hours. The Sta
 
 #### Approval Event Timeline per Artifact
 
-Every state change in the approval lifecycle — request created, stage started, task assigned, task claimed, decision submitted, stage completed, request approved or rejected — is captured as an immutable event in AWE and surfaced on the artifact detail page in the Staff Portal as a chronological event timeline. Each entry records the actor's identity, the action, the timestamp, and any comment. This complements the registry's own version history table and gives auditors a complete, tamper-evident record of who reviewed a proposed change and what they decided.
+Every state change in the approval lifecycle — request created, stage started, task assigned, task claimed, decision submitted, stage completed, request approved or rejected — is captured as an immutable event in AWE and surfaced on the artifact detail page in the Staff Portal as a chronological event timeline. Each entry records the actor's identity, the action, the timestamp, and any comment. This complements the registry's own version history table and gives auditors a complete record of who reviewed a proposed change and what they decided.
 
 #### Registry Version History
 

@@ -127,7 +127,7 @@ government infrastructure where every change must be accountable:
    as a CloudEvent (`POST /v1/auditmanager/events`) via a middleware that is
    **config-gated** (`AUDIT_ENABLED` + `AUDIT_MANAGER_URL`) and **non-blocking**
    (fire-and-forget; a down Audit Manager never fails or delays a request). This
-   gives investigators a single, tamper-evident, long-retention store correlated
+   gives investigators a single, long-retention store correlated
    across all OpenG2P services.
 
 The two are deliberately layered: the local ledger is the guaranteed

@@ -105,5 +105,5 @@ After the restore:
 
 ## Upstream reference
 
-* [RKE2 — Restoring a snapshot to existing nodes](https://docs.rke2.io/backup_restore#restoring-a-snapshot-to-existing-nodes)
-* [RKE2 — Cluster reset](https://docs.rke2.io/backup_restore#cluster-reset)
+* [RKE2 — Restoring a snapshot to existing nodes](https://docs.rke2.io/datastore/backup_restore#restoring-snapshots)
+* [RKE2 — Cluster reset](https://docs.rke2.io/datastore/backup_restore#snapshot-restore-steps)

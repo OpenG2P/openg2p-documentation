@@ -369,7 +369,7 @@ attempt 2:  +60s   (1m)
 attempt 3:  +300s  (5m)
 attempt 4:  +900s  (15m)
 attempt 5:  +3600s (1h)
-attempt 6:  +21600s (6h)   ← ~27h total window
+attempt 6:  +21600s (6h)   ← ~7h 20m total window
 ```
 
 After `awe.webhook.max_attempts` attempts (default 6), the delivery is
@@ -540,9 +540,7 @@ Caller integrations can forward an end-user's JWT to
 `POST /tasks/{id}/decision` — that token's `aud` is the Caller's own
 client (e.g. `registry-staff-portal`), not an AWE client, and would
 otherwise be rejected. Signature + issuer are still enforced; only the
-audience pin is relaxed. See
-[Integration with Registry → the audience claim](integration-with-registry.md#the-audience-claim--current-decision-and-the-path-to-tighten-it)
-for the rationale and the path to re-enabling it. A dev mode
+audience pin is relaxed. A dev mode
 (`issuer=""`) skips signature verification for local development and is
 **not reachable in the shipped Helm chart**.
 
@@ -586,31 +584,30 @@ secret; the prior is marked `rotated`.
   `{"district": "D1"}` to pick approvers, don't also attach a full
   beneficiary record.
 
-## Notifications (email, SMS, in-app, …)
+## Notifications
 
-**Sending notifications to approvers is the Caller's responsibility,
-not AWE's.** This is the same "mechanism, not policy" stance applied to
-SLA, post-approval business logic, and escalation. AWE provides the
-trigger by firing a `stage_started` webhook with the resolved assignee
-list; the Caller decides what channel(s) to use and what the message
-looks like.
+**AWE notifies staff. The Caller notifies everyone else.**
 
-Why notifications belong in the Caller:
+| Who is notified | Sent by | How |
+| --- | --- | --- |
+| Approvers and requesters (staff) | AWE, from version 1.2.3 | In-app and email, through [Novu](../notifications/README.md) |
+| Registrants and beneficiaries | The Caller | Its webhook handler, when the request ends |
 
-| Concern                             | Why the Caller, not AWE                                                                |
-| ----------------------------------- | -------------------------------------------------------------------------------------- |
-| Approver's email / phone            | Caller already has verified contact info per user; AWE only knows the Keycloak `sub`   |
-| Channel choice                      | Email vs SMS vs in-app vs push depends on tenant config and user preference            |
-| Message branding / localisation     | Different modules, environments, languages all want different copy                     |
-| Deep links                          | Notifications should link to the Caller's own UI for the artifact, not to AWE          |
-| Throttling / consolidation          | "5 approvals waiting" digest emails are a Caller policy decision                       |
+AWE sends a notification when:
 
-A minimal SMTP notifier scaffold ships in
-[`src/awe/services/notifier.py`](https://github.com/OpenG2P/awe/blob/develop/src/awe/services/notifier.py)
-and is `enabled: false` by default. It exists only as a low-effort
-fallback for trial deployments without a Caller-side notification
-pipeline. Production deployments should leave it disabled and let the
-Caller's webhook handler drive notifications.
+* a stage starts or is escalated
+* an approver's task is closed because enough others have already decided
+* a task is reassigned or expires
+* a request is approved, rejected or cancelled
+
+Points to know:
+
+* **Message text and channels** are set in the Novu workflow templates, not in AWE.
+* **To turn off one notification,** remove its event from `global.notificationWorkflows`. To turn off all, set `global.notificationEnabled` to `false`. See [Deployment](deployment.md#notifications).
+* **A failed notification never blocks an approval.** It is logged, and the approval continues.
+* **Webhooks are separate.** AWE still sends its webhook events to the Caller. A Caller that also messages approvers from its webhook handler would notify them twice.
+
+The payloads are in [Workflows and payloads](../notifications/workflows-and-payloads.md#awe-events).
 
 ## Caller integration surface
 
@@ -645,12 +642,8 @@ prioritised.
 | Area                    | What's missing                                                                                                                                                                                  | Workaround for now                                                                          |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | **Webhook signing**     | No API or UI to provision / rotate `callback_secret` rows. The signing code reads them, but operators have no way to insert one.                                                                | For trial / internal mesh, leave the `callback_url` set without a `callback_secret_id`; deliveries go unsigned. Acceptable on a trusted network; not for production. |
-| **Auto-escalation on SLA** | AWE marks tasks `expired` and fires a webhook, but doesn't auto-reassign or re-route. Caller decides response.                                                                                | Caller's webhook handler invokes `/v1/awe/requests/{id}/cancel` or creates a new request.   |
-| **Parallel stages**     | Strictly sequential staging in v1. No BPMN-style gateways.                                                                                                                                      | Model parallel reviewers as multiple rules within a single stage in `all` mode.             |
-| **Delegation / OOO**    | No "delegate to substitute when primary is away" support.                                                                                                                                       | Adjust the policy or add the substitute as an additional rule.                              |
 | **Cross-module unified inbox** | Each Caller surfaces its own inbox in its own frontend, so an approver acting across modules sees them separately.                                                                                                                | Approver UIs in each Caller surface their own inbox via proxied `/v1/awe/tasks?assignee=me`. |
 | **Attachments**         | Only `attachments_ref` URL stored; no upload/download.                                                                                                                                          | Files live in the Caller's storage; AWE just records the URL.                               |
-| **Notification channels in AWE** | SMTP scaffold exists but is `enabled: false`; no SMS / push / in-app.                                                                                                                  | Notifications are the Caller's responsibility — see Notifications section.                  |
 | **`expected_context_keys`** | No schema validation on the `context` blob sent in `POST /requests`.                                                                                                                      | Out-of-band coordination between policy author and Caller — see "Who decides what context to send?" |
 | **Retire idempotency keys** | `idempotency_key` rows kept forever in v1; no TTL sweeper.                                                                                                                                  | Storage is negligible; sweep manually if needed.                                            |
 | **Postman collection**  | Audit Manager ships one; AWE doesn't yet.                                                                                                                                                       | Hit the live Swagger UI at `/v1/awe/docs` for ad-hoc exploration.                           |
@@ -702,16 +695,14 @@ simple and lets the Caller render the artifact alongside the task.
 
 **What if SLA fires and a task expires — what does AWE do?** Marks the
 task `expired`, appends a `task_expired` event, and fires a webhook to
-the Caller. AWE itself does **not** auto-reject, auto-reassign, or
-escalate — that's domain policy and lives in the Caller (cancel,
-notify, reassign, etc.).
+the Caller. What happens next depends on the stage's `on_breach` setting:
+nothing further (the default), escalate, approve or reject. See
+[SLA and escalation](#sla-and-escalation).
 
-**Does AWE send approver notifications (email / SMS / push)?** No, by
-design — that's the Caller's job. AWE fires `stage_started` with the
-resolved assignee list; the Caller's webhook handler picks the channel,
-template, and contact lookup. A disabled SMTP scaffold lives in
-`src/awe/services/notifier.py` for low-effort fallbacks but is not the
-recommended path for production.
+**Does AWE send approver notifications (email / SMS / push)?** Yes, in-app
+and email, through Novu, from version 1.2.3. AWE notifies approvers and
+requesters. The Caller notifies registrants. See
+[Notifications](#notifications).
 
 **How does the Caller know what `context` keys to send?** Out-of-band —
 AWE doesn't mediate it. If the active policy only uses `user` / `role` /
@@ -751,10 +742,10 @@ and renders the artifact alongside. Each Caller surfaces its own inbox,
 so an approver working across modules sees them separately regardless of
 whether AWE is deployed shared or per-module.
 
-**How do I support parallel approvals (e.g. two stages in parallel)?** v1
-is strictly sequential. You can approximate parallelism by modeling both
-reviewers as rules within a single stage in `all` mode — they'll both
-get tasks concurrently and both must approve to complete the stage.
+**How do I support parallel approvals (e.g. two stages in parallel)?** Give
+the stages the same `parallel_group`. They start together, and the next
+group starts only when all of them are approved. See
+[Parallel stages](#parallel-stages).
 
 **What happens if Keycloak is down during stage resolution?** `role` /
 `group` lookups fail, the stage does not start, the request stays in

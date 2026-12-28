@@ -40,11 +40,12 @@ Dockerfiles, a values overlay over the platform chart, and a handful of tests.
 Everything else is inherited. If you find yourself copying platform code,
 templates or CI into your repository, stop — that is the pre-1.0 model.
 
-The platform also ships a **reference extension**
-(`registry-platform/reference-extension`), which is both the thing you copy to
-start and the thing that keeps running if `REGISTRY_EXTENSION_MODULE` is unset.
-It is a working registry in its own right, so it is the fastest way to see any
-convention in context.
+To start, copy the
+[Farmer Registry, `develop` branch](https://github.com/OpenG2P/farmer-registry/tree/develop).
+It is the most current and complete extension, so it is also the best place to see
+any convention in context. The platform's own `reference-extension` only keeps the
+platform images runnable when `REGISTRY_EXTENSION_MODULE` is unset; do not start
+from it.
 
 ## Base ORM models
 

@@ -18,7 +18,7 @@ Each consuming application is assigned an **ID type** (e.g., `farmer`, `househol
 ### Adding an ID type
 
 1. Add the new ID type to the configuration (YAML config or Helm values).
-2. Restart the pods. On Kubernetes, see [Upgrade](deployment.md#upgrade).
+2. Restart the service. On Kubernetes, `helm upgrade` does this. See [Upgrade](deployment.md#upgrade).
 3. The service auto-creates the database table and fills the initial pool.
 4. Existing ID type tables and their data are fully preserved.
 
@@ -162,15 +162,18 @@ id_generator:
 
 The service reads these settings from the YAML file named by `CONFIG_PATH`. On Kubernetes, the Helm chart creates that file from `idGenerator.appConfig`.
 
-An environment variable can supply a setting that is **not** in the file, with `__` between the levels:
+Environment variables override the file. The name starts with `ID_GENERATOR__`, with `__` between the levels:
 
 ```bash
-ID_GENERATOR__MAX_ISSUE_BATCH_SIZE=500
+ID_GENERATOR__POOL_MIN_THRESHOLD=5000
+ID_GENERATOR__NOT_START_WITH='["0"]'
 ID_GENERATOR__ID_TYPES__NATIONAL_ID__ID_LENGTH=12
 ```
 
-{% hint style="warning" %}
-If a setting is in the file, the value in the file is used and the environment variable is ignored.
+ID types set this way are added to those in the file. To remove an ID type, remove it from the file.
+
+{% hint style="info" %}
+In versions up to 1.1.3, a setting in the file is used even if the environment variable is set.
 {% endhint %}
 
 ## Database schema

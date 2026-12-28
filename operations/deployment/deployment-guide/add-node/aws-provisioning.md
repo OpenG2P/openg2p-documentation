@@ -8,7 +8,7 @@ description: >-
 
 The bundled AWS add-node provisioner is a separate, optional step that creates **one** Ubuntu 24.04 LTS EC2 instance in an existing VPC / security group, then writes `provision-output.yaml` for the [Add Node](README.md) join workflow. Lives at `automation/add-node/aws/`.
 
-Use it if you need a new EC2 instance. If you already have a VM (on-prem, another cloud, manually created EC2), skip this page and go straight to [Add Node → Step 1](README.md#step-1-gather-cluster-details-from-the-control-plane).
+Use it if you need a new EC2 instance. If you already have a VM (on-prem, another cloud, manually created EC2), skip this page and go straight to [Add Node → Step 1](README.md#step-1-gather-cluster-details-from-a-control-plane).
 
 {% hint style="info" %}
 **Add-node flow:** (optional) **AWS provision** (this page) → [Join cluster](README.md) (on the new node) → verify with `kubectl`

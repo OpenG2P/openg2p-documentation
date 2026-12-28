@@ -306,67 +306,67 @@ Reads and the draft workflow for datasets. Every write that edits a draft opens 
 | `POST /catalogue/reject_draft`        | `referenceData:publish` | Reject the submitted draft (permission mode) |
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_lists" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_list" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_list_values" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_list_value" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_list_versions" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_list_diff" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/create_list" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/update_list" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/create_list_draft" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/update_list_draft" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/upsert_draft_values" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/retire_draft_values" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/discard_draft" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/submit_draft" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/approve_draft" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/reject_draft" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 ### Geography
@@ -398,87 +398,87 @@ The geography is versioned as one dataset: levels, units (`unit_id` is the P-cod
 | `POST /catalogue/discard_geo_draft`     | `geo:edit`    | Discard the geography draft                               |
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_geo_versions" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_geo_levels" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_geo_units" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_geo_unit" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_geo_changes" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_geo_crosswalk" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_geo_boundary" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_geo_settings" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/create_geo_draft" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/update_geo_draft" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/update_geo_settings" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/upsert_draft_levels" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/upsert_draft_units" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/retire_draft_units" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/record_geo_change" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/delete_geo_change" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/upload_draft_boundary" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/submit_geo_draft" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/approve_geo_draft" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/reject_geo_draft" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/discard_geo_draft" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 ### Releases
@@ -495,27 +495,27 @@ These are **catalogue releases**, not the publishing of a dataset. A release pin
 | `POST /catalogue/delete_release`      | `referenceData:delete`  | Delete a draft release                       |
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_releases" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_release" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/create_release" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/set_release_members" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/publish_release" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/delete_release" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 ### Change feed and configuration
@@ -542,11 +542,11 @@ When a WebSub hub is configured, MDS also publishes to these topics (prefix `ope
 | `POST /catalogue/get_catalogue_config` | Authenticated | How this catalogue is configured |
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_changes" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/get_catalogue_config" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 ### AWE approvals
@@ -564,11 +564,11 @@ AWE's refusals come back as `G2P-CAT-400`, `-403`, `-404` or `-409` (from AWE's 
 | `POST /catalogue/awe/submit_task_decision`   | Authenticated | Submit an AWE task decision for a catalogue draft |
 
 {% openapi-operation spec="master-data-api" path="/catalogue/awe/list_tasks_for_request" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/catalogue/awe/submit_task_decision" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 ### Original endpoints
@@ -609,67 +609,67 @@ The `/attributes` and `/geo` endpoints serve existing consumers (the registry st
 | `POST /geo/delete_geo_level_value`        | `geo:delete`           | Retire a geography unit (in the draft)                 |
 
 {% openapi-operation spec="master-data-api" path="/attributes/get_all_attributes" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/attributes/get_attribute_values" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/attributes/add_attribute" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/attributes/update_attribute" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/attributes/delete_attribute" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/attributes/add_attribute_value" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/attributes/update_attribute_value" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/attributes/delete_attribute_value" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/geo/get_all_geo_levels" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/geo/get_geo_level_values" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/geo/add_geo_level" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/geo/update_geo_level" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/geo/delete_geo_level" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/geo/add_geo_level_value" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/geo/update_geo_level_value" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/geo/delete_geo_level_value" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 ### Sample people (testing and demos only)
@@ -686,11 +686,11 @@ Any authenticated caller. Paged (1000 per page by default). Empty unless the dep
 | `POST /samples/get_households`  | Authenticated | Sample households (testing and demos only) |
 
 {% openapi-operation spec="master-data-api" path="/samples/get_individuals" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/samples/get_households" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 ## Public API
@@ -736,63 +736,63 @@ Downloads are named like `CROP_COMMODITY-v4.csv`, `geography-v2-woreda.csv` and 
 | `GET /public/releases/{code}`                             | None (anonymous) | One published release           |
 
 {% openapi-operation spec="master-data-api" path="/public/catalog" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/public/datasets" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/public/datasets/{code}" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/public/datasets/{code}/entries" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/public/datasets/{code}/entries/{entry_code}" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/public/datasets/{code}/download.csv" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/public/datasets/{code}/download.json" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/public/datasets/{code}/skos" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/public/geography" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/public/geography/levels" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/public/geography/units" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/public/geography/levels/{level}/units.csv" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/public/geography/levels/{level}/boundaries.geojson" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/public/releases" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 {% openapi-operation spec="master-data-api" path="/public/releases/{code}" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 ## Service endpoints
@@ -813,7 +813,7 @@ In `awe` approval mode, AWE posts its decision here (`POST /catalogue/awe/callba
 See [Change control: AWE](change-control.md#awe-through-the-approval-workflow-engine).
 
 {% openapi-operation spec="master-data-api" path="/catalogue/awe/callback" method="post" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}
 
 ### Health
@@ -821,5 +821,5 @@ See [Change control: AWE](change-control.md#awe-through-the-approval-workflow-en
 `GET /ping` answers `pong` while the service is up. No token, no envelope.
 
 {% openapi-operation spec="master-data-api" path="/ping" method="get" %}
-[Broken link](/broken/openapi/master-data-api)
+[OpenAPI master-data-api](https://raw.githubusercontent.com/OpenG2P/master-data-service/develop/docs/openapi/openapi-master-data.json)
 {% endopenapi-operation %}

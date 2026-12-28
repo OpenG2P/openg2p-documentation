@@ -12,7 +12,11 @@ The images, the single Helm chart, a domain registry's chart and the hostnames a
 
 `registry-platform` bundles a **reference extension** — a minimal but real registry with an **Individual** register and a **Household** register (borrowed, trimmed, from the National Social Registry model). It lives at `registry-platform/reference-extension`.
 
-Because the reference extension is baked into the images, the platform **runs as-is**: `helm install openg2p-registry` (no overlay) brings up a working registry, seeds it, and passes its own sanity suite. This makes the platform demoable, CI-testable, and a copy-ready example — not an empty scaffold.
+Because the reference extension is baked into the images, the platform **runs as-is**: `helm install openg2p-registry` (no overlay) brings up a working registry, seeds it, and passes its own sanity suite. This makes the platform demoable and CI-testable on its own.
+
+{% hint style="info" %}
+**Do not copy it to build your own registry.** Copy the [Farmer Registry, `develop` branch](https://github.com/OpenG2P/farmer-registry/tree/develop), which is more complete and kept more current. See [Building a Registry](../developer-zone/building-a-registry/README.md).
+{% endhint %}
 
 ## How the domain model is selected — `REGISTRY_EXTENSION_MODULE`
 

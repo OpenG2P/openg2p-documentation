@@ -96,14 +96,14 @@ Candidates, by dataset:
 | Pests, diseases, infestation (`INFESTATION_AGENT`, `INFESTATION_TYPE`, `CROP_DAMAGE_CAUSE`, `PEST_CONTROL_ACTION`) | [EPPO codes](https://gd.eppo.int/) (EPPO); [IPPC glossary](https://www.ippc.int/en/publications/622/) (IPPC / FAO); AGROVOC |
 | Seed varieties and sources (`SEED_VARIETY`, `SEED_TYPE`, `SEED_SOURCE`) | [WIEWS](https://www.fao.org/wiews/en/) (FAO); [Crop Ontology](https://cropontology.org/) (CGIAR); national variety release lists |
 | Livestock types and breeds (`LIVESTOCK_TYPE`, `LIVESTOCK_BREED`) | [DAD-IS](https://www.fao.org/dad-is/en/) (FAO); AGROVOC |
-| Soil and land (`SOIL_FERTILITY`) | [World Reference Base for Soil Resources](https://www.fao.org/soils-portal/data-hub/soil-classification/world-reference-base/en/) (FAO / IUSS); [LCCS](https://www.fao.org/4/x0596e/x0596e00.htm) / [ISO 19144](https://www.iso.org/standard/32562.html) land cover (FAO / ISO) |
+| Soil and land (`SOIL_FERTILITY`) | [World Reference Base for Soil Resources](https://wrb.isric.org/) (FAO / IUSS); [LCCS](https://www.fao.org/4/x0596e/x0596e00.htm) / [ISO 19144](https://www.iso.org/standard/32562.html) land cover (FAO / ISO) |
 | Agro-ecological zones (`AGRO_ECOLOGICAL_ZONE`) | [GAEZ](https://gaez.fao.org/) (FAO / IIASA), alongside Ethiopia's traditional zones (Bereha, Kolla, Weyna Dega, Dega, Wurch) |
 | Irrigation, water, land preparation, sowing, cropping system, means of acquisition (`IRRIGATION_*`, `WATER_SOURCE`, `LAND_PREPARATION_METHOD`, `SOWING_METHOD`, `CROPPING_SYSTEM`, `MEANS_OF_ACQUISITION`) | [World Census of Agriculture 2020](https://www.fao.org/world-census-agriculture/en/) concepts and classifications (FAO); AGROVOC |
 | Fertilizer and machinery (`FERTILIZER_TYPE`, `FARM_MACHINERY`) | [ADAPT](https://adaptframework.org/) (AgGateway); [ISO 11783 (ISOBUS)](https://www.iso.org/standard/57556.html); FAO fertilizer classes ([FAOSTAT fertilizers by product](https://www.fao.org/faostat/en/#data/RFB)) |
 | Farm activities and income (`SOURCE_OF_INCOME`) | [ISIC Rev.4](https://unstats.un.org/unsd/classifications/Econ/isic) (UN) |
 | Crop condition (`CROP_CONDITION`) | AGROVOC; national crop assessment scales (e.g. Ethiopian Statistics Service crop surveys) |
 | Units and geography | [UCUM](https://ucum.org/); [OCHA P-codes](https://humanitarian.atlassian.net/wiki/spaces/imtoolbox/pages/222265609/P-codes) (already used); [UN M49](https://unstats.un.org/unsd/methodology/m49/) (ISO 3166 country codes are already used) |
-| Cross-cutting | [AgroPortal](https://agroportal.lirmm.fr/) (ontology repository); [GODAN](https://www.godan.info/); [OGC agriculture work](https://www.ogc.org/topics/agriculture/) |
+| Cross-cutting | [AgroPortal](https://agroportal.eu/) (ontology repository); [GODAN](https://www.godan.info/); [OGC agriculture work](https://www.ogc.org/topics/agriculture/) |
 
 For each dataset, the evaluation should record:
 

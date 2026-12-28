@@ -1,6 +1,6 @@
 ---
 description: >-
-  List of all 56 test cases for the ID Generator service, by category.
+  List of all 59 test cases for the ID Generator service, by category.
 ---
 
 # Test Cases
@@ -22,6 +22,16 @@ File: `test_pool_exhaustion.py`. Marker: `unit`. These run the pool code with an
 | UNT-005 | `test_no_candidate_found_is_temporary` | When a request finds no valid candidate, the failure is temporary |
 | UNT-006 | `test_impossible_filters_end` | When the filters allow no ID, startup finishes and the space is reported exhausted |
 | UNT-007 | `test_generate_batch_limits` | Batch generation stops at its limits and counts repeats correctly |
+
+## Unit: configuration
+
+File: `test_config.py`. Marker: `unit`. These need no running service.
+
+| ID | Test | What it checks |
+| --- | --- | --- |
+| UNT-008 | `test_file_used_without_environment` | Settings come from the config file, and defaults fill the rest |
+| UNT-009 | `test_environment_overrides_file` | An environment variable replaces the value in the file and leaves other settings alone |
+| UNT-010 | `test_environment_changes_and_adds_id_types` | Environment variables can change an ID type in the file and add new ones |
 
 ## API contract
 

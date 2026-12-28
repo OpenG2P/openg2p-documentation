@@ -10,15 +10,15 @@ description: >-
 
 Most tests are **API-level integration tests** executed against a running instance of the ID Generator service. The service can be local (`http://localhost:8000`) or a remote deployment.
 
-These exercise the real service end-to-end through its HTTP API, without mocking. A small set of **unit tests** covers exhaustion detection and needs no running service.
+These exercise the real service end-to-end through its HTTP API, without mocking. A small set of **unit tests** covers exhaustion detection and configuration, and needs no running service.
 
 ## Test categories
 
-Tests are organized into 6 categories:
+Tests are organized into 6 categories, which run in this order:
 
 | Phase | Category       | Marker          | Description                                                |
 | ----- | -------------- | --------------- | ---------------------------------------------------------- |
-| 0     | Unit           | `unit`          | Exhaustion detection logic; needs no running service       |
+| 0     | Unit           | `unit`          | Exhaustion detection and configuration; no running service |
 | 1     | API Contract   | `api_contract`  | Response envelope, HTTP status codes, error codes, OpenAPI |
 | 2     | Filters        | `filters`       | Validate API correctly accepts/rejects IDs per filter rules|
 | 3     | Exhaustive     | `exhaustive`    | Drain all IDs from small ID types, verify uniqueness       |
@@ -27,7 +27,7 @@ Tests are organized into 6 categories:
 
 ## Test cases
 
-For all 56 tests and what each one checks, see [Test Cases](test-cases.md).
+For all 59 tests and what each one checks, see [Test Cases](test-cases.md).
 
 ## Running tests
 
@@ -46,9 +46,7 @@ cd tests
 pytest -m "(api_contract or filters) and not slow" --base-url=http://localhost:8000 -v
 
 # All tests, with an HTML report
-pytest test_pool_exhaustion.py test_api_contract.py test_exhaustive.py \
-  test_exhaustion.py test_filters.py test_performance.py \
-  --base-url=http://localhost:8000 --html=report.html --self-contained-html -v
+pytest --base-url=http://localhost:8000 --html=report.html --self-contained-html -v
 
 # Against a remote service
 pytest -m "(api_contract or filters) and not slow" --base-url=https://idgen.staging.example.com -v
@@ -59,8 +57,8 @@ pytest -m api_contract --base-url=http://localhost:8000 -v
 pytest -m "filters and not slow" --base-url=http://localhost:8000 -v
 pytest -m performance --base-url=http://localhost:8000 -v
 
-# Exhaustive and exhaustion tests must run together, in this order
-pytest test_exhaustive.py test_exhaustion.py --base-url=http://localhost:8000 -v
+# Exhaustion tests need the exhaustive tests to run first, so run both together
+pytest -m "exhaustive or exhaustion" --base-url=http://localhost:8000 -v
 
 # One test
 pytest -k test_version_endpoint --base-url=http://localhost:8000 -v
@@ -69,7 +67,7 @@ pytest -k test_version_endpoint --base-url=http://localhost:8000 -v
 Run all commands from the `tests/` folder. Instead of `--base-url`, you can set the `IDGEN_BASE_URL` environment variable. The default is `http://localhost:8000`.
 
 {% hint style="info" %}
-List the test files in the order shown when you run all tests. By default, pytest runs the exhaustion tests before the exhaustive tests, and they fail.
+The `pytest-order` package puts the tests in the right order. If you installed the test requirements before it was added, install them again.
 {% endhint %}
 
 {% hint style="warning" %}
@@ -139,5 +137,5 @@ The test report includes:
 | HTTP Client       | httpx (async)     | BSD-3-Clause |
 | Async support     | pytest-asyncio    | Apache 2.0   |
 | Reporting         | pytest-html       | MPL 2.0      |
-| Test ordering     | pytest-ordering   | MIT          |
+| Test ordering     | pytest-order      | MIT          |
 | Report metadata   | pytest-metadata   | MPL 2.0      |

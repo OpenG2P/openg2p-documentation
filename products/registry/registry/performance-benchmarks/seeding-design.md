@@ -3,8 +3,8 @@
 Read-path latency (search, dedup, history) is **highly sensitive to table size**.
 The DB is seeded to the target volume — and warmed — **before** the app-tier
 benchmark, not after. This document is the design rationale for the bulk
-generator at [`../seeding/`](../seeding/); for the install/run commands, see
-[`../seeding/README.md`](../seeding/README.md).
+generator at [`../seeding/`](https://github.com/OpenG2P/farmer-registry/tree/develop/performance-testing/seeding); for the install/run commands, see
+[`../seeding/README.md`](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/seeding/README.md).
 
 ## Target data volumes (Volume-Tier)
 
@@ -224,8 +224,8 @@ needed — gp3 IOPS remains a separate ceiling regardless of disk size.
 ### Measured sizes
 
 Row counts and table/index sizes from `psql`, captured per tier in
-[`../seeding/primary-volume/`](../seeding/primary-volume/) and
-[`../seeding/stretch-volume/`](../seeding/stretch-volume/)
+[`../seeding/primary-volume/`](https://github.com/OpenG2P/farmer-registry/tree/develop/performance-testing/seeding/primary-volume) and
+[`../seeding/stretch-volume/`](https://github.com/OpenG2P/farmer-registry/tree/develop/performance-testing/seeding/stretch-volume)
 (`table_sizes.txt`, `index_sizes.txt`):
 
 | Volume-Tier | Farmer rows | Total rows (all tables) | Table size | Index size | Total DB size |

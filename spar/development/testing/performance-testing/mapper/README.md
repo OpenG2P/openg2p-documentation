@@ -19,7 +19,7 @@ The configuration that yielded maximum throughput at 100% utilization (either CP
 
 ## Test setup
 
-Testing was conducted on [V4 deployment architecture](../../../../../deployment/#deployment-architecture-v4) with 2 nodes. The underlying machines specifications (TBD).
+Testing was conducted on the V4 deployment architecture with 2 nodes. The underlying machines specifications (TBD).
 
 ### POD configurations
 

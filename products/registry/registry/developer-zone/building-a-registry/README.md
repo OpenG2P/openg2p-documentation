@@ -95,12 +95,13 @@ rather than do something, they link here — read these when you want the *why*:
 
 ## Worked examples
 
-Complete registries built exactly this way. When a phase says "see how a real
-registry does this", it means these:
+**Use the [Farmer Registry, `develop` branch](https://github.com/OpenG2P/farmer-registry/tree/develop) as your reference.** It is
+kept up to date with the platform and uses most of its features. The others are
+useful for a different shape of domain:
 
 | | Shape | |
 |---|---|---|
-| [**Farmer Registry**](../../../farmer-registry/README.md) | Two registers | Farmer + Household, with land, crop, livestock and cooperative sub-registers. [Source](https://github.com/OpenG2P/farmer-registry) |
+| [**Farmer Registry**](../../../farmer-registry/README.md) | Two registers | **Start here.** Farmer + Household, with land, farm inputs, livestock, disability and membership sub-registers. [Source](https://github.com/OpenG2P/farmer-registry/tree/develop) |
 | [**National Social Registry**](../../../national-social-registry/README.md) | Two registers | Individual + Household, with the socio-economic sub-registers used for targeting. [Source](https://github.com/OpenG2P/national-social-registry) |
 | [**Disability Registry**](../../../disability-registry/README.md) | **One register** | A single `PersonWithDisability` register with eight sub-registers and no group register — the example to follow if your domain has one subject. Built to the SPDCI Disability Registry data objects. [Source](https://github.com/OpenG2P/disability-registry) |
 

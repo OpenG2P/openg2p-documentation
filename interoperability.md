@@ -8,7 +8,7 @@ At the very onset OpenG2P team has been cognizant of the importance of working w
 
 | Open Standard                                                                                                   | Application                                                                                                          |
 | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| [G2P Connect ID Mapper APIs](https://g2p-connect.github.io/specs/release/html/mapper_core_api_v1.0.0.html)      | [SPAR](https://github.com/OpenG2P/openg2p-documentation/blob/latest/social-payments-account-registry-spar/README.md) |
+| [G2P Connect ID Mapper APIs](https://g2p-connect.github.io/specs/release/html/mapper_core_api_v1.0.0.html)      | [SPAR](spar/README.md) |
 | [G2P Connect Disbursement APIs](https://g2p-connect.github.io/specs/release/html/disburse_core_api_v1.0.0.html) | [G2P Bridge](g2p-bridge/), [PBMS](pbms/)                                                                             |
 | [G2P Connect Registry APIs](https://g2p-connect.github.io/specs/release/html/registry_core_api_v1.0.0.html)     | [PBMS](pbms/), [Social Registry](products/registry/registry/_archive/social-registry/)                               |
 | [Verifiable Credentials](https://www.w3.org/TR/vc-data-model/)                                                  | [e-Voucher](products/pbms/_archive/previous-generation/functionality/disbursement-cycles/e-voucher.md) and e-Card    |

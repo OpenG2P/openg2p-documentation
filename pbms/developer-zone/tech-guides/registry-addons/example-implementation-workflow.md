@@ -8,7 +8,7 @@ Once the registry views are defined in the registry database, we can use that de
 It is important that these models be defined as custom views in the registry database so that PBMS can use them for lookups, query and other purposes. Since they are custom views, they do not expose the underlying model name(s) from the registry database.
 {% endhint %}
 
-Hereafter, we'll go over the implementation of the `farmer` and `households` registries in [odoo/extensions](https://github.com/OpenG2P/pbms/tree/develop/odoo/extensions).
+Hereafter, we'll go over the implementation of the `farmer` and `households` registries in [odoo](https://github.com/OpenG2P/pbms-connectors/tree/develop/odoo).
 
 ## Defining Registry Models (`/models`)
 
@@ -192,10 +192,10 @@ Update your model info within the `<xpath>` groups. Use the correct `target_regi
 Inside the static folder, we have:
 
 * `/src/css` to add any custom styles.
-* `/src/js` to define and use Owl Components, such as the [`G2PBeneficiariesComponent`](https://github.com/OpenG2P/pbms/blob/develop/odoo/extensions/g2p_registry_addon/static/src/js/beneficiaries_widget.js) for custom logic related to the beneficiaries search functionality.
-* `/src/xml` to define registry specific views, such as the [`g2p_beneficiaries_info_tpl`](https://github.com/OpenG2P/pbms/blob/develop/odoo/extensions/g2p_registry_addon/static/src/xml/g2p_beneficiaries_info_tpl.xml) for custom beneficiary search views.
+* `/src/js` to define and use Owl Components, such as the [`G2PBeneficiariesComponent`](https://github.com/OpenG2P/pbms-connectors/blob/develop/odoo/g2p_registry_addon/static/src/js/beneficiaries_widget.js) for custom logic related to the beneficiaries search functionality.
+* `/src/xml` to define registry specific views, such as the [`g2p_beneficiaries_info_tpl`](https://github.com/OpenG2P/pbms-connectors/blob/develop/odoo/g2p_registry_addon/static/src/xml/g2p_beneficiaries_info_tpl.xml) for custom beneficiary search views.
 
-During custom implementation, based on the models the only necessary changes to be done in the `/static` folder is updating the table [head](https://github.com/OpenG2P/pbms/blob/develop/odoo/extensions/g2p_registry_addon/static/src/xml/g2p_beneficiaries_info_tpl.xml#L30) and [data](https://github.com/OpenG2P/pbms/blob/develop/odoo/extensions/g2p_registry_addon/static/src/xml/g2p_beneficiaries_info_tpl.xml#L57) fields in the beneficiaries info template based on the [response structure](../registry-connectors/example-implementation-workflow.md) set during registry connector setup.
+During custom implementation, based on the models the only necessary changes to be done in the `/static` folder is updating the table [head](https://github.com/OpenG2P/pbms-connectors/blob/develop/odoo/g2p_registry_addon/static/src/xml/g2p_beneficiaries_info_tpl.xml#L48) and [data](https://github.com/OpenG2P/pbms-connectors/blob/develop/odoo/g2p_registry_addon/static/src/xml/g2p_beneficiaries_info_tpl.xml#L104) fields in the beneficiaries info template based on the [response structure](../registry-connectors/example-implementation-workflow.md) set during registry connector setup.
 
 {% hint style="info" %}
 Custom looking views for Eligibility and Entitlement Summary view screens are not registry specific and are explained in [Summary View](../summary-view/)
@@ -203,6 +203,6 @@ Custom looking views for Eligibility and Entitlement Summary view screens are no
 
 ***
 
-Once you’ve pushed your custom add-ons code to GitHub, you can move on to building a tailored Docker image for your setup. Simply follow the existing [Docker creation guide](../../pbms-docker.md#odoo) for **PBMS Odoo**, and update the path to point to your extensions package.
+Once you’ve pushed your custom add-ons code to GitHub, you can move on to building a tailored Docker image for your setup. Simply follow the existing [Docker creation guide](../../pbms-docker.md#building-the-images) for **PBMS Odoo**, and update the path to point to your extensions package.
 
 This ensures your deployment aligns with PBMS standards while giving you the flexibility to integrate new registries and custom logic cleanly.

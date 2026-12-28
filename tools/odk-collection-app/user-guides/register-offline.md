@@ -2,7 +2,7 @@
 
 ## Description
 
-This document provides details of the activities, the field agent performs, after a program form is configured in ODK Collect App in his/her mobile device, to collect registrants details in areas without internet connectivity . A field agent does the [offline registration](https://github.com/OpenG2P/openg2p-documentation/blob/1.2.1/secure-registry/registration-methods/offline-registration.md) using ODK Collect App. Registrant details are uploaded to ODK Central once the agent moves to an area with internet connectivity.
+This document provides details of the activities, the field agent performs, after a program form is configured in ODK Collect App in his/her mobile device, to collect registrants details in areas without internet connectivity . A field agent does the [offline registration](../../../products/registry/registry/_archive/social-registry/features/offline-assisted-registration/README.md) using ODK Collect App. Registrant details are uploaded to ODK Central once the agent moves to an area with internet connectivity.
 
 ## Prerequisites
 
