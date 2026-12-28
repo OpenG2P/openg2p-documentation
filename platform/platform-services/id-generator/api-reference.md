@@ -85,6 +85,37 @@ Issues a single AVAILABLE ID from the specified ID type pool and marks it as TAK
 | ID space permanently exhausted              | 410 Gone                | IDG-002    |
 | Unknown ID type                             | 404 Not Found           | IDG-003    |
 
+### Issue many IDs
+
+`POST /v1/idgenerator/{id_type}/ids?count=N`
+
+Issues `count` AVAILABLE IDs from the specified ID type pool and marks them as TAKEN. The request is all-or-nothing: if fewer than `count` IDs are free, none are issued. Available from version 1.1.3.
+
+`count` is a query parameter from 1 to `max_issue_batch_size` (default 1000). If it is omitted, 1 ID is issued. No request body required.
+
+**Success response (200 OK):**
+
+```json
+{
+  "id": "openg2p.idgenerator",
+  "version": "1.0",
+  "responsetime": "2026-03-27T10:00:00.000Z",
+  "response": {
+    "ids": ["5738201964", "2847193650"]
+  },
+  "errors": []
+}
+```
+
+**Error responses:**
+
+| Condition                                   | HTTP Status              | Error Code       |
+| ------------------------------------------- | ------------------------ | ---------------- |
+| `count` outside 1 to `max_issue_batch_size` | 400 Bad Request          | IDG-008          |
+| Unknown ID type                             | 404 Not Found            | IDG-003          |
+| `count` is not an integer                   | 422 Unprocessable Entity | Validation error |
+| Fewer than `count` IDs available            | 503 Service Unavailable  | IDG-007          |
+
 ### Validate ID
 
 `GET /v1/idgenerator/{id_type}/id/validate/{id}`
@@ -208,10 +239,11 @@ Returns the active service configuration — configured ID types, ID lengths, an
 | Status                   | Meaning                       | When used                                                |
 | ------------------------ | ----------------------------- | -------------------------------------------------------- |
 | 200 OK                   | Request succeeded              | Successful issue, validate, health, version, config      |
+| 400 Bad Request          | Invalid request value          | `count` out of range when issuing many IDs (IDG-008)     |
 | 404 Not Found            | Resource not found             | Unknown ID type (IDG-003)                                |
 | 410 Gone                 | Resource permanently gone      | ID space exhausted (IDG-002)                             |
 | 422 Unprocessable Entity | Validation error               | Invalid path parameter format                            |
-| 503 Service Unavailable  | Temporarily unavailable        | Pool empty (IDG-001), health check failing (IDG-005/006) |
+| 503 Service Unavailable  | Temporarily unavailable        | Pool empty (IDG-001), too few IDs for a batch (IDG-007), health check failing (IDG-005/006) |
 
 ## Error codes
 
@@ -223,3 +255,5 @@ Returns the active service configuration — configured ID types, ID lengths, an
 | IDG-004 | —           | Invalid ID (returned in validate response body, not as HTTP error)   |
 | IDG-005 | 503         | Service not ready — startup not complete                             |
 | IDG-006 | 503         | Database health check failed                                         |
+| IDG-007 | 503         | Fewer IDs available than the requested `count` (none are issued)     |
+| IDG-008 | 400         | `count` is outside 1 to `max_issue_batch_size`                       |

@@ -47,9 +47,9 @@ Every generated ID must pass **all 10 filters**. These filter rules are inspired
 | 1  | **Length**                      | ID must be exactly the configured length for its ID type                    | Per-ID-type `id_length`            |
 | 2  | **Not-Start-With**             | ID must not begin with specified digits (e.g., 0, 1)                        | `not_start_with`                   |
 | 3  | **Sequence**                   | No ascending/descending sequences beyond limit (e.g., limit=3 → "123" rejected) | `sequence_limit`              |
-| 4  | **Repeating Digit**            | No same digit repeating within N positions (e.g., limit=2 → "11" rejected)  | `repeating_limit`                  |
-| 5  | **Repeating Block**            | No repeated digit blocks (e.g., limit=2 → "48xx48" rejected)               | `repeating_block_limit`            |
-| 6  | **Conjugative Even Digits**    | No N consecutive even digits (2,4,6,8) in a row                            | `conjugative_even_digits_limit`    |
+| 4  | **Repeating Digit**            | No same digit repeating within N positions (e.g., limit=2 → "11" rejected, "1x1" allowed)  | `repeating_limit`                  |
+| 5  | **Repeating Block**            | No digit block may occur again anywhere later in the ID (e.g., limit=2 → "4848" and "48xx48" rejected)               | `repeating_block_limit`            |
+| 6  | **Conjugative Even Digits**    | No N consecutive even digits (0,2,4,6,8) in a row                            | `conjugative_even_digits_limit`    |
 | 7  | **First = Last**               | First N digits must not equal last N digits                                 | `digits_group_limit`               |
 | 8  | **First = Reverse(Last)**      | First N digits must not equal reverse of last N digits                      | `reverse_digits_group_limit`       |
 | 9  | **Restricted Numbers**         | ID must not contain any blacklisted substrings                              | `restricted_numbers`               |
@@ -78,7 +78,7 @@ The service maintains a **pre-generated pool** of AVAILABLE IDs per ID type in P
 | `pool_min_threshold`           | Trigger replenishment when AVAILABLE count falls below   |
 | `pool_generation_batch_size`   | Number of IDs to generate per replenishment cycle        |
 | `pool_check_interval_seconds`  | How often to check pool levels (default: 30s)            |
-| `exhaustion_max_attempts`      | Random attempts before declaring space exhausted         |
+| `exhaustion_max_attempts`      | Valid IDs in a row that already exist before the space is declared exhausted (default: 1000) |
 
 * **Background replenishment** runs on every pod, coordinated via PostgreSQL advisory locks.
 * **No archive table** — at expected scale (up to 50M IDs per type), a single table with a status column is sufficient.
@@ -89,26 +89,39 @@ The service maintains a **pre-generated pool** of AVAILABLE IDs per ID type in P
 The effective ID space is significantly smaller than the raw numeric range due to filters:
 
 * **Raw space**: `8 × 10^(id_length - 2)` (first digit restricted to 2–9, last digit is checksum)
-* **After filters**: typically 15–60% of raw space, depending on ID length and filter parameters. An estimation of the effective space size after filters is available in the table below.
+* **After filters**: with the default settings, 37% of the raw space at 6 digits and only 1.8% at 16 digits. The longer the ID, the more likely it is to break a rule.
 
-### Estimated ID space by length (after filters)
+### ID space by length (after filters)
 
-These estimates were generated using [`scripts/space_estimator.py`](https://github.com/OpenG2P/id-generator/blob/main/scripts/space_estimator.py).
+| ID Length (digits) | Valid IDs           | Share of raw space |
+| ------------------ | ------------------- | ------------------ |
+| 6                  | 29,593              | 37%                |
+| 7                  | 231,359             | 29%                |
+| 8                  | 1,790,577           | 22%                |
+| 9                  | 13,682,178          | 17%                |
+| 10                 | 103,311,928         | 13%                |
+| 11                 | 770,424,368         | 9.6%               |
+| 12                 | 5,673,912,075       | 7.1%               |
+| 13                 | about 41.3 billion  | 5.2%               |
+| 14                 | about 296 billion   | 3.7%               |
+| 15                 | about 2.11 trillion | 2.6%               |
+| 16                 | about 14.7 trillion | 1.8%               |
 
-| ID Length (digits) | Estimated Valid IDs   |
-| ------------------ | --------------------- |
-| 6                  | 35,919                |
-| 7                  | 244,348               |
-| 8                  | 2,382,981             |
-| 9                  | 16,379,411            |
-| 10                 | 164,804,199           |
-| 11                 | 1,621,760,763         |
-| 12                 | 15,716,806,211        |
-| 13                 | 149,894,769,328       |
-| 14                 | 1,416,056,507,189     |
-| 15                 | 13,285,071,919,224    |
-| 16                 | 123,889,361,047,011   |
+These figures are for the default filter settings. Lengths 6 to 12 are exact counts. Lengths 13 to 16 are estimates from [`scripts/space-estimator.py`](https://github.com/OpenG2P/id-generator/blob/develop/scripts/space-estimator.py), accurate to within 0.5%.
 
+The script runs the service's own generator and filters with the settings in `config/default.yaml`. If you change a filter setting, run it again:
+
+```bash
+python scripts/space-estimator.py          # 6 to 16 digits
+python scripts/space-estimator.py 10 12    # chosen lengths
+```
+
+### How exhaustion is detected
+
+The space is declared exhausted when `exhaustion_max_attempts` valid IDs in a row (default 1000) turn out to exist already. Candidates rejected by the filters are not counted, because at long lengths most candidates are rejected even when the space is almost empty.
+
+* **Up to 7 digits**: every possible ID is checked before the space is declared exhausted, so no ID is left unissued.
+* **8 digits or more**: detection is statistical, so a small share of the space, up to about 1%, may be left unissued. Raise `exhaustion_max_attempts` to leave less.
 
 When the pool is empty **and** no more valid IDs can be generated:
 
@@ -130,8 +143,8 @@ id_generator:
   restricted_numbers: []
 
   # Pool management
-  pool_min_threshold: 1000
-  pool_generation_batch_size: 5000
+  pool_min_threshold: 10000
+  pool_generation_batch_size: 20000
   pool_check_interval_seconds: 30
   exhaustion_max_attempts: 1000
 

@@ -4,7 +4,7 @@ description: Install and run the OpenG2P MCP Server on Kubernetes
 
 # Deployment
 
-The MCP server is installed on Kubernetes with the Helm chart `openg2p-mcp-server`. It runs as one pod, without a database.
+The MCP server is installed on Kubernetes with the Helm chart `openg2p-mcp-server`. It runs as one pod, and adds more when busy. It needs no database.
 
 ## What runs
 
@@ -16,7 +16,7 @@ flowchart LR
         I["Init container<br/>copies the wiki, then exits"] --> M["MCP server"]
         M --> D[("/data<br/>logs and feedback")]
     end
-    CJ["Nightly CronJob"] -.->|"restarts the pod"| I
+    CJ["Nightly CronJob"] -.->|"replaces the pod"| I
 ```
 
 ### The two Docker images
@@ -34,14 +34,17 @@ They are separate so that a wiki update needs only a restart, not a new release 
 
 * **`keycloak-init`:** a job that creates the partner realm, the client and the role in Keycloak.
 * **Wiki refresh:** a nightly CronJob that restarts the server, so that it picks up the latest wiki.
-* **Storage:** a 2 GiB volume, mounted at `/data`, for call logs, gap reports and feedback.
+* **Autoscaling:** 1 pod normally, up to 3 when busy. See [Scaling and capacity](#scaling-and-capacity).
+* **Storage:** a 2 GiB volume, shared by all pods and mounted at `/data`, for call logs, gap reports and feedback.
 * **Istio VirtualService:** publishes the server on its hostname.
 
 ## Prerequisites
 
 * The [OpenG2P commons](../../../deployment/openg2p-commons-helm-chart.md), with Keycloak (`commons-keycloak`), in the **same namespace**.
 * Istio, with a gateway that serves the MCP hostname over HTTPS.
-* About 512 MiB of memory for the pod (limit 1.5 GiB).
+* For each pod, 0.5 CPU and 512 MiB of memory (limits: 1 CPU and 1.5 GiB).
+* A storage class that supports **ReadWriteMany**, such as NFS. Without one, turn autoscaling off, as described in the chart's `values.yaml`.
+* The Kubernetes metrics server, for autoscaling.
 * **DNS names for the MCP server and for Keycloak.** ChatGPT and Claude on the web connect from their providers' servers, so both names must be reachable **from the internet**. Claude Code runs on the user's computer, so it also works over a VPN.
 
 {% hint style="warning" %}
@@ -95,6 +98,8 @@ In **Rancher**, the chart is under **Apps** → **Charts** as *OpenG2P MCP Serve
 | `wiki.image.tag` | `develop` | Wiki version. `develop` follows the latest |
 | `wiki.autoRefresh.enabled` | `true` | Restart on a schedule to pick up the latest wiki |
 | `wiki.autoRefresh.schedule` | `0 2 * * *` | When to restart, in the cluster's time zone (usually UTC) |
+| `autoscaling.enabled` | `true` | Add pods when CPU use is high, and remove them when it drops |
+| `autoscaling.minReplicas`, `autoscaling.maxReplicas` | `1`, `3` | Fewest and most pods |
 | `envVars.MCP_LIMIT_PER_MINUTE` | `30` | Calls per user per minute |
 | `envVars.MCP_LIMIT_PER_DAY` | `1000` | Calls per user per day |
 | `envVars.MCP_TENANT_LIMITS` | `{}` | Other limits for named organisations, as JSON |
@@ -162,7 +167,7 @@ Nothing to do: the nightly restart picks up the latest published wiki. To get it
 kubectl -n <namespace> rollout restart deployment/mcp-server
 ```
 
-The server is unavailable for a short time while it restarts.
+The new pod starts before the old one stops, so users are not interrupted.
 
 To stay on a **fixed wiki version**, set `wiki.image.tag` to a [published version](https://hub.docker.com/r/openg2p/openg2p-wiki-content/tags), and `wiki.autoRefresh.enabled` to `false`.
 
@@ -178,18 +183,34 @@ helm upgrade mcp-server openg2p/openg2p-mcp-server --version <new-version> -n <n
 
 The data in `/data` is kept. If the tools changed, ask ChatGPT users to [refresh the plugin](connect-chatgpt.md#after-the-server-is-upgraded).
 
+### From a version before autoscaling
+
+Versions up to `0.0.0-develop.74` kept `/data` on a volume named `mcp-server`. Later versions use a new, shared volume named `mcp-server-data`, which starts empty. The old volume is kept: copy its files to the new one to keep earlier logs, feedback and API keys.
+
+## Scaling and capacity
+
+**One pod handles roughly 50 people asking questions at the same time, and three pods roughly 150.** Many more can be signed in, because a signed-in user who is not asking anything uses no resources.
+
+These are estimates from a load test on a developer's computer, adjusted for slower servers. They assume 10 to 17 calls a minute for each active person.
+
+* **When pods are added:** when average CPU use passes 70% of the 0.5 CPU that each pod requests. A new pod is ready in under a minute. Extra pods are removed after about five quiet minutes.
+* **For a large event,** such as a training session, raise `autoscaling.minReplicas` beforehand, so that the pods are already running.
+* **Usage limits are counted by each pod separately.** With three pods, a user can make up to three times the calls per minute and per day.
+
 ## Usage logs and feedback
+
+Each pod writes its own files, with the pod's name in place of `<pod>`:
 
 | File in `/data` | Contains |
 | --- | --- |
-| `mcp-calls.jsonl` | Each tool call: time, organisation, AI tool, search text and result quality |
-| `mcp-gaps.jsonl` | Gaps reported by AI tools |
-| `mcp-feedback.jsonl` | Feedback from users and AI tools |
+| `mcp-calls.<pod>.jsonl` | Each tool call: time, organisation, AI tool, search text and result quality |
+| `mcp-gaps.<pod>.jsonl` | Gaps reported by AI tools |
+| `mcp-feedback.<pod>.jsonl` | Feedback from users and AI tools |
 
-See the latest calls:
+See the latest calls of one pod:
 
 ```bash
-kubectl -n <namespace> exec deploy/mcp-server -c mcp-server -- tail -n 20 /data/mcp-calls.jsonl
+kubectl -n <namespace> exec deploy/mcp-server -c mcp-server -- sh -c 'tail -n 20 /data/mcp-calls.$MCP_POD_NAME.jsonl'
 ```
 
 Users' questions can contain confidential details, so treat these files as private. The wiki team [uses them to improve the wiki](../feedback.md).

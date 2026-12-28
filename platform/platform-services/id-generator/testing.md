@@ -8,16 +8,17 @@ description: >-
 
 ## Approach
 
-All tests are **API-level integration tests** executed against a running instance of the ID Generator service. The service can be local (`http://localhost:8000`) or a remote deployment.
+Most tests are **API-level integration tests** executed against a running instance of the ID Generator service. The service can be local (`http://localhost:8000`) or a remote deployment.
 
-No unit tests or mocking — the tests exercise the real service end-to-end through its HTTP API.
+These exercise the real service end-to-end through its HTTP API, without mocking. A small set of **unit tests** covers exhaustion detection and needs no running service.
 
 ## Test categories
 
-Tests are organized into 5 categories, executed in order:
+Tests are organized into 6 categories, executed in order:
 
 | Phase | Category       | Marker          | Description                                                |
 | ----- | -------------- | --------------- | ---------------------------------------------------------- |
+| 0     | Unit           | `unit`          | Exhaustion detection logic; needs no running service       |
 | 1     | API Contract   | `api_contract`  | Response envelope, HTTP status codes, error codes, OpenAPI |
 | 2     | Filters        | `filters`       | Validate API correctly accepts/rejects IDs per filter rules|
 | 3     | Exhaustive     | `exhaustive`    | Drain all IDs from small ID types, verify uniqueness       |
@@ -26,7 +27,7 @@ Tests are organized into 5 categories, executed in order:
 
 ## Test cases
 
-A complete, human-readable list of all test cases is maintained in [`tests/test_cases.yaml`](https://github.com/OpenG2P/id-generator/blob/main/tests/test_cases.yaml). Each entry includes the test ID, name, category, file, and description. This file serves as a reviewable inventory of what is tested.
+A complete, human-readable list of all test cases is maintained in [`tests/test_cases.yaml`](https://github.com/OpenG2P/id-generator/blob/develop/tests/test_cases.yaml). Each entry includes the test ID, name, category, file, and description. This file serves as a reviewable inventory of what is tested.
 
 ## Running tests
 
@@ -54,6 +55,7 @@ pytest --base-url=http://localhost:8000 --html=report.html --self-contained-html
 pytest --base-url=https://idgen.staging.example.com -v
 
 # Individual categories
+pytest -m unit -v
 pytest -m api_contract --base-url=http://localhost:8000 -v
 pytest -m filters --base-url=http://localhost:8000 -v
 pytest -m performance --base-url=http://localhost:8000 -v

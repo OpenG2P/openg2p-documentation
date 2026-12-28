@@ -16,11 +16,11 @@ flowchart TB
 
 ## What is collected
 
-| What | How it reaches us | File in `/data` on the server |
+| What | How it reaches us | Files in `/data` on the server |
 | --- | --- | --- |
-| **Feedback** | A user says that an answer was wrong, incomplete or helpful. The AI tool also asks for feedback from time to time, and can report a wrong link or outdated page itself | `mcp-feedback.jsonl` |
-| **Gaps** | The AI tool finds that the wiki lacks something that other users would need too | `mcp-gaps.jsonl` |
-| **Searches** | Recorded automatically. Weak results, and repeated attempts at the same search, are signs of a problem | `mcp-calls.jsonl` |
+| **Feedback** | A user says that an answer was wrong, incomplete or helpful. The AI tool also asks for feedback from time to time, and can report a wrong link or outdated page itself | `mcp-feedback*.jsonl` |
+| **Gaps** | The AI tool finds that the wiki lacks something that other users would need too | `mcp-gaps*.jsonl` |
+| **Searches** | Recorded automatically. Weak results, and repeated attempts at the same search, are signs of a problem | `mcp-calls*.jsonl` |
 
 These are plain files, not a database. **Nobody is notified when feedback arrives,** so someone must look regularly.
 
@@ -37,7 +37,7 @@ NS='<namespace>'
 Copy the files, in the same terminal:
 
 ```bash
-mkdir -p mcp-server/data && for f in calls gaps feedback; do kubectl -n "$NS" exec deploy/mcp-server -c mcp-server -- sh -c "cat /data/mcp-$f.jsonl 2>/dev/null || true" > "mcp-server/data/mcp-$f.jsonl"; done
+mkdir -p mcp-server/data && for f in calls gaps feedback; do kubectl -n "$NS" exec deploy/mcp-server -c mcp-server -- sh -c "cat /data/mcp-$f*.jsonl 2>/dev/null || true" > "mcp-server/data/mcp-$f.jsonl"; done
 ```
 
 This replaces earlier copies on your computer. The files on the server stay as they are.

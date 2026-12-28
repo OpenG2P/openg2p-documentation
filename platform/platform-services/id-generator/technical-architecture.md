@@ -120,11 +120,15 @@ For each ID type in config:
 
 ### Sub-batch insertion
 
-IDs are inserted in smaller sub-batches (100 rows per transaction) rather than one large batch:
+IDs are inserted in smaller sub-batches (1,000 rows per transaction) rather than one large batch:
 
 * Avoids long-running transactions that hold locks.
 * Reduces WAL pressure.
 * Allows issuing operations to interleave without being blocked.
+
+Generation runs in a worker thread, in steps of about one second, so the service keeps answering requests and health checks. The IDs from each step are saved before the next one starts, so a pod that is restarted during a long fill does not lose them.
+
+For how the service decides that no IDs are left, see [How exhaustion is detected](functional-specifications.md#how-exhaustion-is-detected).
 
 ## ID generation pipeline
 
@@ -172,7 +176,9 @@ IDs are inserted in smaller sub-batches (100 rows per transaction) rather than o
 ```
 
 {% hint style="warning" %}
-The service **blocks until all ID types have their minimum pool generated**. This ensures no IDG-001 errors immediately after deployment. Initial startup may take time for large pools — the Kubernetes startup probe allows up to 5 minutes.
+The service **blocks until all ID types have their minimum pool generated**. This ensures no IDG-001 errors immediately after deployment. The Kubernetes startup probe allows up to 5 minutes.
+
+Longer IDs take longer to generate, because fewer candidates pass the filters. Creating 20,000 IDs takes roughly 10 seconds at 16 digits, 35 seconds at 20 and 4 minutes at 24. Lower `pool_min_threshold` and `pool_generation_batch_size` for longer IDs.
 {% endhint %}
 
 ## Kubernetes deployment
@@ -216,7 +222,7 @@ The service **blocks until all ID types have their minimum pool generated**. Thi
 | 2 | Table strategy            | Table-per-ID-type                                 | Clean isolation, better maintenance, instant DROP        |
 | 3 | Issuing concurrency       | `SELECT ... FOR UPDATE SKIP LOCKED`               | Zero contention between pods                            |
 | 4 | Generation coordination   | PostgreSQL advisory locks                         | No external coordinator needed                          |
-| 5 | Bulk insert               | Sub-batches (100 rows per transaction)            | Avoids long transactions, reduces WAL pressure          |
+| 5 | Bulk insert               | Sub-batches (1,000 rows per transaction)          | Avoids long transactions, reduces WAL pressure          |
 | 6 | Duplicate handling        | `INSERT ... ON CONFLICT DO NOTHING`               | Silently skips, no error handling needed                |
 | 7 | Filter execution          | In-memory, cheapest-first, before DB insert       | Fail fast, no wasted DB writes                          |
 | 8 | Startup behaviour         | Block until minimum pool generated                | No IDG-001 errors immediately after deployment          |
