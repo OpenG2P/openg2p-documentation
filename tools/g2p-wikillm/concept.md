@@ -27,19 +27,19 @@ AI tools search the wiki through the [MCP server](mcp-server/README.md). The sea
 
 ## Knowing what is missing
 
-Documents hold what someone wrote down. Much of what experienced engineers know, such as sizing or typical failures, is written nowhere. **Elicitation** is how we find and fill such gaps:
+No one can list in advance everything that users will ask. So we learn it from real use of the [MCP server](mcp-server/README.md):
 
-* **The taxonomy** (`elicitation/taxonomy.yaml`) lists what someone deploying, using, extending or evaluating OpenG2P needs to know. The wiki is measured against it.
-* **The coverage index** (shown as "superhuman index" in `coverage.md`) is the share of that list which the wiki covers, weighted by importance.
-* **Gaps** come from three places: comparing the wiki with the taxonomy, asking test questions as different types of user, and real use of the MCP server.
+* **Questions.** What users ask, and which questions get weak search results.
+* **Feedback.** Answers that users call wrong, incomplete or outdated.
+* **Gaps.** Topics that the AI tool found missing in the wiki.
 
-Each gap is then sorted by what will fix it:
+Each problem is then sorted by what will fix it:
 
 | Fix | When |
 | --- | --- |
-| **Improve the source** | The fact is in no document or code |
+| **Improve the source** | The fact is in no document or code, or is wrong there |
 | **Improve the synthesis** | The source has it, but the wiki page misses it or presents it badly |
-| **Write a lesson** | It is practical experience, learned from an expert |
+| **Ask an expert** | It is practical experience, written nowhere. The answer goes into the documentation |
 | **None** | It is not a real gap |
 
-See [Elicitation](elicitation.md) for the steps.
+See [Improving the wiki from feedback](feedback.md) for the steps.

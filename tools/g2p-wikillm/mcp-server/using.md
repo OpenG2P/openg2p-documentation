@@ -65,6 +65,8 @@ At the end, the AI tool should add a short note to the chat that names the workf
 
 ## Give feedback
 
+The server [records your questions](README.md#access-and-privacy), so that the team can see what users need. Feedback tells us whether the answers were good.
+
 Your feedback goes to the OpenG2P team and is used to [improve the wiki](../feedback.md). From time to time, the AI tool should ask whether an answer was useful: once per topic, and at the end of a workflow. You can also give feedback at any time, in the chat:
 
 > @openg2p That answer is outdated: AWE is now installed once per environment. Please send this as feedback.

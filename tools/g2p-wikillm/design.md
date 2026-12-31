@@ -7,7 +7,7 @@
 | `raw/` | Copies of the sources | Ingest scripts. Never edited by hand |
 | `wiki/` | The pages | The LLM, through the synthesis scripts. Never edited by hand |
 | `workflows/` | Methods that AI tools follow, such as requirements analysis | People |
-| `elicitation/` | What the wiki should cover, the gaps, and interviews | People and scripts |
+| `feedback/` | Problems that users ran into, and what would fix them | Scripts, reviewed by people |
 
 All of these are in git. `raw/` is included because the MCP server also serves the original sources.
 
@@ -43,7 +43,7 @@ g2p-wiki/
 │   ├── contradictions.md
 │   └── research-queue.md
 ├── workflows/         # methods offered by the MCP server
-├── elicitation/
+├── feedback/          # problems found by users
 ├── tools/             # ingest, synthesis, checks
 ├── mcp-server/        # MCP server code
 ├── mcp-content/       # Dockerfile of the wiki content image

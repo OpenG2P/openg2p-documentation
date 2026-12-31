@@ -45,18 +45,15 @@ These do not use the LLM.
 | `npm run usage` | Shows the LLM usage of recent runs, and what they would cost on the paid API |
 | `npm run typecheck` | Checks the scripts' own code |
 
-## Gaps
+## Questions and feedback
 
-See [Elicitation](elicitation.md).
+See [Improving the wiki from feedback](feedback.md).
 
 | Command | What it does | Uses the LLM |
 | --- | --- | --- |
-| `npm run elicit:scan` | Measures how much of the taxonomy the wiki covers | No |
-| `npm run elicit:guide` | Writes interview questions for the largest gaps | Only with `--sharpen` |
-| `npm run elicit:synthesise` | Turns a completed interview into a draft lesson | Yes |
-| `npm run elicit:persona-generate` | Writes test questions for one type of user | Yes |
-| `npm run export:gaps` | Turns the MCP server's logs into gap records | No |
-| `npm run elicit:triage` | Collects all gaps and sorts them by what will fix them | Yes, unless `--no-llm` |
+| `npm run feedback:questions` | Groups the questions that users asked by topic | Yes, unless `--no-llm` |
+| `npm run feedback:collect` | Lists feedback, gaps and weak searches from the MCP server's logs | No |
+| `npm run feedback:sort` | Suggests what will fix each problem, and writes a report | Yes, unless `--no-llm` |
 
 ## Settings
 
@@ -76,7 +73,7 @@ Set these in `tools/.env`, or before a command. All are optional.
 
 ## Building from nothing
 
-This is rarely needed, and takes many hours. Keep `raw/MANIFEST.yaml`, `wiki/overview.md`, `wiki/research-queue.md`, `wiki/flows/` and `elicitation/`, because scripts do not recreate them.
+This is rarely needed, and takes many hours. Keep `raw/MANIFEST.yaml`, `wiki/overview.md`, `wiki/research-queue.md`, `wiki/flows/` and `feedback/`, because scripts do not recreate them.
 
 ```bash
 npm run ingest:gitbook && npm run ingest:gdrive && npm run ingest:repos && npm run ingest:sites

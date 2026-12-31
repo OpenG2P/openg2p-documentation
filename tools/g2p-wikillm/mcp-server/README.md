@@ -73,8 +73,8 @@ A workflow is a method written by the OpenG2P team that the AI tool follows step
 * **Sign-in is required.** Accounts are created by the team that runs the server.
 * **Read only.** The server cannot change your systems or the wiki.
 * **Limits.** By default, each user can make 30 calls a minute and 1,000 a day. One question often needs several calls.
-* **Logging.** The server records each search with the organisation it came from, and any gap reports or feedback, so that the team can improve the content. Do not put personal or confidential data in questions about OpenG2P.
-* Your conversation itself stays with your AI tool, under that provider's terms.
+* **Your questions are recorded.** With each search, your AI tool also sends your question to the server. The OpenG2P team uses the questions, and any feedback, to improve the content. They are stored with your organisation and a code that stands for you, not your name or email address. Do not put personal or confidential data in questions about OpenG2P.
+* The rest of your conversation stays with your AI tool, under that provider's terms.
 
 ## Guides
 

@@ -216,7 +216,7 @@ Each pod writes its own files, with the pod's name in place of `<pod>`:
 
 | File in `/data` | Contains |
 | --- | --- |
-| `mcp-calls.<pod>.jsonl` | Each tool call: time, organisation, AI tool, search text and result quality |
+| `mcp-calls.<pod>.jsonl` | Each tool call: time, organisation, a code for the user, AI tool, the user's question, search text and result quality |
 | `mcp-gaps.<pod>.jsonl` | Gaps reported by AI tools |
 | `mcp-feedback.<pod>.jsonl` | Feedback from users and AI tools |
 
@@ -226,7 +226,7 @@ See the latest calls of one pod:
 kubectl -n <namespace> exec deploy/mcp-server -c mcp-server -- sh -c 'tail -n 20 /data/mcp-calls.$MCP_POD_NAME.jsonl'
 ```
 
-Users' questions can contain confidential details, so treat these files as private. The wiki team [uses them to improve the wiki](../feedback.md).
+Users' questions can contain confidential details, so treat these files as private. The question is only in this file, not in the pod's log. The wiki team [uses them to improve the wiki](../feedback.md).
 
 ## Problems
 

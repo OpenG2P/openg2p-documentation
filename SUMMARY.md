@@ -892,7 +892,6 @@
   * [Architecture](tools/g2p-wikillm/architecture.md)
   * [Design](tools/g2p-wikillm/design.md)
   * [Scripts](tools/g2p-wikillm/scripts.md)
-  * [Elicitation](tools/g2p-wikillm/elicitation.md)
   * [Roadmap](tools/g2p-wikillm/roadmap.md)
 * [G2P Advisor](tools/g2p-advisor/README.md)
   * [Concept](tools/g2p-advisor/concept.md)

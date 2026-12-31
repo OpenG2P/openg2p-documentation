@@ -40,7 +40,6 @@ The answer to a real question is often spread over several documents and reposit
 * [Architecture](architecture.md): how search works, and where AI is used.
 * [Design](design.md): sources, folders, page types and rules.
 * [Scripts](scripts.md): every command and setting.
-* [Elicitation](elicitation.md): finding and filling knowledge gaps.
 * [Roadmap](roadmap.md): what is still to be done.
 
 For the server itself, see [MCP Server](mcp-server/) and its [Deployment](mcp-server/deployment.md).
@@ -50,4 +49,4 @@ For the server itself, see [MCP Server](mcp-server/) and its [Deployment](mcp-se
 * **Do not edit `raw/` or `wiki/` by hand.** Updates overwrite them.
 * **To correct a fact, correct its source:** the documentation, or the repository's README. The next update carries it into the wiki.
 * If a wrong statement cannot wait, fix the wiki page **and** its source.
-* `workflows/`, `elicitation/taxonomy.yaml` and `raw/MANIFEST.yaml` are written by hand.
+* `workflows/` and `raw/MANIFEST.yaml` are written by hand.
