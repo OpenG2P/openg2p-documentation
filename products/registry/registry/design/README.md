@@ -108,3 +108,19 @@ The following sub-pages cover individual design topics in detail:
 {% content-ref url="ui-engineering-design/" %}
 [ui-engineering-design](ui-engineering-design/)
 {% endcontent-ref %}
+
+{% content-ref url="agent-app-architecture.md" %}
+[agent-app-architecture.md](agent-app-architecture.md)
+{% endcontent-ref %}
+
+{% content-ref url="agent-app-features.md" %}
+[agent-app-features.md](agent-app-features.md)
+{% endcontent-ref %}
+
+{% content-ref url="section-renderer-design.md" %}
+[section-renderer-design.md](section-renderer-design.md)
+{% endcontent-ref %}
+
+{% content-ref url="client-sdk-architecture.md" %}
+[client-sdk-architecture.md](client-sdk-architecture.md)
+{% endcontent-ref %}
