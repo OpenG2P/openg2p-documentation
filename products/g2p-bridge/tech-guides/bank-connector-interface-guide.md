@@ -271,6 +271,22 @@ Implementation logic determines which method based on which fields are populated
 
 ***
 
+### Repeated Requests
+
+The Bridge never pays a batch twice on purpose, but after a timeout or a crash it cannot know
+whether the bank accepted a request, so it sends the request again. A connector, together with
+its bank, must handle this:
+
+* **Payments: required.** `initiate_payment()` may be called again with the same
+  `disbursement_id` values. Pass `disbursement_id` to the bank as a unique payment reference, and
+  make sure the bank pays each reference only once. The Example Bank does this with a unique
+  `payment_reference_number`.
+* **Blocking funds: be aware.** `block_funds()` is given no reference, so if the answer to a
+  successful block is lost, the retry may block the amount a second time. Check for this when
+  reconciling blocked funds with your bank.
+
+***
+
 ### Integration Pattern
 
 ```python

@@ -204,7 +204,7 @@ The system contains 11 task pairs, each following the same pattern:
 * **Database Models**: `DisbursementEnvelope`, `EnvelopeBatchStatusForCash`
 * **Query Logic**:
   * Similar date filtering as check funds
-  * Status: PENDING or FUNDS\_NOT\_AVAILABLE
+  * Status: PENDING\_CHECK or FUNDS\_BLOCK\_FAILURE
   * Previous status: FUNDS\_AVAILABLE
 
 **Worker**: `block_funds_with_bank_worker`
@@ -219,9 +219,10 @@ The system contains 11 task pairs, each following the same pattern:
   6. Updates `funds_blocked_with_bank` status
   7. Records block reference for later payment initiation
 * **Status Values**:
-  * BLOCKED: Funds successfully blocked
-  * FUNDS\_NOT\_AVAILABLE: Blocking failed
-  * ERROR: Max attempts exceeded
+  * FUNDS\_BLOCK\_SUCCESS: Funds successfully blocked
+  * PENDING\_CHECK: Not blocked yet, or the last attempt failed and will be retried
+  * CHECK\_IN\_PROGRESS: A worker is blocking the funds
+  * ERROR: Max attempts reached, not retried
 * **Max Attempts**: `block_funds_with_bank_max_attempts` (default: 3)
 
 ***
@@ -515,17 +516,28 @@ class ProcessStatus(enum.Enum):
 
 #### Stale Task Recovery
 
-The mapper resolution producer includes special logic to recover stale tasks:
+If a worker crashes, or Redis restarts and loses its queue, a task stays in progress with
+nobody working on it. Every beat producer therefore first puts such rows back to pending
+(`reset_stale_tasks`). A row is stale when:
 
-```python
-stale_at = datetime.now() - timedelta(minutes=task_stale_threshold_minutes)
-# Reset tasks stuck in PROCESSING for too long
-update(DisbursementBatchControl)
-  .where(fa_resolution_status == PROCESSING and updated_at > stale_at)
-  .values(fa_resolution_status = PENDING)
-```
+* its status is still in progress,
+* nothing has written to it for `task_stale_threshold_minutes` (`updated_at` moves on every write), and
+* no worker holds a lock on it, so a slow task that is still running is never reset.
 
-This prevents tasks from getting stuck if a worker crashes while processing.
+#### Duplicate Tasks
+
+Recovery means a task can be queued twice, so every worker first claims its row
+(`claim_task`): it locks the row and continues only if the status is still in progress. A
+second copy of the task waits for the first, sees that the status has changed, and does
+nothing. For payments the lock is held until the bank's answer is saved, so a batch is not
+sent again while it is being paid or after it has been paid.
+
+{% hint style="warning" %}
+One case needs the bank's help. If the bank accepts a payment but the answer never reaches
+the Bridge (a timeout or a crash), the Bridge sends the batch again. The bank must recognise
+the repeated `disbursement_id` and not pay it twice. See the
+[bank connector requirements](../tech-guides/bank-connector-interface-guide.md#repeated-requests).
+{% endhint %}
 
 ***
 

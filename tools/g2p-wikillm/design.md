@@ -18,7 +18,7 @@ All of these are in git. `raw/` is included because the MCP server also serves t
 | Source | What is taken |
 | --- | --- |
 | **Documentation** (GitBook) | The sections listed under `include_sections`, without archived pages |
-| **GitHub repositories** | The public repositories listed under `allow`. Only files that describe the structure: README, changelog, documentation, API specifications, database migrations, Helm charts, Dockerfiles, controllers |
+| **GitHub repositories** | The public repositories listed under `allow`. Those left out on purpose are under `deny`, and the update warns about any others. Only files that describe the structure: README, changelog, documentation, API specifications, database migrations, Helm charts, Dockerfiles, controllers |
 | **Google Drive** | Public documents, spreadsheets, presentations and PDFs that the documentation links to |
 | **Website** | A snapshot of [www.openg2p.org](https://www.openg2p.org) |
 

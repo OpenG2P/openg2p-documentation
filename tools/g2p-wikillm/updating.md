@@ -50,7 +50,7 @@ If a run stops partway, start it again. Finished pages are skipped.
 
 ## Step 2: Review
 
-1. **Errors:** the output should show `0 failed` for each step, and `0 errors` for lint. Warnings do not block.
+1. **Errors:** the output should show `0 failed` for each step, and `0 errors` for lint. Warnings do not block, but a **new public repository** is reported here as a warning. Decide whether it belongs in the wiki, and add it to `allow` or `deny` in `raw/MANIFEST.yaml`. The warning then stops.
 2. **Deleted pages:** check that each deletion is expected.
 
    ```bash
@@ -83,7 +83,7 @@ Then ask your AI tool, in a new chat, about something that changed. Users do not
 
 | What changed | What to do |
 | --- | --- |
-| A **new repository** should be in the wiki | Add its name under `allow:` in `raw/MANIFEST.yaml`, then run the update |
+| A **new repository** should be in the wiki. The update warns about new public ones | Add its name under `allow:` in `raw/MANIFEST.yaml`, then run the update |
 | A **repository** should no longer be in the wiki | Remove it from `allow:`, delete `raw/repos/<name>/` and its page in `wiki/entities/`, then run the update. Leftovers are not removed automatically |
 | A **documentation section** should be added or removed | Edit `include_sections:` in `raw/MANIFEST.yaml`, then run the update |
 | A **workflow** | Edit it in `workflows/`, and push. No update is needed |
