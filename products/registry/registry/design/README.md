@@ -108,3 +108,7 @@ The following sub-pages cover individual design topics in detail:
 {% content-ref url="ui-engineering-design/" %}
 [ui-engineering-design](ui-engineering-design/)
 {% endcontent-ref %}
+
+{% content-ref url="agent-app.md" %}
+[agent-app.md](agent-app.md)
+{% endcontent-ref %}
